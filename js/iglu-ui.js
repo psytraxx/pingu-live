@@ -14,7 +14,7 @@ window.G = window.G || {};
     document.querySelectorAll('#iglu [data-k]').forEach(b => { b.disabled = w < COST; b.querySelector('small').textContent = `${COST} Holz`; });
     $('igluHave').textContent = `Holz: ${w}`;
   }
-  function show() { open = true; G.ui.modal = true; G.scenes.prompt(''); $('iglu').hidden = false; render(); $('iglu').querySelector('[data-k]').focus({ preventScroll: true }); }
+  function show() { open = true; G.ui.modal = true; G.scenes.prompt(''); $('iglu').hidden = false; render(); $('iglu').focus({ preventScroll: true }); /* nicht auf einen Bauen-Knopf: sonst baut Leertaste/Enter beim Öffnen automatisch einen Stuhl */ }
   function hide() { open = false; G.ui.modal = false; $('iglu').hidden = true; G.input.useQueued = false; G.input.jumpQueued = false; }
 
   document.querySelectorAll('#iglu [data-k]').forEach(b => b.addEventListener('click', () => { if (G.state.build(b.dataset.k)) { G.scenes.toast(NAMES[b.dataset.k] + ' gebaut'); render(); } }));

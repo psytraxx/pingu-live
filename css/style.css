@@ -157,6 +157,7 @@ body::after { opacity: .2 !important; }
 /* igloo panel */
 .modal { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(14,24,30,.6); padding: 12px; }
 .modal[hidden] { display: none; }
+.modal:focus { outline: none; }
 .panel { width: min(520px, 100%); max-height: 100%; overflow: auto; padding: 16px 18px 18px; border-radius: 18px; background: rgba(24,36,42,.96); border: 2px solid #e8b66d; color: #f1e8d3; text-align: center; }
 .panel h2 { margin: 0 0 8px; font: 400 40px/1 "Bebas Neue", sans-serif; letter-spacing: .12em; color: #e8b66d; }
 .panel canvas { width: 100%; height: auto; border-radius: 12px; background: #9fb6c4; display: block; }
