@@ -13,6 +13,7 @@ window.G = window.G || {};
     id: 'beach', theme: G.themes.beach, hud: true,
     hint: 'Pfeiltasten oder A / D zum Laufen, Leertaste oder W zum Springen, E am Schild und auf der Tanzfläche, M: Ton',
     enter(ctx) {
+      setTimeout(() => { if (G.scenes.current && G.scenes.current.id === 'beach') G.scenes.toast('Muscheln: drüberlaufen oder antippen'); }, 1500);
       const { world } = ctx; ctx_hero = ctx.hero;
       const ms = (w, h, tex, x, y) => { const m = mesh(world, w, h, tex); items.push({ m, x, y }); return m; };
       const B = G.art.beach;
@@ -21,7 +22,7 @@ window.G = window.G || {};
       const sign = ms(152, 128, G.art.signTexture('FLUGHAFEN'), X.back, 64);
       const bar = ms(320, 250, B.barTexture(), 1350, 121);
       crab = ms(100, 64, B.crabTexture(), X.crab, 34);
-      shells = SHELL_X.map((x, i) => ({ x, back: 0, m: mesh(world, 42, 36, B.shellTexture(i)) }));
+      shells = SHELL_X.map((x, i) => ({ x, back: 0, m: mesh(world, 54, 46, B.shellTexture(i)) }));
       const sellShells = () => { const n = G.state.shells; if (!n) { G.scenes.toast('Der Krebs: Bring mir Muscheln!'); return; } G.state.add('shells', -n); G.state.add('coins', n * SHELL_PRICE); G.scenes.toast('+' + n * SHELL_PRICE + ' Münzen'); nod = 1; };
       const milk = () => { if (G.state.hearts >= 5) { G.scenes.toast('Du bist satt: alle Herzen sind voll'); return; } if (G.state.coins < MILK_PRICE) { G.scenes.toast('Kokosmilch kostet ' + MILK_PRICE + ' Münzen'); return; } G.state.add('coins', -MILK_PRICE); G.state.eat(); G.scenes.toast('Kokosmilch getrunken: +1 Herz'); };
       spots = [{ cx: X.crab, halfW: 70, yMax: 90, reach: 150, text: () => G.state.shells > 0 ? 'Muscheln verkaufen: ' + G.state.shells + ' = ' + G.state.shells * SHELL_PRICE + ' Münzen (E)' : 'Der Krebs sammelt Muscheln', farText: 'Geh näher zum Krebs', go: sellShells, mesh: crab },
@@ -43,6 +44,13 @@ window.G = window.G || {};
     },
     exit({ world }) { G.scenes.prompt(''); items.forEach(i => world.removeProp(i.m)); shells.forEach(sh => world.removeProp(sh.m)); items = []; spots = []; shells = []; crab = null; speakers = []; bulbs = []; guests = []; floor = null; dancing = false; ctx_hero && ctx_hero.setDance(false); G.music.stop(); },
     pointer(sx, sy, ctx) {
+      const now = performance.now();   // tapping / clicking a shell picks it up when the penguin is close, otherwise it asks you to walk over
+      const tapped = shells.find(sh => now >= sh.back && Math.abs(sh.x - lastCam - sx) < 55 && Math.abs(sy - (ctx.world.groundY + 12)) < 70);
+      if (tapped) {
+        if (Math.abs(tapped.x - heroX) < 260) { tapped.back = now + SHELL_RESPAWN * 1000; G.state.add('shells', 1); G.scenes.toast('+1 Muschel'); }
+        else G.scenes.toast('Lauf näher zur Muschel');
+        return true;
+      }
       const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY);
       if (!spot) return false;
       if (G.hotspots.active([spot], heroX)) spot.go(ctx);
@@ -77,7 +85,7 @@ window.G = window.G || {};
         const here = now >= sh.back; sh.m.visible = here;
         sh.m.position.set(sh.x - camX, world.groundY - 8 + 20 + Math.sin(now / 400 + sh.x) * 2, 0); sh.m.scale.setScalar(1 + Math.sin(now / 300 + sh.x) * 0.06);
         const lo = Math.min(prevX, heroX) - 50, hi = Math.max(prevX, heroX) + 50;           // also catches fast steps between two frames
-        if (here && sh.x >= lo && sh.x <= hi && hero.state.y < 120) { sh.back = now + SHELL_RESPAWN * 1000; G.state.add('shells', 1); G.scenes.toast('+1 Muschel'); }
+        if (here && sh.x >= lo - 20 && sh.x <= hi + 20 && hero.state.y < 160) { sh.back = now + SHELL_RESPAWN * 1000; G.state.add('shells', 1); G.scenes.toast('+1 Muschel'); }
       });
       const act = G.hotspots.active(spots, heroX);
       G.scenes.prompt(act ? G.scenes.label(act) : '');

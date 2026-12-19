@@ -41,6 +41,8 @@ G.CONFIG = {
   CITY_LENGTH: 3500,
   EGG_PRICE: 50, HOME_PRICE: 5,   // pet shop: an egg (hatches after 5 feedings), a mini house for one animal
   PETSHOP_X: 2800,           // the pet shop (empty inside for now), between the restaurant and the airport sign         // length of the polar town
+  FOREST_X: 3170,            // the "Wald" signpost in the town (left of the airport sign)
+  FOREST_LENGTH: 3300,       // the northern forest (outing spot)
   AIRPORT_X: 3350,           // the "Flugplatz" signpost in the town (right end)
   AIRPORT_LENGTH: 1600,
   SNOW_GAP_MIN: 60, SNOW_GAP_MAX: 180,   // seconds between two snowfalls (ice world and town only)

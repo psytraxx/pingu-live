@@ -166,8 +166,8 @@ window.G = window.G || {};
       berg = prop(world, ICE_W, 170 + ICE_PAD, icebergTexture());
       hole = prop(world, C.POOL_W + 70, 46, poolTexture());
       citySign = prop(world, 152, 128, G.art.signTexture('STADT'));
-      homeProps = [0, 1, 2, 3, 4].map(() => prop(world, 60, 56, G.art.itemTexture('home')));                  // the mini houses of the animals, next to the igloo
-      stayProps = [0, 1, 2, 3, 4].map(() => prop(world, 56, 62, G.art.itemTexture('chick')));             // chicks that were told to stay at their house
+      homeProps = [0, 1, 2, 3, 4].map(() => prop(world, 72, 54, G.art.itemTexture('home')));                  // the mini houses of the animals, next to the igloo
+      stayProps = [];                                                                                      // (chicks that stay at their house are drawn by followers.js)
       slideProp = prop(world, SL_W, SL_H + 46, slideTexture());
       trampProp = prop(world, TR_HW * 2 + 20, 50, trampolineTexture());
       spots = [
@@ -185,7 +185,7 @@ window.G = window.G || {};
       heroX = opts.spawn === 'pool' ? C.POOL_X + C.POOL_W + 90 : opts.spawn === 'city' ? C.CITY_SIGN_X - 170 : opts.spawn === 'igloo' ? C.IGLOO_X - 260 : start;
       G.iceDebug = { setX(x) { heroX = x; }, x: () => heroX, floor: () => prevFloor, ahead: dx => Math.max(terrain(heroX + dx), stoneTop(heroX + dx)) };
     },
-    exit({ world }) { G.scenes.prompt(''); igloo && igloo.dispose(); [berg, mountain, hole, citySign, slideProp, trampProp].concat(homeProps, stayProps).forEach(m => m && world.removeProp(m)); logs.forEach(l => world.removeProp(l.m)); stoneProps.forEach(p => world.removeProp(p.m)); logs = []; stoneProps = []; igloo = berg = mountain = hole = citySign = null; },
+    exit({ world }) { G.scenes.prompt(''); igloo && igloo.dispose(); G.iceCam = null; [berg, mountain, hole, citySign, slideProp, trampProp].concat(homeProps, stayProps).forEach(m => m && world.removeProp(m)); logs.forEach(l => world.removeProp(l.m)); stoneProps.forEach(p => world.removeProp(p.m)); logs = []; stoneProps = []; igloo = berg = mountain = hole = citySign = null; },
     // tap / click on the hole or the signpost: use it if the penguin is close, otherwise say so
     pointer(sx, sy, ctx) {
       const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY);
@@ -231,8 +231,8 @@ window.G = window.G || {};
       if (!sliding && onTramp && st.grounded) { st.grounded = false; st.vy = G.input.jumpHeld ? 2000 : 1500; st.squash = -0.25; }   // boing! (hold jump for a higher bounce)
       world.setCamera(camX, dt);
       lastCam = camX; igloo.update(C.IGLOO_X, camX);
-      stayProps.forEach((m, i) => { const on = G.state.chicksStay && i < G.state.activeChicks(); m.visible = on; m.position.set(C.IGLOO_X + 210 + i * 90 + 34 - camX, world.groundY - 8 + 31 + (on ? Math.abs(Math.sin(performance.now() / 500 + i * 2)) * 3 : 0), 0); });
-      homeProps.forEach((m, i) => { m.visible = i < G.state.items.home; m.position.set(C.IGLOO_X + 210 + i * 90 - camX, world.groundY - 8 + 28, 0); });
+      G.iceCam = camX;
+      homeProps.forEach((m, i) => { m.visible = i < G.state.items.home; m.position.set(C.IGLOO_X + 210 + i * 90 - camX, world.groundY - 8 + 27, 0); });
       slideProp.position.set(SL_X + SL_W / 2 - camX, world.groundY - 6 + (SL_H + 46) / 2, 0);
       trampProp.position.set(TR_X - camX, world.groundY - 4 + 25, 0);
       berg.position.set(C.ICEBERG_X + ICE_W / 2 - camX, world.groundY - ICE_PAD + (170 + ICE_PAD) / 2, 0);

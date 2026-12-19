@@ -15,7 +15,7 @@ window.G = window.G || {};
     return g;
   }
 
-  function Hero(slot) {
+  function Hero(slot, opts) {   // opts (optional) = a mini penguin chick: { gender, acc, base, zs }
     const rig = new THREE.Group(); slot.add(rig);
     const body = new THREE.Group(); rig.add(body);
     const parts = [], tinted = [], eyes = [];
@@ -84,16 +84,21 @@ window.G = window.G || {};
     const pack1 = add(body, mk(G.art.itemTexture('pack1'), 40, 50), -50, 56, -1), pack2 = add(body, mk(G.art.itemTexture('pack2'), 40, 50), -50, 56, -1);   // backpacks sit on the back
     const case1 = add(body, mk(G.art.itemTexture('case1'), 50, 44), -58, 20, 6), case2 = add(body, mk(G.art.itemTexture('case2'), 50, 44), -58, 20, 6);   // a suitcase carried in the hand
     const pop = add(body, mk(G.art.cinema.popcornTexture(), 40, 48), -40, 54, 5);
-    const wear = () => { const W = k => G.state.wears(k); pop.visible = !!G.state.popcorn; bodySprite.userData.mesh.material.color.set(G.state.sick ? 0xb9d9a0 : 0xffffff);   // a greenish tint when sick
+    const glasses = add(head, mk(G.art.itemTexture('glasses'), 58, 26), 0, 0, 8), crown = add(head, mk(G.art.itemTexture('crown'), 52, 36), -8, 50, 7), flower = add(head, mk(G.art.itemTexture('flower'), 34, 34), 20, 50, 8);
+    const wearMini = () => { const a = opts.acc;
+      hat.visible = a === 'hat'; crown.visible = a === 'crown'; flower.visible = a === 'flower'; glasses.visible = a === 'glasses'; scarf.visible = a === 'scarf';
+      bow.visible = opts.gender === 'girl' && a !== 'hat' && a !== 'crown';
+      [case1, case2, pack1, pack2, pop, bootL, bootR].forEach(p => { p.visible = false; }); };
+    const wear = () => { const W = k => G.state.wears(k); glasses.visible = crown.visible = flower.visible = false; pop.visible = !!G.state.popcorn; bodySprite.userData.mesh.material.color.set(G.state.sick ? 0xb9d9a0 : 0xffffff);   // a greenish tint when sick
        hat.visible = W('hat'); bow.visible = G.state.gender === 'girl' && !W('hat');   // a bought hat replaces the bow
       case1.visible = W('case1'); case2.visible = W('case2') && !W('case1');
       pack1.visible = W('pack1'); pack2.visible = W('pack2') && !W('pack1');
       scarf.visible = W('scarf'); bootL.visible = bootR.visible = W('boots'); };
-    wear(); G.state.on(wear);
+    if (opts) wearMini(); else { wear(); G.state.on(wear); }
 
     // draw order: assign renderOrder (the world leaves a gap for us)
-    const base = slot.renderOrder + 1;
-    parts.forEach(p => { p.userData.mesh.renderOrder = base + p.userData.z; });
+    const base = opts && opts.base != null ? opts.base : slot.renderOrder + 1, zs = opts && opts.zs || 1;
+    parts.forEach(p => { p.userData.mesh.renderOrder = base + p.userData.z * zs; });
 
     const st = { jumpBuf: 0, coyote: 0, phase: 0, t: 0, y: 0, vy: 0, grounded: true, face: 1, squash: 0, blink: 0 };
 

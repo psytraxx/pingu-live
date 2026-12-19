@@ -3,7 +3,7 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG, L = C.CITY_LENGTH;
-  let heroX = 0, lastCam = 0, props = [], spots = [], sign = null, bear = null, stall = null, seal = null, shop = null, practice = null, cinema = null, restaurant = null, airSign = null, petShop = null, nod = 0;
+  let heroX = 0, lastCam = 0, props = [], spots = [], sign = null, bear = null, stall = null, seal = null, shop = null, practice = null, cinema = null, restaurant = null, airSign = null, forestSign = null, petShop = null, nod = 0;
 
   function mesh(world, w, h, tex) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
@@ -41,7 +41,7 @@ window.G = window.G || {};
       shop = mesh(world, 260, 210, G.art.city.shopTexture());
       sign = mesh(world, 152, 128, G.art.signTexture('EISWELT'));
       petShop = mesh(world, 310, 260, G.art.airport.petShopTexture());
-      airSign = mesh(world, 152, 128, G.art.signTexture('FLUGPLATZ'));
+      airSign = mesh(world, 152, 128, G.art.signTexture('FLUGPLATZ')); forestSign = mesh(world, 152, 128, G.art.signTexture('WALD'));
       spots = [{ cx: C.CITY_BACK_X, halfW: 90, reach: C.HOLE_REACH, text: 'Eiswelt antippen oder E drücken', farText: 'Geh näher ans Schild', go: goIce, mesh: sign },
         { cx: C.STALL_X, halfW: 125, yMax: 220, reach: 220, text: () => G.state.fish > 0 ? 'Fische verkaufen: ' + G.state.fish + ' = ' + G.state.fish * C.COINS_PER_FISH + ' Münzen (E)' : 'Bring Fische aus dem Meer', farText: 'Geh näher zum Marktstand', go: sell, mesh: stall },
         { cx: C.SHOP_X, halfW: 135, yMax: 230, reach: 230, text: 'Robbe: Laden (E)', farText: 'Geh näher zum Laden', go: () => G.state.sick ? G.scenes.toast('Du bist krank: erst zum Arzt') : G.shop.open(), mesh: shop },
@@ -49,11 +49,12 @@ window.G = window.G || {};
         { cx: C.CINEMA_X, halfW: 150, yMax: 260, reach: 240, text: 'Kino (E)', farText: 'Geh näher zum Kino', go: ctx => { if (G.state.sick) { G.scenes.toast('Du bist krank: erst zum Arzt'); return; } G.scenes.prompt(''); ctx.transition('foyer', {}); }, mesh: cinema },
         { cx: C.RESTAURANT_X, halfW: 140, yMax: 250, reach: 240, text: 'Fischrestaurant (E)', farText: 'Geh näher zum Restaurant', go: () => G.menu.open(), mesh: restaurant },
         { cx: C.PETSHOP_X, halfW: 150, yMax: 250, reach: 220, text: 'Haustierladen (E)', farText: 'Geh näher zum Haustierladen', go: ctx => { G.scenes.prompt(''); ctx.transition('petshop', {}); }, mesh: petShop },
-        { cx: C.AIRPORT_X, halfW: 90, reach: C.HOLE_REACH, text: 'Flugplatz antippen oder E drücken', farText: 'Geh näher ans Schild', go: ctx => { G.scenes.prompt(''); ctx.transition('airport', {}); }, mesh: airSign }];
-      heroX = opts && opts.spawn === 'petshop' ? C.PETSHOP_X - 190 : opts && opts.spawn === 'airport' ? C.AIRPORT_X - 190 : opts && opts.spawn === 'cinema' ? C.CINEMA_X - 190 : Math.max(C.HERO_MARGIN, G.cameraFor(0, L, world.viewW) - C.HERO_HOME * world.viewW);
+        { cx: C.AIRPORT_X, halfW: 90, reach: C.HOLE_REACH, text: 'Flugplatz antippen oder E drücken', farText: 'Geh näher ans Schild', go: ctx => { G.scenes.prompt(''); ctx.transition('airport', {}); }, mesh: airSign },
+        { cx: C.FOREST_X, halfW: 90, reach: C.HOLE_REACH, text: 'Wald antippen oder E drücken', farText: 'Geh näher ans Schild', go: ctx => { G.scenes.prompt(''); ctx.transition('forest', {}); }, mesh: forestSign }];
+      heroX = opts && opts.spawn === 'petshop' ? C.PETSHOP_X - 190 : opts && opts.spawn === 'forest' ? C.FOREST_X - 190 : opts && opts.spawn === 'airport' ? C.AIRPORT_X - 190 : opts && opts.spawn === 'cinema' ? C.CINEMA_X - 190 : Math.max(C.HERO_MARGIN, G.cameraFor(0, L, world.viewW) - C.HERO_HOME * world.viewW);
       G.cityDebug = { setX(x) { heroX = x; } };
     },
-    exit({ world }) { G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); [sign, airSign, petShop, bear, stall, seal, shop, practice, cinema, restaurant].forEach(m => world.removeProp(m)); props = []; sign = airSign = petShop = bear = stall = seal = shop = practice = cinema = restaurant = null; },
+    exit({ world }) { G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); [sign, airSign, forestSign, petShop, bear, stall, seal, shop, practice, cinema, restaurant].forEach(m => world.removeProp(m)); props = []; sign = airSign = petShop = bear = stall = seal = shop = practice = cinema = restaurant = null; },
     pointer(sx, sy, ctx) {
       const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY);
       if (!spot) return false;
@@ -73,7 +74,7 @@ window.G = window.G || {};
       props.forEach(p => p.m.position.set(p.x - camX, world.groundY + p.y, 0));
       sign.position.set(C.CITY_BACK_X - camX, world.groundY - 8 + 64, 0);
       petShop.position.set(C.PETSHOP_X - camX, world.groundY - 8 + 130, 0);
-      airSign.position.set(C.AIRPORT_X - camX, world.groundY - 8 + 64, 0);
+      airSign.position.set(C.AIRPORT_X - camX, world.groundY - 8 + 64, 0); forestSign.position.set(C.FOREST_X - camX, world.groundY - 8 + 64, 0);
       stall.position.set(C.STALL_X - camX, world.groundY - 8 + 100, 0);
       practice.position.set(C.DOCTOR_X - camX, world.groundY - 8 + 125, 0);
       cinema.position.set(C.CINEMA_X - camX, world.groundY - 8 + 130, 0);

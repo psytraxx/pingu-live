@@ -3,7 +3,7 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG, cv = document.getElementById('snow'), g = cv.getContext('2d');
-  const PLACES = { ice: 1, city: 1 };                              // only outdoors in the cold: not in the sea, inside buildings or on the beach
+  const PLACES = { ice: 1, city: 1, forest: 1 };                              // only outdoors in the cold: not in the sea, inside buildings or on the beach
   const LAYERS = [{ n: 56, r: [1.8, 3], v: [34, 52], a: 0.55 }, { n: 36, r: [3.2, 4.8], v: [60, 84], a: 0.7 }, { n: 20, r: [5, 7.2], v: [96, 128], a: 0.8 }];   // far, middle, near
   const rnd = (a, b) => a + Math.random() * (b - a);
   let W = 0, H = 0, flakes = [], sprites = [], intensity = 0, snowing = false, until = 0, nextAt = 0, clock = 0, wind = 0, windT = 0;

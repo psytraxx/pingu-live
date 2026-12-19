@@ -2,9 +2,15 @@
 window.G = window.G || {};
 (function (G) {
   const KEY = 'anninas-abenteuer-v1';
-  const s = { fish: 0, coins: 0, wood: 0, shells: 0, furniture: { chair: 0, table: 0, bed: 0 }, trash: 0, hearts: 5, heartT: 0, gender: 'boy', name: '', off: {}, chicks: 0, eggFeed: 0, chicksStay: false, items: { hat: 0, scarf: 0, boots: 0, ball: 0, boat: 0, teddy: 0, pack1: 0, pack2: 0, case1: 0, case2: 0, ticket: 0, egg: 0, home: 0 }, listeners: [] };
-  try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); s.fish = d.fish | 0; s.coins = d.coins | 0; s.wood = d.wood | 0; s.shells = d.shells | 0; s.trash = d.trash | 0; s.hearts = d.hearts === undefined ? 5 : Math.max(0, Math.min(5, d.hearts | 0)); s.heartT = +d.heartT || 0; s.gender = d.gender === 'girl' ? 'girl' : 'boy'; s.name = String(d.name || '').slice(0, 12); s.off = (d.off && typeof d.off === 'object') ? d.off : {}; s.chicks = d.chicks | 0; s.eggFeed = d.eggFeed | 0; s.chicksStay = !!d.chicksStay; Object.keys(s.furniture).forEach(k => { s.furniture[k] = (d.furniture && d.furniture[k]) | 0; }); Object.keys(s.items).forEach(k => { s.items[k] = (d.items && d.items[k]) | 0; }); } catch (e) { /* no storage: start fresh */ }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ fish: s.fish, coins: s.coins, wood: s.wood, shells: s.shells, trash: s.trash, hearts: s.hearts, heartT: s.heartT, furniture: s.furniture, items: s.items, gender: s.gender, name: s.name, off: s.off, chicks: s.chicks, eggFeed: s.eggFeed, chicksStay: s.chicksStay })); } catch (e) { /* ignore */ } }
+  // a new chick: gender by chance, and an accessory nobody else has yet (all 5 are used up before they repeat)
+  const ACCS = ['hat', 'scarf', 'glasses', 'crown', 'flower'];
+  function newChick(list) {
+    const used = list.slice(list.length - list.length % ACCS.length).map(c => c.acc), free = ACCS.filter(a => !used.includes(a));
+    return { g: Math.random() < 0.5 ? 'boy' : 'girl', acc: free[Math.floor(Math.random() * free.length)] };
+  }
+  const s = { fish: 0, coins: 0, wood: 0, shells: 0, furniture: { chair: 0, table: 0, bed: 0 }, trash: 0, hearts: 5, heartT: 0, gender: 'boy', name: '', off: {}, chicks: 0, chickList: [], eggFeed: 0, chicksStay: false, items: { hat: 0, scarf: 0, boots: 0, ball: 0, boat: 0, teddy: 0, pack1: 0, pack2: 0, case1: 0, case2: 0, ticket: 0, egg: 0, home: 0 }, listeners: [] };
+  try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); s.fish = d.fish | 0; s.coins = d.coins | 0; s.wood = d.wood | 0; s.shells = d.shells | 0; s.trash = d.trash | 0; s.hearts = d.hearts === undefined ? 5 : Math.max(0, Math.min(5, d.hearts | 0)); s.heartT = +d.heartT || 0; s.gender = d.gender === 'girl' ? 'girl' : 'boy'; s.name = String(d.name || '').slice(0, 12); s.off = (d.off && typeof d.off === 'object') ? d.off : {}; s.chickList = Array.isArray(d.chickList) ? d.chickList.filter(c => c && (c.g === 'boy' || c.g === 'girl')).map(c => ({ g: c.g, acc: String(c.acc || 'hat') })) : []; while (s.chickList.length < (d.chicks | 0)) s.chickList.push(newChick(s.chickList)); s.chicks = s.chickList.length; s.eggFeed = d.eggFeed | 0; s.chicksStay = !!d.chicksStay; Object.keys(s.furniture).forEach(k => { s.furniture[k] = (d.furniture && d.furniture[k]) | 0; }); Object.keys(s.items).forEach(k => { s.items[k] = (d.items && d.items[k]) | 0; }); } catch (e) { /* no storage: start fresh */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ fish: s.fish, coins: s.coins, wood: s.wood, shells: s.shells, trash: s.trash, hearts: s.hearts, heartT: s.heartT, furniture: s.furniture, items: s.items, gender: s.gender, name: s.name, off: s.off, chicks: s.chicks, chickList: s.chickList, eggFeed: s.eggFeed, chicksStay: s.chicksStay })); } catch (e) { /* ignore */ } }
   s.add = (kind, n) => { s[kind] = Math.max(0, s[kind] + n); save(); s.listeners.forEach(f => f(kind, n)); };
   // one piece of furniture costs 3 wood
   s.build = kind => { if (s.wood < 3 || !(kind in s.furniture)) return false; s.wood -= 3; s.furniture[kind]++; save(); s.listeners.forEach(f => f('furniture', 1)); return true; };
@@ -19,7 +25,7 @@ window.G = window.G || {};
     if (s.fish < 1) return 'nofish';
     s.fish -= 1; s.eggFeed++;
     let r = 'fed';
-    if (s.eggFeed >= 5) { s.eggFeed = 0; s.items.egg--; s.chicks++; r = 'hatched'; }
+    if (s.eggFeed >= 5) { s.eggFeed = 0; s.items.egg--; s.chickList.push(newChick(s.chickList)); s.chicks = s.chickList.length; r = 'hatched'; }
     save(); s.listeners.forEach(f => f('fish', -1)); s.listeners.forEach(f => f('items', 1)); return r;
   };
   s.activeChicks = () => Math.min(s.chicks, s.items.home, 5);
@@ -43,7 +49,7 @@ window.G = window.G || {};
   s.eat = () => { if (s.hearts >= 5) return false; s.hearts++; save(); s.listeners.forEach(f => f('hearts', 1)); return true; };
   // new game: everything back to the start (including the saved game)
   s.reset = () => {
-    s.fish = s.coins = s.wood = s.shells = s.trash = 0; s.hearts = 5; s.heartT = 0; s.gender = 'boy'; s.name = ''; s.off = {}; s.chicks = 0; s.eggFeed = 0; s.chicksStay = false;
+    s.fish = s.coins = s.wood = s.shells = s.trash = 0; s.hearts = 5; s.heartT = 0; s.gender = 'boy'; s.name = ''; s.off = {}; s.chicks = 0; s.chickList = []; s.eggFeed = 0; s.chicksStay = false;
     Object.keys(s.furniture).forEach(k => { s.furniture[k] = 0; }); Object.keys(s.items).forEach(k => { s.items[k] = 0; });
     try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
     s.listeners.forEach(f => f('reset', 0));

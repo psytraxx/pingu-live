@@ -49,11 +49,25 @@ window.G = window.G || {};
       g.fillStyle = P.cheek; g.beginPath(); g.ellipse(21, 26, 3.6, 2.4, 0, 0, TAU); g.fill();
       g.fillStyle = '#7d8b94'; g.beginPath(); g.ellipse(8, 40, 4, 10, 0.3, 0, TAU); g.fill();
     }); },
+    glasses() { return makeTexture(58, 26, g => {                  // round sunglasses for a chick
+      g.strokeStyle = '#3a2c22'; g.lineWidth = 3; g.fillStyle = 'rgba(70,110,140,.55)';
+      [[15, 13], [43, 13]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 10, 0, TAU); g.fill(); g.stroke(); });
+      g.beginPath(); g.moveTo(25, 12); g.lineTo(33, 12); g.stroke();
+    }); },
+    crown() { return makeTexture(52, 36, g => {
+      soft(g, [q => { q.moveTo(5, 32); q.lineTo(5, 10); q.lineTo(16, 20); q.lineTo(26, 5); q.lineTo(36, 20); q.lineTo(47, 10); q.lineTo(47, 32); q.closePath(); }], P.gold, 2.5);
+      g.fillStyle = P.coral; [[16, 26], [26, 26], [36, 26]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 2.6, 0, TAU); g.fill(); });
+    }); },
+    flower() { return makeTexture(34, 34, g => {
+      for (let i = 0; i < 5; i++) { const a = i * TAU / 5; soft(g, [q => q.arc(17 + Math.cos(a) * 8, 17 + Math.sin(a) * 8, 6, 0, TAU)], '#f4a9b8', 2); }
+      soft(g, [q => q.arc(17, 17, 5, 0, TAU)], P.gold, 2);
+    }); },
     egg() { return makeTexture(40, 50, g => { shaded(g, q => q.ellipse(20, 28, 15, 20, 0, 0, TAU), '#f1e8d3', '#fffaf0', '#cdbf9f', 5, 35); g.fillStyle = '#5fb3b0'; [[14, 22, 3], [26, 30, 3.4], [17, 38, 2.6], [24, 18, 2.4], [20, 29, 2]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }); }); },
-    home() { return makeTexture(60, 56, g => {
-      shaded(g, q => q.rect(8, 24, 44, 28), P.wood, P.woodLit, P.woodShade, 8, 52);
-      shaded(g, q => { q.moveTo(2, 28); q.lineTo(30, 6); q.lineTo(58, 28); q.closePath(); }, P.houseRed || P.coral, '#e3a99b', '#97473c', 2, 58);
-      g.fillStyle = '#3a2c22'; g.beginPath(); g.arc(30, 42, 8, Math.PI, 0); g.rect(22, 42, 16, 10); g.fill();
+    home() { return makeTexture(72, 54, g => {                     // a mini igloo: ice-block dome with a little arched entrance
+      shaded(g, q => { q.moveTo(4, 50); q.bezierCurveTo(4, 8, 68, 8, 68, 50); q.closePath(); }, '#e6f0f4', '#fbfdff', '#a9c1cf', 4, 68);
+      g.strokeStyle = '#9db6c5'; g.lineWidth = 1.6; g.beginPath();
+      [[16, 30, 56, 30], [10, 40, 62, 40], [30, 16, 30, 30], [46, 16, 46, 30], [22, 30, 22, 40], [38, 30, 38, 40], [52, 30, 52, 40]].forEach(([a, b, c, d]) => { g.moveTo(a, b); g.lineTo(c, d); }); g.stroke();
+      soft(g, [q => { q.moveTo(24, 51); q.lineTo(24, 40); q.quadraticCurveTo(36, 27, 48, 40); q.lineTo(48, 51); q.closePath(); }], '#4c6b80', 2.2);
     }); },
     teddy() { return makeTexture(54, 58, g => {
       soft(g, [q => q.arc(14, 16, 7, 0, TAU), q => q.arc(40, 16, 7, 0, TAU)], '#c49a6c', 2);
@@ -63,5 +77,5 @@ window.G = window.G || {};
     }); },
   };
   G.art.itemTexture = k => A[k]();
-  G.art.itemSize = { bow: [60, 40], hat: [64, 56], scarf: [96, 50], boots: [34, 22], ball: [44, 44], boat: [70, 56], teddy: [54, 58], pack1: [40, 50], pack2: [40, 50], case1: [50, 44], case2: [50, 44], egg: [40, 50], home: [60, 56], chick: [56, 62] };
+  G.art.itemSize = { bow: [60, 40], hat: [64, 56], scarf: [96, 50], boots: [34, 22], ball: [44, 44], boat: [70, 56], teddy: [54, 58], pack1: [40, 50], pack2: [40, 50], case1: [50, 44], case2: [50, 44], egg: [40, 50], home: [72, 54], glasses: [58, 26], crown: [52, 36], flower: [34, 34], chick: [56, 62] };
 })(window.G);

@@ -159,3 +159,17 @@ Audience: kids around 12 — not babyish, not neon. Soft and cute for the hero, 
 
 ## Schnee
 - Es schneit zufällig in der Eiswelt und in der Stadt (`snow.js`, Overlay-Canvas hinter HUD/Hinweisen, `pointer-events: none`): weiche, matte Flocken in 3 Tiefenebenen (klein/langsam bis groß/schneller), leichtes Wehen. Alle 60–180 s für 20–40 s (`SNOW_GAP_*`, `SNOW_LEN_*` in config.js), sanftes Ein-/Ausblenden. Nicht im Meer, in Gebäuden und an der Südsee.
+
+## Küken (Mini-Pinguine)
+- Jedes Küken ist eine halb so große Kopie des Pinguin-Puppen-Rigs (`G.Hero(group, {gender, acc})`, Gruppe Skalierung 0.5), kein eigenes Sprite. Gleiche Größe überall, auch am Iglu-Haus.
+- Zufälliges Geschlecht (Mädchen mit rosa Schleife) und ein eigenes Accessoire (Mütze, Schal, Sonnenbrille, Krone, Blume), das noch kein anderes Küken der Runde hat. Gespeichert in `state.chickList`.
+- Mini-Häuser sind kleine Iglus (Eisblöcke, dunkler Bogen-Eingang, 72×54). Küken im Haus stehen davor.
+- Küken laufen, schwimmen, rutschen und tanzen dem Pinguin überall nach (außer im Haus), gezeichnet knapp hinter dem Pinguin.
+
+## Nordischer Wald (Ausflug)
+- Theme `forest`: neblig blaugrüne Fichtenwälder in mehreren Ebenen (Nebelbänke, ferne Kämme, Waldband, nahe Fichten), Schneeboden mit Moos, Nadeln und Steinchen, Farn vorn. Gedämpfte Farben, gleicher kreidiger Look.
+- Nur Landschaft, keine Aufgaben: Fichten (mit Schneehauben), Kiefern, Baumstümpfe, bemooste Felsen, Bank, Lagerfeuer (flackert), Elch und Fuchs (still, nur leichtes Atmen). Rückweg-Schild "STADT" links. Schnee fällt auch hier.
+- Zugang: Schild "WALD" in der Stadt links neben dem Flugplatz-Schild.
+
+## Muscheln
+- Einsammeln durch Drüberlaufen (Radius 70) oder Antippen/Anklicken (Pinguin muss in der Nähe sein, sonst "Lauf näher zur Muschel"). Beim Betreten ein Hinweis. Sprites 54×46.
