@@ -1,0 +1,54 @@
+// config.js — game-wide constants. Change the world here.
+window.G = window.G || {};
+G.CONFIG = {
+  WORLD_LENGTH: 4900,        // world units from the start edge (0) to the end edge
+  IGLOO_X: 3000,             // x of the igloo entrance — the goal; the hero cannot walk past it
+  HERO_START_X: 0,           // computed in main.js so the hero starts at the left edge of the world
+  HERO_MARGIN: 60,           // how close to the start edge the hero may walk
+  HERO_SCALE: 0.65,          // size of the penguin
+  HERO_HOME: 0.18,           // when the camera is following, the hero sits this fraction of the screen width left of centre
+  WALK_SPEED: 260,           // world units per second
+  ICEBERG_X: 450,            // left foot of the slidable iceberg
+  POOL_X: 1420, POOL_W: 130, // the hole in the ice at the bottom of the slide: the way into the sea
+  SEA_LENGTH: 1800,
+  PLAY_X: 2220,              // the playground (trampoline at PLAY_X + 70, slide from PLAY_X + 200): between the Stadt sign and the igloo
+  CITY_SIGN_X: 1880,         // the "Stadt" signpost in the ice world (opposite side of the hole, towards the igloo)
+  MOUNTAIN_X: 3700,          // the high mountain behind the igloo: its top plateau is only reachable by hopping over stones
+  WOOD_X: [4480, 4550, 4620, 4690, 4750, 4810],             // 6 logs lying on the mountain plateau
+  INSIDE_LENGTH: 1050,        // the igloo inside: entrance door on the left, workbench, then the room with the furniture
+  INSIDE_DOOR_X: 120,
+  INSIDE_BENCH_X: 290,
+  INSIDE_ROOM_X: 440,        // furniture starts here
+  WOOD_RESPAWN_SEC: 60,      // collected logs lie there again after this long
+  WOOD_PICKUP: 40,           // walk this close to pick one up
+  SHOP_X: 1480,              // the toy & clothes shop (seal)
+  SHOP_PRICE: 5,
+  DOCTOR_X: 300,             // the doctor's practice in the town
+  HEART_SECONDS: 60,         // one heart is lost after this much play time
+  MENU_PRICE: 5,             // a fish menu in the restaurant (refills one heart)
+  POPCORN_PRICE: 5,
+  DOCTOR_PRICE: 30,          // one visit to the doctor
+  TRASH_LIMIT: 3,            // this much trash and the penguin should see the doctor
+  TRASH_COUNT: 7,            // pieces of trash floating in the sea
+  CINEMA_X: 1960,            // cinema building in the town
+  RESTAURANT_X: 2460,        // fish restaurant
+  FOYER_LENGTH: 1300, FOYER_EXIT_X: 140, FOYER_POPCORN_X: 480, FOYER_DOOR1_X: 800, FOYER_DOOR2_X: 1050,
+  FILM_SPEED: 1.4,           // films run this much faster than their drawn timeline
+  HALL_LENGTH: 1100, HALL_EXIT_X: 120,
+  STALL_X: 1000,             // the fish market stall in the town
+  COINS_PER_FISH: 2,         // the polar bear pays this many coins per fish
+  CATCH_RADIUS: 60,          // swim this close to a fish to catch it
+  CITY_LENGTH: 3500,
+  EGG_PRICE: 50, HOME_PRICE: 5,   // pet shop: an egg (hatches after 5 feedings), a mini house for one animal
+  PETSHOP_X: 2800,           // the pet shop (empty inside for now), between the restaurant and the airport sign         // length of the polar town
+  AIRPORT_X: 3350,           // the "Flugplatz" signpost in the town (right end)
+  AIRPORT_LENGTH: 1600,
+  TICKET_PRICE: 50,          // flight ticket to the South Sea (one trip there; the way back is free)
+  FLIGHT_SECONDS: 8,         // length of the flight (can be skipped)
+  BEACH_LENGTH: 2900,
+  PARTY_X: 2400,             // centre of the beach party (dance floor)        // the South Sea beach      // the airfield
+  CITY_BACK_X: 560,          // the "Eiswelt" signpost in the town (way back)
+  SIGN_X: 720,               // the "Oberwelt" signpost on the sea floor (way back to the ice world)          // length of the underwater world
+  HOLE_REACH: 260,           // how close the penguin must be to the hole to use it
+  WELCOME_SPEED: 90,         // gentle scroll on the welcome screen (loops)
+};

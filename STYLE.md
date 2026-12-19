@@ -1,0 +1,158 @@
+# Art style — "matte storybook, cold light"
+
+Binding for everything new in this game (decided by the user, set by the penguin). Do not change it unless the user says so explicitly.
+Audience: kids around 12 — not babyish, not neon. Soft and cute for the hero, moody and calm for the world.
+
+## Rules
+- **Matte, flat-ish colour with gentle gradients.** No glossy highlights, no pure white (`#fff` only for tiny eye sparkles), no neon.
+- **Very thin outlines.** Outline colour is warm brown `#5a4636` (`PALETTE.outline`). Nominal widths 2.5–3 are drawn at ×0.32 (`OUTLINE_K` in `art.js`), i.e. about 1 px on screen. Background layers have no outlines at all.
+- **Shapes:** hero and creatures are round and compact (egg bodies, short limbs, big eyes). The world is angular and calm (ice blocks, jagged peaks, soft snow mounds).
+- **Shading:** two or three tones per object — a lit side, a shaded side (see `shaded()` in `art.js`), plus a soft gradient. Light comes from the **right** (low polar sun). Far layers fade into pale haze (`haze()`).
+- **Texture:** every texture made with `makeTexture()` automatically gets chalk/paper grain (`grain()`), and the page has a paper overlay + vignette in `css/style.css`. Never draw textures by other means.
+- **Setting:** Antarctica — ice, snow, icebergs, glaciers, cold light. No pine trees.
+- **UI:** dark translucent panels `rgba(24,36,42,.72)`, gold `#e8b66d` accents/borders (2 px), cream text `#f1e8d3`, Bebas Neue for title/buttons, Baloo 2 for small text. All German.
+
+## Palette (also in code as `G.art.PALETTE`)
+| Use | Hex |
+|---|---|
+| Penguin back / lit back | `#34404c` / `#4b5a69` |
+| Penguin belly / belly shade | `#eef0ea` / `#cfd6d6` |
+| Feet, beak | `#e2994f` |
+| Flippers | `#2b3540` |
+| Eyes | `#1b2026` (tiny white sparkle) |
+| Cheeks | `rgba(226,140,130,.45)` |
+| Snow: light / mid / shade | `#f1f5f6` / `#dce6ec` / `#aebfcc` |
+| Ice: lit / shade | `#c3dde4` / `#6c97a8` |
+| Iceberg: lit / shade | `#e8f0f4` / `#a3bbcb` |
+| Dark foreground ice | `#243849`, `#31495e` |
+| Sea | `#6f93a8` → `#527a92` |
+| Sky top → horizon | `#456a8a`, `#7fa2b8`, `#c9d9df`, `#e6eceb` |
+| Haze colour | `226,234,238` |
+| Water: light / mid / deep | `#7fb0c4` / `#4f8099` / `#1f3d55` |
+| Water haze colour | `63,111,137` |
+| Sand / sand shade | `#d6c9a3` / `#9a8f6e` |
+| Kelp: near / dark / far | `#4f8f6f` / `#2f5a4e` / `#3a6e60` |
+| Coral, ochre, violet | `#c98b7b`, `#c9a35b`, `#8f86a8` |
+| Rock: base / lit / shade | `#6f8a8c` / `#9fb8b4` / `#4a6670` |
+| Wood: base / lit / shade | `#8a6b52` / `#a78566` / `#6a4f3c` |
+| Houses: red / ochre / blue / sage | `#b9705f` / `#d1a85b` / `#6f93a8` / `#8f9f7a` |
+| Roofs, lamp posts / lit windows | `#4a5a6a`, `#3a4a5a` / `#f2c27a` |
+| Polar bear fur / shade | `#eef0ea` / `#cfd6d6` |
+| Stall awning stripes | `#b9705f` / `#f1e8d3` |
+| Gold accent / cream text | `#e8b66d` / `#f1e8d3` |
+
+## How things are built
+- `js/art.js` — style kit and background art.
+  - `PALETTE`, `soft(g, shapes, fill, lw)` (thin-outlined matte shape), `shaded(g, pathFn, base, lit, shade, x0, x1)`, `gradient`, `haze`, `ridge` (seamless noise), `fillPath`, `circle/ellipse/poly`.
+  - `makeTexture(w, h, draw, repeat)` turns a 2D-canvas drawing into a Three.js texture (outline thinning + grain are applied automatically).
+  - `layers.*` — the parallax layers (sky, sun, clouds, mountains, hills = sea & icebergs, trees = glacier seracs, ground = snow, front = foreground).
+- `js/hero.js` — the penguin as a cut-out puppet. Body **and** head are one egg-shaped sprite with the face painted on (no gaps). Separate sprites only where something moves: two feet, two flippers, two eyes.
+  - Animation lives in `update(dt, move, wantJump)`: idle breathing, waddle (body sway, feet lift), flippers flap, squash & stretch on jump, eyes wander slightly.
+  - New creatures: copy this structure — one main body sprite, few moving parts, `PALETTE` colours, `soft()` outlines.
+- `js/world.js` — orthographic camera, parallax layers (`SPEC`), scrolling.
+- `js/input.js` — touch, mouse and keyboard in one place. `js/main.js` — loop and screens.
+## Worlds and scenes (how to add content)
+- `js/config.js` — all tunable constants (world length, igloo/iceberg/pool positions, sea length, speeds, hero size).
+- `js/themes.js` — a **theme** = the parallax layers of one world (sky, sun/light, 5 layers, front layer). New world → new theme + draw functions (`art.js`, `art-sea.js`). Every theme needs the same layer count so the hero keeps its draw order.
+- `js/scenes.js` — scene manager. A **scene** = `{ id, theme, hud, hint, enter(ctx, opts), update(dt, ctx), exit(ctx) }`; `ctx.go(id)` switches instantly, `ctx.transition(id, opts)` fades (used for ice ↔ sea).
+- `js/scene-ice.js` — `welcome` (endless gentle scroll) and `ice` (finite world: iceberg ramp + slide, hole in the ice, igloo as the goal at the end). Camera/hero stop at the edges (`G.cameraFor`).
+- `js/scene-sea.js` — `sea` (free swimming, fish, bubbles; the "Oberwelt" signpost (tap/click or E) or the surface is only a border).
+- `js/art-city.js` + `js/scene-city.js` — `city` (snowy polar town: wooden houses with snowy roofs, glowing windows, chimney smoke, lamps, snowman; "Eiswelt" signpost leads back). The "Stadt" signpost in the ice world leads in.
+- `js/state.js` — `G.state` = fish and coins, saved in localStorage (`G.state.add('fish', 1)`); the HUD counters (top right) update automatically. Fish are caught by swimming into them (`CATCH_RADIUS`), the polar bear at the town's market stall (`STALL_X`) pays `COINS_PER_FISH` coins per fish.
+- `js/art-wood.js` (logs, furniture, igloo interior) + `js/iglu-ui.js` (the igloo panel: build chair / table / bed for 3 wood each; built furniture is shown inside and saved in `G.state.furniture`). Logs lie behind the igloo (`WOOD_X`), are picked up by walking over them and regrow after `WOOD_RESPAWN_SEC`.
+- Tappable things (hole, signposts) are *hotspots* (`G.hotspots` in `scenes.js`): nearest one within reach shows a prompt, E / click / tap uses it.
+- Props (igloo, iceberg, fish…) are meshes added with `world.addProp(mesh, front?)` and removed in `exit()`.
+- The hero has: `update()` (walk/jump, optional terrain height), `setSlide(angle)` (belly-slide pose), `updateSwim()` (torpedo pose), `reset()`.
+
+- Everything is static files with relative paths (Cloudflare Pages). Three.js is vendored in `vendor/`.
+
+
+## Inside the igloo (scene `igloo`, theme `inside`)
+- Own world (`js/scene-igloo.js`, art in `js/art-inside.js`): one door (daylight arch) on the left = the only exit to the ice world, workbench (opens the build panel), then the small cosy room with a rug, a lantern and all built furniture standing in a row (beds, tables, chairs). The world gets longer when there is a lot of furniture.
+- The theme keeps the same 5 layers + front as every theme (unused layers draw nothing); walls = snow-block courses in warm lantern light (cream/amber), floor = warm grey. Same palette, thin warm-brown outlines, chalk grain.
+- Furniture sprites come from `G.art.furnitureTexture(kind)`; the scene re-places them whenever `G.state.furniture` changes. Furniture is saved in localStorage, so it is there again after a restart.
+- Outside, the igloo hotspot ("Ins Iglu gehen") now leads in; building happens at the workbench inside.
+
+## Hidden wood
+- 6 logs (`WOOD_X`), each tucked under a snow mound (`G.art.moundTexture`), only the log's tip peeks out; 5 decoy mounds (`WOOD_DECOY_X`) hide nothing. Pickup radius `WOOD_PICKUP` 28.
+
+## Shop (the seal, in the town)
+- Seal + shop counter with a blue striped awning (`G.art.city.sealTexture/shopTexture`), hotspot at `SHOP_X`, panel in `js/shop-ui.js` (same panel style as the igloo panel). Everything costs `SHOP_PRICE` (5) coins and can be bought as often as you like.
+- Clothes (hat, scarf, boots; `js/art-items.js`) are worn by the penguin as soon as one is owned; toys (ball, boat, teddy) stand on the rug in the igloo (max 8 each). Counts are in `G.state.items`, saved in localStorage.
+
+## Choosing the penguin (boy / girl)
+- After "Los geht's!" a small panel ("Wer bist du?") appears at the top; the live penguin below changes with the selection. Mouse/touch: tap a button; keyboard: arrows/A/D choose, Enter/Space confirm. Saved in `G.state.gender`; "Zurück" → start screen → choose again.
+- Girl = same penguin plus a pink bow (`G.art.itemTexture('bow')`, `PALETTE.bow`) on top of the head, no hair. A bought hat replaces the bow.
+
+## Bottles, sickness and the doctor
+- Sea: 7 glass bottles (green, brown, blue; `js/art-trash.js`) float and bob; swim into one to pick it up (counter in the HUD, `G.state.trash`). Picked-up bottles reappear elsewhere.
+- At `TRASH_LIMIT` (3) bottles the penguin is sick (`G.state.sick`): greenish tint, red trash counter, no more bottles. While sick only fishing, selling fish and the doctor work (wood, workbench and the seal's shop show "Du bist krank: erst zum Arzt").
+- Doctor's practice in the town (`DOCTOR_X`, white hare in a window, red cross): costs `DOCTOR_PRICE` (30) coins, heals and resets the bottle counter to 0.
+
+## Ball physics in the igloo
+- A bought ball (max 3) is a real object in the igloo scene: gravity, bounces on floor and walls (stays inside the room), rolls out and stops. Kick it by walking or jumping into it, by tapping it (flies away from the penguin) or by pressing E next to it.
+
+## Update: igloo inside (blue, low) and the doctor
+- Igloo inside is now cool ice-blue (blocks `#4a7aa6`…`#a9cde6`, floor `#b4d0e4`) with a low, darker blue block ceiling (curved lower edge at screen height 440), shorter room (`INSIDE_LENGTH` 1050; grows with many furniture). The lantern still glows warm.
+- The doctor is an arctic fox (Polarfuchs), not a hare.
+
+## Wood on the mountain
+- The logs now lie on a snow mountain behind the igloo (`MOUNTAIN_X`, profile `MT_PROFILE` in `scene-ice.js`, gentle slopes up and down; `terrain()` is the max of iceberg and mountain). Logs and decoy mounds sit on the slopes at terrain height; the log is still tucked under a snow mound with only the tip showing.
+
+## Update: wood on the high mountain (stones to hop on)
+- The mountain behind the igloo is higher (plateau 220 above the ground, steep cliff, no snow mounds any more). The only way up is three stones (flat tops, 100 / 140 / 180) the penguin has to hop over; the 6 logs lie in a row on the plateau. Falling back down is harmless (you just land on a stone or the pit floor).
+- Physics: stones are one-way platforms (`stoneTop`), cliffs block walking (`terrain(nx) > height + 14`), gaps between stones are small (45) and steps are +40, so touch and keyboard hopping is easy.
+
+## Hearts, new game, chest, restaurant and cinema
+- Hearts bar (5) next to the counters: one heart is lost per minute of play (`HEART_SECONDS`), at 0 the penguin is sick (doctor, 30 coins, refills all hearts and clears bottles). Fish menus (restaurant, `MENU_PRICE` 5) give +1 heart; when hearts are full nothing is charged.
+- "Neustart" button (HUD, under "Zurück") opens a safety question; Yes wipes everything incl. the saved game and returns to the start screen.
+- Igloo: a chest (`G.art.inside.chestTexture`, hotspot "Kiste öffnen") holds all bought teddies (panel with teddy icons); balls are not in the chest (they roll around), the boat stays on the rug.
+- Town is longer (`CITY_LENGTH` 2800): cinema (`CINEMA_X`, red building with marquee) and fish restaurant (`RESTAURANT_X`, walrus chef).
+- Cinema scenes: `foyer` (exit door, popcorn stand 5 coins, doors "Saal 1" / "Saal 2") and `saal` (screen with a live canvas film, curtains, seats). Film 1 "Eisberg-Abenteuer", film 2 "Robbe rutscht aus" (`films` in `scene-cinema.js`, flat colours + thin outline). The popcorn bag is only held inside the cinema scenes.
+
+## Herz-Uhr (Echtzeit)
+- Alle 60 s echter Spielzeit geht 1 Herz verloren (`G.scenes.clock`, pro Frame max. 1 s).
+- Läuft in allen Szenen mit Anzeige, auch bei offenen Menüs und Szenenwechseln; pausiert nur auf dem Startbildschirm und bei verstecktem Tab.
+- Essen eines Menüs setzt die Uhr nicht zurück.
+
+## Steuerung / Bodenkontakt
+- Kleine Gefälle (Rampe, Berghang) lassen den Pinguin am Boden kleben; nur Abbrüche > 26 Einheiten zählen als Fallen (kein Ruckeln mehr beim Bergablaufen).
+- Sprung-Puffer 0,16 s und Koyote-Zeit 0,12 s (hero.js); Sprunghöhe etwas größer (vy 1180).
+- Sprungtaste gedrückt halten = weiterhüpfen (`G.input.consumeHop`, nur Eiswelt), Hoch + Links/Rechts reicht für den Berg. Steine ein wenig näher (u 390/510/630).
+
+## Spielplatz (Eiswelt)
+- Zwischen Stadt-Schild und Iglu (`PLAY_X` 2220; Iglu/Berg/Holz um 700 nach rechts verschoben, WORLD_LENGTH 4500). Keine E-Orte.
+- Trampolin: Holzbeine, Federn, korallenrote Matte mit cremefarbenem Rand; draufsteigen = hochhüpfen (vy 1500, Sprungtaste halten 2000).
+- Rutsche: Holzleiter (hochlaufen), Plattform, koralle Rutschbahn; von der Plattform nach rechts gehen = rutschen (`slideKind 'play'`, kein Szenenwechsel).
+
+## Flugplatz
+- Schild „FLUGPLATZ" rechts in der Stadt (`AIRPORT_X` 2950, Stadt 3100 lang) → Szene `airport` (`scene-airport.js`): Piste, ein schönes Flugzeug (creme, koralle Streifen/Heck, goldener Flügel, ohne sichtbaren Piloten) und großes Flughafengebäude (anklickbar, E). Rückweg: Schild „STADT" links.
+- Innen: Szene `terminal` (Theme `terminal`, `art-airport.js`): helle Halle mit großen Panoramafenstern aufs Rollfeld (Berge, Schnee, Piste, kleines Flugzeug), Fliesenboden, Ticket-Schalter, Flugsteig-Tür, Ausgangstür. Südsee folgt.
+- Flughafen-Laden (gescheckte Robbe hinter Holztheke (ihr Zwilling verkauft die Tickets am Schalter), `goods-ui.js`): 2 Rucksäcke (auf dem Rücken getragen), 2 Koffer (in der Hand getragen), Sandwich/Kuchen (+1 Herz), alles 5 Münzen. Nichts steht im Iglu.
+- Lange Schildwörter werden automatisch kleiner gesetzt.
+
+## Titel & Name
+- Das Spiel heißt „Pingu Live" (Startbildschirm, Browser-Tab). Startablauf: Startbildschirm → Name eingeben (max. 12 Zeichen, gespeichert, beim nächsten Start vorausgefüllt) → Junge/Mädchen → Spiel. Der Name steht als Chip ganz links in der Zählerleiste oben rechts (`#nameTag`). Neustart löscht den Namen.
+
+## Südsee, Ticket, Muscheln
+- Ticket (50 Münzen, `items.ticket`) am Terminal-Schalter; am Flugsteig wird es eingelöst → Szene `beach` (`scene-beach.js`, `art-beach.js`, Theme `beach`). Rückweg: Schild „FLUGHAFEN" (kostenlos).
+- Strand: warmer matter Himmel, türkises Meer, Palmen, Sand, Hängematte. Muscheln (6, wachsen nach 60 s nach) werden beim Drüberlaufen gesammelt (`state.shells`, Zähler im HUD); der Krebs kauft sie für 2 Münzen. Strandbar mit Schildkröte: Kokosmilch 5 Münzen, +1 Herz.
+
+## Rucksack-Button
+- Immer sichtbarer goldener Button „Rucksack" links unter „Neustart" (Taste I, Esc schließt): zeigt alles Gekaufte/Gebaute mit Anzahl (Kleidung, Spielzeug, Teddys, Rucksäcke, Koffer, Flugticket, Möbel), kein Essen. Kleidung, Rucksäcke und Koffer lassen sich dort an-/ausziehen (`state.wears / toggleWear`, gespeichert in `off`).
+
+## Flug
+- Am Flugsteig (Ticket nötig) steigt man ins Flugzeug: Szene `flight` (Theme `cabin`): helle Kabine mit runden Fenstern, durch die Himmel und schnelle Wolken ziehen, blaue Sitze, Teppich. 8 s Flug (`FLIGHT_SECONDS`), überspringbar mit E oder Tippen; danach Südsee. Rückweg: Schild am Strand → Rückflug → Flughafen (Flugsteig).
+
+## Strandparty
+- Südsee, rechts (`PARTY_X` 2400): bunte Tanzfläche (Fliesen), DJ-Papagei (rot, Kopfhörer) am Plattenspieler-Tisch, zwei Lautsprecher, Lichterkette (Farben wechseln im Takt), zwei tanzende Krebse. E oder Tippen auf die Tanzfläche = tanzen (`hero.setDance`: auf dem Takt hüpfen, Flossen hoch); Laufen/Springen beendet den Tanz. Keine Belohnung, nur Spaß.
+- Musik (`music.js`): live mit Web Audio erzeugt (118 BPM, Bass, Kick, Hi-Hat, Klatschen, Arpeggio), keine Audiodateien. Startet nahe der Party, lauter in der Nähe. Sichtbarer Knopf „Ton an/aus" (links unter „Rucksack"), Taste M; die Einstellung wird gespeichert.
+
+## Haustierladen
+- Stadt rechts (`PETSHOP_X` 2800, Stadt 3500 lang, Flugplatz-Schild bei 3350): mintgrünes Häuschen mit Schneedach, Markise rot/creme, Holzschild „HAUSTIERE" mit goldenen Pfoten, Schaufenster mit Pfote, Holztür. E/Tippen → Szene `petshop`: ein leerer ruhiger Raum (Theme `room`, mintgrüne Wand, Holzboden), nur die Ausgangstür. Wird später gefüllt.
+
+## Haustiere
+- Haustierladen innen: Walross (braun, Stoßzähne, grüner Schal) hinter Holztheke „EIER & HÄUSER". Ei 50 Münzen, Mini-Haus 5 Münzen (max. 5 Häuser). Ei: cremefarben mit türkisen Tupfen; Haus: Holz mit rotem Dach.
+- Ei füttern im Rucksack-Fenster (1 Fisch pro Fütterung, 5×) → ein graues Pinguin-Küken schlüpft (immer derselbe Typ). Jedes Küken braucht ein eigenes Mini-Haus (`state.activeChicks`); die Häuser stehen in der Eiswelt rechts neben dem Iglu (Berg/Holz dafür um 400 verschoben).
+- Küken laufen dem Pinguin nach (`followers.js`, max. 5, folgen seiner Spur mit Verzögerung, nicht im Meer). Am Haus: E/Tippen „Küken ins Haus schicken" → sie bleiben dort; „Küken rufen" holt sie wieder.
+- Musik am DJ-Pult wechseln (E): Strand-House, Calypso, Disco, Chillout.

@@ -1,0 +1,257 @@
+// scene-ice.js — the welcome screen (gentle endless scroll) and the finite ice world with the igloo,
+// a slidable iceberg and a hole in the ice that leads into the sea.
+window.G = window.G || {};
+(function (G) {
+  const C = G.CONFIG, { PALETTE: P, makeTexture, shaded, soft, ridge } = G.art;
+  const L = C.WORLD_LENGTH;
+  const cameraFor = (x, len, viewW) => Math.min(len - viewW / 2, Math.max(viewW / 2, x + C.HERO_HOME * viewW));
+  G.cameraFor = cameraFor;
+
+  // ---- iceberg: ramp up on the left, crest, steep polished chute on the right (the profile is also the walking surface) ----
+  const ICE_W = 940, ICE_PAD = 14;
+  const PROFILE = [[0, 0], [300, 64], [540, 138], [610, 160], [700, 118], [820, 44], [920, 0], [ICE_W, 0]];
+  const CREST_U = 610;
+  function heightAtU(u) {
+    if (u <= 0 || u >= ICE_W) return 0;
+    for (let i = 1; i < PROFILE.length; i++) if (u <= PROFILE[i][0]) { const [x0, y0] = PROFILE[i - 1], [x1, y1] = PROFILE[i]; return y0 + (y1 - y0) * (u - x0) / (x1 - x0); }
+    return 0;
+  }
+  // the snow mountain behind the igloo: gentle slopes you can walk up and down
+  const MT_W = 1160, MT_H = 232;
+  // walking surface: gentle ramp up to a pit (60), a steep cliff (blocks walking) up to the plateau (220). Stones (flat tops) are the stairs.
+  const MT_PROFILE = [[0, 0], [200, 56], [290, 60], [700, 60], [701, 220], [1140, 220], [MT_W, 0]];
+  const STONES = [{ u: 390, hw: 45, top: 100 }, { u: 510, hw: 45, top: 140 }, { u: 630, hw: 45, top: 180 }];      // heights above the ground line
+  const stoneTop = wx => { for (const st of STONES) if (Math.abs(wx - C.MOUNTAIN_X - st.u) < st.hw) return st.top; return -1; };
+  function mountAt(u) {
+    if (u <= 0 || u >= MT_W) return 0;
+    for (let i = 1; i < MT_PROFILE.length; i++) if (u <= MT_PROFILE[i][0]) { const [x0, y0] = MT_PROFILE[i - 1], [x1, y1] = MT_PROFILE[i]; return y0 + (y1 - y0) * (u - x0) / (x1 - x0); }
+    return 0;
+  }
+  // the playground: a ladder (walk up), a platform and a slide (step off the platform towards the right), plus a trampoline
+  const SL_X = C.PLAY_X + 190, SL_W = 300, SL_H = 100;                       // slide structure: ladder foot at u 10, platform u 60..130, ramp down to u 290
+  const SL_PROFILE = [[10, 0], [60, SL_H], [130, SL_H], [290, 0]];
+  const TR_X = C.PLAY_X + 70, TR_HW = 55, TR_TOP = 30;
+  function playAt(wx) {
+    const u = wx - SL_X;
+    if (u <= 10 || u >= 290) return 0;
+    for (let i = 1; i < SL_PROFILE.length; i++) if (u <= SL_PROFILE[i][0]) { const [x0, y0] = SL_PROFILE[i - 1], [x1, y1] = SL_PROFILE[i]; return y0 + (y1 - y0) * (u - x0) / (x1 - x0); }
+    return 0;
+  }
+  const trampTop = wx => Math.abs(wx - TR_X) < TR_HW ? TR_TOP : -1;
+  const terrain = wx => Math.max(heightAtU(wx - C.ICEBERG_X), mountAt(wx - C.MOUNTAIN_X), playAt(wx));
+  const slopeDown = wx => Math.atan2(-(terrain(wx + 4) - terrain(wx - 4)), 8);   // > 0 when descending to the right
+
+  function icebergTexture() {
+    const H = 170 + ICE_PAD;
+    return makeTexture(ICE_W, H, g => {
+      const y = h => H - ICE_PAD - h;
+      const body = q => { q.moveTo(0, y(0) + ICE_PAD); PROFILE.forEach(([x, h]) => q.lineTo(x, y(h))); q.lineTo(ICE_W, y(0) + ICE_PAD); q.closePath(); };
+      shaded(g, body, P.bergLit, '#f4f8fa', P.bergShade, 0, ICE_W);
+      g.save(); g.beginPath(); body(g); g.clip();
+      const r = G.art.rng(21);
+      g.strokeStyle = 'rgba(108,151,168,.35)'; g.lineWidth = 3;                 // cracks and facets
+      for (let i = 0; i < 9; i++) { const x = 60 + r() * 800; g.beginPath(); g.moveTo(x, y(heightAtU(x)) + 8); g.lineTo(x - 40 - r() * 60, H); g.stroke(); }
+      g.fillStyle = 'rgba(108,151,168,.22)'; g.beginPath(); g.moveTo(0, H); g.lineTo(200, y(50)); g.lineTo(420, H); g.fill();
+      // polished, slippery chute
+      g.strokeStyle = 'rgba(190,226,236,.85)'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath();
+      PROFILE.filter(([x]) => x >= CREST_U).forEach(([x, h], i) => { i ? g.lineTo(x, y(h) + 7) : g.moveTo(x, y(h) + 7); }); g.stroke();
+      g.restore();
+      // snow on top of the walkable ramp
+      g.strokeStyle = P.snow; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath();
+      PROFILE.filter(([x]) => x <= CREST_U + 10).forEach(([x, h], i) => { i ? g.lineTo(x, y(h) + 3) : g.moveTo(x, y(h) + 3); }); g.stroke();
+    });
+  }
+  function mountainTexture() {
+    const H = MT_H + ICE_PAD;
+    return makeTexture(MT_W, H, g => {
+      const y = h => H - ICE_PAD - h;
+      const body = q => { q.moveTo(0, y(0) + ICE_PAD); MT_PROFILE.forEach(([x, h]) => q.lineTo(x, y(h))); q.lineTo(MT_W, y(0) + ICE_PAD); q.closePath(); };
+      shaded(g, body, P.snowMid, '#f8fbfc', P.bellyShade, 0, MT_W);
+      g.save(); g.beginPath(); body(g); g.clip();
+      const r = G.art.rng(33);
+      g.fillStyle = 'rgba(108,151,168,.22)'; g.beginPath(); g.moveTo(740, y(215)); g.lineTo(1000, y(215)); g.lineTo(880, H); g.lineTo(660, H); g.fill();       // shaded flank
+      const cl = g.createLinearGradient(610, 0, 702, 0); cl.addColorStop(0, 'rgba(90,110,130,0)'); cl.addColorStop(1, 'rgba(90,110,130,.55)'); g.fillStyle = cl; g.fillRect(610, y(222), 92, H);   // rock face of the cliff
+      g.strokeStyle = 'rgba(108,151,168,.3)'; g.lineWidth = 3;
+      for (let i = 0; i < 8; i++) { const x = 120 + r() * 900; g.beginPath(); g.moveTo(x, y(mountAt(x)) + 6); g.lineTo(x - 30 - r() * 40, H); g.stroke(); }
+      g.restore();
+      g.strokeStyle = P.snow; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath();
+      MT_PROFILE.forEach(([x, h], i) => { i ? g.lineTo(x, y(h) + 3) : g.moveTo(x, y(h) + 3); }); g.stroke();                              // fresh snow on the ridge
+    });
+  }
+  function stoneTexture(h) {         // a boulder with a flat top, standing on the pit floor
+    const W = 90;
+    return makeTexture(W, h, g => {
+      const body = q => { q.moveTo(2, h); q.lineTo(4, 24); q.quadraticCurveTo(6, 8, 24, 7); q.lineTo(W - 24, 7); q.quadraticCurveTo(W - 6, 8, W - 4, 24); q.lineTo(W - 2, h); q.closePath(); };
+      shaded(g, body, '#8d9aa5', '#c9d3d9', '#66737e', 2, W - 2);
+      g.save(); g.beginPath(); body(g); g.clip(); g.strokeStyle = 'rgba(70,85,100,.35)'; g.lineWidth = 2; const r = G.art.rng(h); for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(10 + r() * 70, 20 + r() * 20); g.lineTo(10 + r() * 70, h); g.stroke(); } g.restore();
+      g.strokeStyle = P.snow; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(14, 9); g.lineTo(W - 14, 9); g.stroke();            // snow cap on top
+    });
+  }
+  function slideTexture() {           // ladder, platform with posts and a coral slide; ground line at canvas y = H - PAD
+    const PAD = 6, H = SL_H + 40 + PAD;
+    return makeTexture(SL_W, H, g => {
+      const y = h => H - PAD - h;
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      // back posts + support under the ramp
+      [[70, SL_H - 6], [122, SL_H - 6]].forEach(([x, h]) => shaded(g, q => q.rect(x - 4, y(h), 8, h), P.wood, P.woodLit, P.woodShade, x - 4, x + 4));
+      g.strokeStyle = P.woodShade; g.lineWidth = 7; g.beginPath(); g.moveTo(205, y(2)); g.lineTo(205, y(42)); g.stroke();
+      // ramp: thick coral band with a cream rim
+      const band = (w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(130, y(SL_H + 4)); g.quadraticCurveTo(212, y(SL_H - 38), 292, y(6)); g.stroke(); };
+      band(16, P.woodShade); band(12, P.cream); band(8, P.coral);
+      g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.beginPath(); g.moveTo(136, y(SL_H + 2)); g.quadraticCurveTo(214, y(SL_H - 38), 286, y(8)); g.stroke();
+      // platform plank + front posts + rail
+      shaded(g, q => q.roundRect ? q.roundRect(54, y(SL_H), 82, 9, 3) : q.rect(54, y(SL_H), 82, 9), P.gold, P.cream, P.ochre, 54, 136);
+      [[60, SL_H + 36], [128, SL_H + 36]].forEach(([x, h]) => shaded(g, q => q.rect(x - 4, y(h), 8, h - SL_H + 4), P.wood, P.woodLit, P.woodShade, x - 4, x + 4));
+      g.strokeStyle = P.woodLit; g.lineWidth = 6; g.beginPath(); g.moveTo(58, y(SL_H + 30)); g.lineTo(130, y(SL_H + 30)); g.stroke();
+      // ladder: two rails and rungs, leaning against the platform
+      g.strokeStyle = P.woodShade; g.lineWidth = 6; g.beginPath(); g.moveTo(12, y(0)); g.lineTo(58, y(SL_H - 2)); g.moveTo(26, y(0)); g.lineTo(66, y(SL_H - 2)); g.stroke();
+      g.strokeStyle = P.woodLit; g.lineWidth = 5; for (let i = 1; i < 5; i++) { const t = i / 5; g.beginPath(); g.moveTo(12 + 46 * t, y((SL_H - 2) * t)); g.lineTo(26 + 40 * t, y((SL_H - 2) * t)); g.stroke(); }
+      g.strokeStyle = P.snow; g.lineWidth = 4; g.beginPath(); g.moveTo(58, y(SL_H + 1)); g.lineTo(100, y(SL_H + 1)); g.stroke();      // a little snow on the plank
+    });
+  }
+  function trampolineTexture() {
+    const W = TR_HW * 2 + 20, H = 50, PAD = 4;
+    return makeTexture(W, H, g => {
+      const y = h => H - PAD - h, x0 = 10, x1 = W - 10;
+      g.lineCap = 'round';
+      [x0 + 8, x1 - 8].forEach(x => shaded(g, q => q.rect(x - 4, y(TR_TOP - 4), 8, TR_TOP - 4), P.wood, P.woodLit, P.woodShade, x - 4, x + 4));       // legs
+      g.strokeStyle = P.woodShade; g.lineWidth = 2.5; for (let i = 0; i < 9; i++) { const x = x0 + 10 + i * (x1 - x0 - 20) / 8; g.beginPath(); g.moveTo(x, y(TR_TOP - 8)); g.lineTo(x + 3, y(TR_TOP - 12)); g.lineTo(x - 3, y(TR_TOP - 16)); g.lineTo(x, y(TR_TOP - 20)); g.stroke(); }   // springs
+      shaded(g, q => q.rect(x0 - 2, y(TR_TOP - 3), x1 - x0 + 4, 7), P.coral, '#e3b0a3', '#a96e60', x0, x1);          // coral mat
+      g.strokeStyle = P.cream; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y(TR_TOP + 1)); g.lineTo(x1, y(TR_TOP + 1)); g.stroke();
+      [x0 - 2, x1 + 2].forEach(x => { g.fillStyle = P.gold; g.beginPath(); g.arc(x, y(TR_TOP), 4, 0, 7); g.fill(); });
+    });
+  }
+  function poolTexture() {
+    const W = C.POOL_W + 70;
+    return makeTexture(W, 46, g => {
+      soft(g, [q => q.ellipse(W / 2, 24, W / 2 - 2, 16, 0, 0, 7)], P.snowMid, 2.5);
+      g.save(); g.beginPath(); g.ellipse(W / 2, 25, W / 2 - 14, 11, 0, 0, 7); g.clip();
+      g.fillStyle = G.art.gradient(g, 46, [[0, '#5f93ab'], [1, '#1f3d55']]); g.fillRect(0, 0, W, 46);
+      g.strokeStyle = 'rgba(235,245,250,.55)'; g.lineWidth = 2; [[.3, 20], [.55, 27], [.72, 21]].forEach(([k, y]) => { g.beginPath(); g.moveTo(W * k - 18, y); g.quadraticCurveTo(W * k, y - 4, W * k + 18, y); g.stroke(); });
+      g.restore();
+    });
+  }
+  function prop(world, w, h, tex) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+    return world.addProp(m);
+  }
+
+  // ---------- welcome ----------
+  let welcomeCam = 0;
+  G.scenes.register({
+    id: 'welcome', theme: G.themes.ice, hud: false,
+    enter() {},
+    update(dt, { world, hero }) {
+      welcomeCam += C.WELCOME_SPEED * dt;                       // endless gentle loop (layers tile)
+      let jump = G.input.consumeJump(); if (!jump && Math.random() < dt * 0.15) jump = true;
+      hero.setX(hero.x + (0 - hero.x) * Math.min(1, dt * 4));
+      hero.update(dt, 0.65, jump, 0);
+      world.setCamera(welcomeCam, dt);
+    },
+  });
+
+  // ---------- ice world ----------
+  let heroX = 0, sliding = false, slideKind = 'hole', slideProp = null, trampProp = null, homeProps = [], stayProps = [], slideV = 0, igloo = null, berg = null, mountain = null, hole = null, citySign = null, lastCam = 0, spots = [], logs = [], stoneProps = [], logTex = null, prevFloor = 0;
+  const holeCx = C.POOL_X + C.POOL_W / 2;
+  function enterHole(ctx) { ctx.hero.setSlide(null); sliding = false; G.scenes.prompt(''); ctx.transition('sea', { vx: 120 }); }
+  const goCity = ctx => { G.scenes.prompt(''); ctx.transition('city', {}); };
+  G.scenes.register({
+    id: 'ice', theme: G.themes.ice, hud: true,
+    hint: 'Pfeiltasten oder A / D zum Laufen, Leertaste oder W zum Springen, E an Eisloch, Schild und Iglu',
+    enter(ctx, opts) {
+      const { world } = ctx;
+      igloo = G.Igloo(world);
+      mountain = prop(world, MT_W, MT_H + ICE_PAD, mountainTexture());
+      stoneProps = STONES.map(st => ({ st, m: prop(world, 90, st.top - 60 + 20, stoneTexture(st.top - 60 + 20)) }));
+      berg = prop(world, ICE_W, 170 + ICE_PAD, icebergTexture());
+      hole = prop(world, C.POOL_W + 70, 46, poolTexture());
+      citySign = prop(world, 152, 128, G.art.signTexture('STADT'));
+      homeProps = [0, 1, 2, 3, 4].map(() => prop(world, 60, 56, G.art.itemTexture('home')));                  // the mini houses of the animals, next to the igloo
+      stayProps = [0, 1, 2, 3, 4].map(() => prop(world, 56, 62, G.art.itemTexture('chick')));             // chicks that were told to stay at their house
+      slideProp = prop(world, SL_W, SL_H + 46, slideTexture());
+      trampProp = prop(world, TR_HW * 2 + 20, 50, trampolineTexture());
+      spots = [
+        { cx: holeCx, halfW: (C.POOL_W + 70) / 2 + 30, reach: C.HOLE_REACH, text: 'Loch antippen oder E drücken', farText: 'Geh näher ans Loch', go: enterHole, mesh: hole },
+        { cx: C.CITY_SIGN_X, halfW: 90, reach: C.HOLE_REACH, text: 'Stadt antippen oder E drücken', farText: 'Geh näher ans Schild', go: goCity, mesh: citySign },
+      ];
+      spots.push({ cx: C.IGLOO_X + 210 + 180, halfW: 260, yMax: 100, get reach() { return G.state.items.home > 0 ? 150 : 0; }, noPulse: true,
+        text: () => G.state.chicks < 1 ? 'Mini-Häuser der Küken' : G.state.chicksStay ? 'Küken rufen (E)' : 'Küken ins Haus schicken (E)', farText: 'Geh näher zu den Mini-Häusern',
+        go: () => { if (G.state.activeChicks() < 1) { G.scenes.toast(G.state.chicks < 1 ? 'Du hast noch kein Küken' : 'Deine Küken brauchen erst ein Mini-Haus'); return; } const stay = !G.state.chicksStay; G.state.setChicksStay(stay); G.scenes.toast(stay ? 'Die Küken bleiben im Haus' : 'Die Küken laufen dir nach'); }, mesh: homeProps[0] });
+      spots.push({ cx: C.IGLOO_X, halfW: 180, yMax: 230, reach: 240, noPulse: true, text: 'Ins Iglu gehen (E)', farText: 'Geh näher ans Iglu', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', {}); }, mesh: igloo.mesh });
+      logTex = logTex || G.art.logTexture();
+      logs = C.WOOD_X.map((x, i) => ({ x, back: 0, rot: ((i * 37) % 11 - 5) * 0.03, m: prop(world, 76, 34, logTex) }));
+      sliding = false; slideV = 0; prevFloor = 0;
+      const start = Math.max(C.HERO_MARGIN, cameraFor(0, L, world.viewW) - C.HERO_HOME * world.viewW);
+      heroX = opts.spawn === 'pool' ? C.POOL_X + C.POOL_W + 90 : opts.spawn === 'city' ? C.CITY_SIGN_X - 170 : opts.spawn === 'igloo' ? C.IGLOO_X - 260 : start;
+      G.iceDebug = { setX(x) { heroX = x; }, x: () => heroX, floor: () => prevFloor, ahead: dx => Math.max(terrain(heroX + dx), stoneTop(heroX + dx)) };
+    },
+    exit({ world }) { G.scenes.prompt(''); igloo && igloo.dispose(); [berg, mountain, hole, citySign, slideProp, trampProp].concat(homeProps, stayProps).forEach(m => m && world.removeProp(m)); logs.forEach(l => world.removeProp(l.m)); stoneProps.forEach(p => world.removeProp(p.m)); logs = []; stoneProps = []; igloo = berg = mountain = hole = citySign = null; },
+    // tap / click on the hole or the signpost: use it if the penguin is close, otherwise say so
+    pointer(sx, sy, ctx) {
+      const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY);
+      if (!spot) return false;
+      if (sliding) return true;
+      if (G.hotspots.active([spot], heroX)) spot.go(ctx);
+      else { G.scenes.prompt(spot.farText); setTimeout(() => { if (G.scenes.current.id === 'ice') { const a = G.hotspots.active(spots, heroX); G.scenes.prompt(a ? G.scenes.label(a) : ''); } }, 1400); }
+      return true;
+    },
+    update(dt, ctx) {
+      const { world, hero } = ctx, SC = C.HERO_SCALE, st = hero.state;
+      let move = 0, jump = G.input.consumeHop();
+      if (sliding) {                                            // weeee: no steering, just gravity down the chute
+        const phi = slopeDown(heroX);
+        if (phi > 0.12) slideV += (560 * Math.sin(phi) + 80) * dt; else slideV -= 500 * dt;
+        heroX += slideV * dt;
+        hero.setSlide(Math.max(0, phi)); move = 0.04; jump = false;
+        if ((slideKind === 'play' ? heroX >= SL_X + 296 : heroX >= holeCx - 10) || slideV < 30) { sliding = false; hero.setSlide(null); }   // comes to rest at the hole
+      } else {
+        const input = (G.input.right ? 1 : 0) - (G.input.left ? 1 : 0);
+        let nx = Math.min(L - C.HERO_MARGIN, Math.max(C.HERO_MARGIN, heroX + input * C.WALK_SPEED * dt));
+        const absH = prevFloor + st.y * SC;
+        if (terrain(nx) > absH + 14) nx = heroX;                          // a cliff wall: you have to hop onto the stones
+        move = nx !== heroX ? input : input * 0.04;             // at a wall: keep facing, stop the walk cycle
+        heroX = nx;
+        if (st.grounded && input > 0 && heroX > C.ICEBERG_X + CREST_U + 6 && heroX < C.ICEBERG_X + 905) { sliding = true; slideKind = 'hole'; slideV = 160; }
+        if (st.grounded && input > 0 && heroX > SL_X + 134 && heroX < SL_X + 160 && playAt(heroX) > 20) { sliding = true; slideKind = 'play'; slideV = 150; }   // stepped off the platform onto the slide   // only when stepping over the crest towards the hole; walking up the chute from the igloo side is fine
+      }
+      const camX = cameraFor(heroX, L, world.viewW), sx = (heroX - camX) / SC;
+      if (sliding) hero.setX(sx); else hero.setX(hero.x + (sx - hero.x) * Math.min(1, dt * 14));
+      // floor under the penguin: the ground, or a stone top if the penguin is above it (stones are one-way platforms)
+      let floor = terrain(heroX), onTramp = false;
+      if (!sliding) {
+        const absH = prevFloor + st.y * SC, sT = stoneTop(heroX);
+        if (sT >= 0 && sT > floor && absH >= sT - 4) floor = sT;
+        const tT = trampTop(heroX); onTramp = tT >= 0 && tT > floor && absH >= tT - 30; if (onTramp) floor = tT;
+        if (st.grounded && floor < prevFloor - 1 && prevFloor - floor > 26) { st.grounded = false; st.vy = 0; st.y = (prevFloor - floor) / SC; }       // walked off an edge: fall
+        else if (st.grounded) st.y = 0;     // small drops (walking down a slope) stay glued to the floor
+        else st.y = (absH - floor) / SC;                                                                                  // keep the height while the floor changes
+      }
+      prevFloor = floor;
+      hero.update(dt, move, jump, floor);
+      if (!sliding && onTramp && st.grounded) { st.grounded = false; st.vy = G.input.jumpHeld ? 2000 : 1500; st.squash = -0.25; }   // boing! (hold jump for a higher bounce)
+      world.setCamera(camX, dt);
+      lastCam = camX; igloo.update(C.IGLOO_X, camX);
+      stayProps.forEach((m, i) => { const on = G.state.chicksStay && i < G.state.activeChicks(); m.visible = on; m.position.set(C.IGLOO_X + 210 + i * 90 + 34 - camX, world.groundY - 8 + 31 + (on ? Math.abs(Math.sin(performance.now() / 500 + i * 2)) * 3 : 0), 0); });
+      homeProps.forEach((m, i) => { m.visible = i < G.state.items.home; m.position.set(C.IGLOO_X + 210 + i * 90 - camX, world.groundY - 8 + 28, 0); });
+      slideProp.position.set(SL_X + SL_W / 2 - camX, world.groundY - 6 + (SL_H + 46) / 2, 0);
+      trampProp.position.set(TR_X - camX, world.groundY - 4 + 25, 0);
+      berg.position.set(C.ICEBERG_X + ICE_W / 2 - camX, world.groundY - ICE_PAD + (170 + ICE_PAD) / 2, 0);
+      mountain.position.set(C.MOUNTAIN_X + MT_W / 2 - camX, world.groundY - ICE_PAD + (MT_H + ICE_PAD) / 2, 0);
+      stoneProps.forEach(p => p.m.position.set(C.MOUNTAIN_X + p.st.u - camX, world.groundY + 60 - 13 + (p.st.top - 60 + 20) / 2, 0));
+      hole.position.set(holeCx - camX, world.groundY - 6, 0);
+      citySign.position.set(C.CITY_SIGN_X - camX, world.groundY - 8 + 64, 0);
+      // logs: pick up by walking over them (they lie there again after a while)
+      const now = performance.now();
+      logs.forEach(l => {
+        const here = now >= l.back; l.m.visible = here;
+        l.m.position.set(l.x - camX - 26, world.groundY + 12 + terrain(l.x - 26), 0); l.m.rotation.z = l.rot;
+        if (here && !G.state.sick && Math.abs(heroX - (l.x - 26)) < C.WOOD_PICKUP && hero.state.y < 40) { l.back = now + C.WOOD_RESPAWN_SEC * 1000; G.state.add('wood', 1); G.scenes.toast('+1 Holz'); }
+      });
+      // the nearest hotspot: prompt, pulse and keyboard use (E)
+      const act = sliding ? null : G.hotspots.active(spots, heroX);
+      G.scenes.prompt(act ? G.scenes.label(act) : '');
+      spots.forEach(sp => !sp.noPulse && sp.mesh.scale.setScalar(sp === act ? 1 + Math.sin(performance.now() / 220) * 0.04 : 1));
+      if (G.input.consumeUse() && act) act.go(ctx);
+    },
+  });
+})(window.G);

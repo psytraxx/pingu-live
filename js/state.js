@@ -1,0 +1,55 @@
+// state.js — the player's progress (fish caught, coins). Saved in localStorage so it survives scene changes and reloads.
+window.G = window.G || {};
+(function (G) {
+  const KEY = 'anninas-abenteuer-v1';
+  const s = { fish: 0, coins: 0, wood: 0, shells: 0, furniture: { chair: 0, table: 0, bed: 0 }, trash: 0, hearts: 5, heartT: 0, gender: 'boy', name: '', off: {}, chicks: 0, eggFeed: 0, chicksStay: false, items: { hat: 0, scarf: 0, boots: 0, ball: 0, boat: 0, teddy: 0, pack1: 0, pack2: 0, case1: 0, case2: 0, ticket: 0, egg: 0, home: 0 }, listeners: [] };
+  try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); s.fish = d.fish | 0; s.coins = d.coins | 0; s.wood = d.wood | 0; s.shells = d.shells | 0; s.trash = d.trash | 0; s.hearts = d.hearts === undefined ? 5 : Math.max(0, Math.min(5, d.hearts | 0)); s.heartT = +d.heartT || 0; s.gender = d.gender === 'girl' ? 'girl' : 'boy'; s.name = String(d.name || '').slice(0, 12); s.off = (d.off && typeof d.off === 'object') ? d.off : {}; s.chicks = d.chicks | 0; s.eggFeed = d.eggFeed | 0; s.chicksStay = !!d.chicksStay; Object.keys(s.furniture).forEach(k => { s.furniture[k] = (d.furniture && d.furniture[k]) | 0; }); Object.keys(s.items).forEach(k => { s.items[k] = (d.items && d.items[k]) | 0; }); } catch (e) { /* no storage: start fresh */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ fish: s.fish, coins: s.coins, wood: s.wood, shells: s.shells, trash: s.trash, hearts: s.hearts, heartT: s.heartT, furniture: s.furniture, items: s.items, gender: s.gender, name: s.name, off: s.off, chicks: s.chicks, eggFeed: s.eggFeed, chicksStay: s.chicksStay })); } catch (e) { /* ignore */ } }
+  s.add = (kind, n) => { s[kind] = Math.max(0, s[kind] + n); save(); s.listeners.forEach(f => f(kind, n)); };
+  // one piece of furniture costs 3 wood
+  s.build = kind => { if (s.wood < 3 || !(kind in s.furniture)) return false; s.wood -= 3; s.furniture[kind]++; save(); s.listeners.forEach(f => f('furniture', 1)); return true; };
+  // shop: every item costs the same, can be bought as often as you like
+  s.buy = kind => { const price = G.CONFIG.SHOP_PRICE; if (s.coins < price || !(kind in s.items)) return false; s.coins -= price; s.items[kind]++; save(); s.listeners.forEach(f => f('items', 1)); return true; };
+  s.setName = n => { s.name = String(n || '').trim().slice(0, 12); save(); s.listeners.forEach(f => f('name', 0)); };
+  s.buyTicket = () => { const p = G.CONFIG.TICKET_PRICE; if (s.coins < p || s.items.ticket > 0) return false; s.coins -= p; s.items.ticket = 1; save(); s.listeners.forEach(f => f('items', 1)); return true; };
+  s.buyPet = (kind, price) => { if (s.coins < price || !(kind in s.items)) return false; s.coins -= price; s.items[kind]++; save(); s.listeners.forEach(f => f('items', 1)); return true; };
+  // an egg is fed with fish (1 per feeding); after 5 feedings a penguin chick hatches. Chicks need a mini house each (placed next to the igloo) and then follow the penguin.
+  s.feedEgg = () => {
+    if (s.items.egg < 1) return 'noegg';
+    if (s.fish < 1) return 'nofish';
+    s.fish -= 1; s.eggFeed++;
+    let r = 'fed';
+    if (s.eggFeed >= 5) { s.eggFeed = 0; s.items.egg--; s.chicks++; r = 'hatched'; }
+    save(); s.listeners.forEach(f => f('fish', -1)); s.listeners.forEach(f => f('items', 1)); return r;
+  };
+  s.activeChicks = () => Math.min(s.chicks, s.items.home, 5);
+  s.setChicksStay = b => { s.chicksStay = !!b; save(); s.listeners.forEach(f => f('chicks', 0)); };
+  s.useTicket = () => { if (s.items.ticket < 1) return false; s.items.ticket = 0; save(); s.listeners.forEach(f => f('items', 0)); return true; };
+  // clothes / backpacks / suitcases can be taken off in the bag (they stay bought)
+  s.wears = k => s.items[k] > 0 && !s.off[k];
+  s.toggleWear = k => { if (!(s.items[k] > 0)) return false; if (s.off[k]) delete s.off[k]; else s.off[k] = true; save(); s.listeners.forEach(f => f('wear', 0)); return true; };
+  s.setGender = g => { s.gender = g === 'girl' ? 'girl' : 'boy'; save(); s.listeners.forEach(f => f('gender', 0)); };
+  // sick after TRASH_LIMIT bottles: only fishing, selling fish and the doctor are allowed until healed
+  Object.defineProperty(s, 'sick', { get: () => s.trash >= G.CONFIG.TRASH_LIMIT || s.hearts <= 0 });
+  s.heal = () => { const p = G.CONFIG.DOCTOR_PRICE; if (!s.sick || s.coins < p) return false; s.coins -= p; s.trash = 0; s.hearts = 5; s.heartT = 0; save(); s.listeners.forEach(f => f('trash', 0)); return true; };
+  // hearts: one is lost every minute of play (the clock only runs while a world is shown); fish menus refill them
+  let saveT = 0;
+  s.tick = dt => {
+    if (s.hearts <= 0) return;                            // the clock runs from the start (also with full hearts)
+    s.heartT += dt; saveT += dt;
+    if (s.heartT >= G.CONFIG.HEART_SECONDS) { s.heartT -= G.CONFIG.HEART_SECONDS; s.hearts = Math.max(0, s.hearts - 1); save(); s.listeners.forEach(f => f('hearts', -1)); }
+    else if (saveT > 10) { saveT = 0; save(); }
+  };
+  s.eat = () => { if (s.hearts >= 5) return false; s.hearts++; save(); s.listeners.forEach(f => f('hearts', 1)); return true; };
+  // new game: everything back to the start (including the saved game)
+  s.reset = () => {
+    s.fish = s.coins = s.wood = s.shells = s.trash = 0; s.hearts = 5; s.heartT = 0; s.gender = 'boy'; s.name = ''; s.off = {}; s.chicks = 0; s.eggFeed = 0; s.chicksStay = false;
+    Object.keys(s.furniture).forEach(k => { s.furniture[k] = 0; }); Object.keys(s.items).forEach(k => { s.items[k] = 0; });
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    s.listeners.forEach(f => f('reset', 0));
+  };
+  s.popcorn = false;                // popcorn in hand: only inside the cinema, never saved
+  s.setPopcorn = b => { s.popcorn = !!b; s.listeners.forEach(f => f('popcorn', 0)); };
+  s.on = f => s.listeners.push(f);
+  G.state = s;
+})(window.G);

@@ -1,0 +1,67 @@
+// art-items.js — shop goods: clothes the penguin wears (hat, scarf, boots) and toys that stand in the igloo (ball, boat, teddy).
+window.G = window.G || {};
+(function (G) {
+  const { PALETTE: P, makeTexture, soft, shaded } = G.art;
+  const TAU = Math.PI * 2;
+  const pack = (c, d) => makeTexture(40, 50, g => {                // backpack: rounded body, pocket, top loop
+    soft(g, [q => q.roundRect(5, 8, 30, 38, 10)], c, 2.5); soft(g, [q => q.roundRect(10, 28, 20, 14, 5)], d, 2);
+    g.strokeStyle = d; g.lineWidth = 3; g.beginPath(); g.arc(20, 8, 6, Math.PI, 0); g.stroke();
+  });
+  const suitcase = (c, d) => makeTexture(50, 44, g => {            // small suitcase: box, handle, two golden latches
+    g.strokeStyle = d; g.lineWidth = 4; g.beginPath(); g.moveTo(18, 12); g.lineTo(18, 5); g.lineTo(32, 5); g.lineTo(32, 12); g.stroke();
+    soft(g, [q => q.roundRect(3, 12, 44, 28, 6)], c, 2.5); g.fillStyle = '#e8b66d'; g.fillRect(10, 22, 6, 6); g.fillRect(34, 22, 6, 6);
+  });
+  const A = {
+    hat() { return makeTexture(64, 56, g => {                      // red beanie with a cream rim and pompom
+      soft(g, [q => { q.moveTo(8, 46); q.bezierCurveTo(8, 12, 56, 12, 56, 46); q.closePath(); }], P.houseRed, 2.5);
+      soft(g, [q => q.roundRect(5, 40, 54, 12, 6)], P.cream, 2.5); soft(g, [q => q.arc(32, 9, 6, 0, TAU)], P.cream, 2);
+    }); },
+    bow() { return makeTexture(60, 40, g => {                      // pink bow for the girl penguin (no hair, just a bow)
+      soft(g, [q => { q.moveTo(30, 22); q.bezierCurveTo(18, 4, 4, 6, 5, 20); q.bezierCurveTo(6, 34, 20, 34, 30, 22); q.closePath(); }, q => { q.moveTo(30, 22); q.bezierCurveTo(42, 4, 56, 6, 55, 20); q.bezierCurveTo(54, 34, 40, 34, 30, 22); q.closePath(); }], P.bow, 2.5);
+      soft(g, [q => q.ellipse(30, 22, 6, 7, 0, 0, TAU)], P.bowDark, 2.2);
+    }); },
+    scarf() { return makeTexture(96, 50, g => {                    // golden scarf with a hanging end
+      soft(g, [q => q.roundRect(6, 8, 84, 14, 7)], '#e8b66d', 2.5);
+      soft(g, [q => q.roundRect(56, 16, 14, 30, 5)], '#e8b66d', 2.5);
+      g.strokeStyle = P.houseRed; g.lineWidth = 3; [[24, 9, 22], [40, 9, 22], [60, 28, 44]].forEach(([x, a, b]) => { g.beginPath(); g.moveTo(x, a); g.lineTo(x, b); g.stroke(); });
+    }); },
+    boots() { return makeTexture(34, 22, g => { soft(g, [q => { q.moveTo(4, 1); q.lineTo(24, 1); q.lineTo(26, 10); q.quadraticCurveTo(32, 12, 31, 19); q.lineTo(3, 19); q.closePath(); }], P.wood, 2.2); soft(g, [q => q.rect(3, 1, 22, 4)], P.cream, 1.5); }); },
+    ball() { return makeTexture(44, 44, g => { soft(g, [q => q.arc(22, 22, 17, 0, TAU)], P.coral, 2.5); g.strokeStyle = P.cream; g.lineWidth = 4; g.beginPath(); g.arc(22, 22, 17, 0.5, 2.7); g.stroke(); g.beginPath(); g.arc(22, 22, 8, 3.6, 5.8); g.stroke(); }); },
+    boat() { return makeTexture(70, 56, g => {
+      soft(g, [q => { q.moveTo(26, 8); q.lineTo(26, 36); q.lineTo(58, 36); q.closePath(); }], P.cream, 2.2);
+      soft(g, [q => { q.moveTo(6, 38); q.lineTo(64, 38); q.lineTo(54, 52); q.lineTo(16, 52); q.closePath(); }], '#5f93ab', 2.5);
+      g.strokeStyle = P.woodShade; g.lineWidth = 2.5; g.beginPath(); g.moveTo(26, 6); g.lineTo(26, 38); g.stroke();
+    }); },
+    pack1() { return pack('#b9574a', '#8a3f35'); },
+    pack2() { return pack('#5f86a0', '#43667d'); },
+    case1() { return suitcase('#9a7050', '#7a5238'); },
+    case2() { return suitcase('#5f86a0', '#43667d'); },
+    ticket() { return makeTexture(64, 36, g => { soft(g, [q => q.roundRect(3, 4, 58, 28, 5)], P.gold, 2.5); g.strokeStyle = '#a07a3c'; g.lineWidth = 2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(44, 6); g.lineTo(44, 30); g.stroke(); g.setLineDash([]); g.fillStyle = '#5a4636'; g.fillRect(9, 12, 28, 3); g.fillRect(9, 19, 20, 3); }); },
+    chick() { return makeTexture(56, 62, g => {                   // a fluffy grey penguin chick: round, big eyes, tiny orange beak and feet
+      g.lineCap = g.lineJoin = 'round';
+      soft(g, [q => q.ellipse(19, 56, 9, 4, 0, 0, TAU), q => q.ellipse(37, 56, 9, 4, 0, 0, TAU)], P.foot || '#e0813f', 2);
+      shaded(g, q => q.ellipse(28, 36, 22, 24, 0, 0, TAU), '#8d9aa3', '#b9c4ca', '#66737c', 6, 50);
+      soft(g, [q => q.ellipse(31, 42, 12, 15, 0, 0, TAU)], '#f1efe8', 2.2);
+      shaded(g, q => q.ellipse(28, 22, 17, 16, 0, 0, TAU), '#8d9aa3', '#b9c4ca', '#66737c', 11, 45);
+      soft(g, [q => q.ellipse(32, 25, 10, 8, 0, 0, TAU)], '#f1efe8', 2);
+      [[24, 19], [37, 19]].forEach(([x, y]) => { g.fillStyle = P.eye; g.beginPath(); g.arc(x, y, 3.6, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 1.1, y - 1.1, 1.2, 0, TAU); g.fill(); });
+      g.fillStyle = '#e0813f'; g.beginPath(); g.moveTo(40, 23); g.lineTo(48, 26); g.lineTo(40, 29); g.closePath(); g.fill();
+      g.fillStyle = P.cheek; g.beginPath(); g.ellipse(21, 26, 3.6, 2.4, 0, 0, TAU); g.fill();
+      g.fillStyle = '#7d8b94'; g.beginPath(); g.ellipse(8, 40, 4, 10, 0.3, 0, TAU); g.fill();
+    }); },
+    egg() { return makeTexture(40, 50, g => { shaded(g, q => q.ellipse(20, 28, 15, 20, 0, 0, TAU), '#f1e8d3', '#fffaf0', '#cdbf9f', 5, 35); g.fillStyle = '#5fb3b0'; [[14, 22, 3], [26, 30, 3.4], [17, 38, 2.6], [24, 18, 2.4], [20, 29, 2]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }); }); },
+    home() { return makeTexture(60, 56, g => {
+      shaded(g, q => q.rect(8, 24, 44, 28), P.wood, P.woodLit, P.woodShade, 8, 52);
+      shaded(g, q => { q.moveTo(2, 28); q.lineTo(30, 6); q.lineTo(58, 28); q.closePath(); }, P.houseRed || P.coral, '#e3a99b', '#97473c', 2, 58);
+      g.fillStyle = '#3a2c22'; g.beginPath(); g.arc(30, 42, 8, Math.PI, 0); g.rect(22, 42, 16, 10); g.fill();
+    }); },
+    teddy() { return makeTexture(54, 58, g => {
+      soft(g, [q => q.arc(14, 16, 7, 0, TAU), q => q.arc(40, 16, 7, 0, TAU)], '#c49a6c', 2);
+      soft(g, [q => q.ellipse(27, 42, 17, 14, 0, 0, TAU)], '#c49a6c', 2.5); soft(g, [q => q.ellipse(27, 24, 15, 13, 0, 0, TAU)], '#c49a6c', 2.5);
+      soft(g, [q => q.ellipse(27, 29, 7, 5, 0, 0, TAU)], '#e8d2b0', 2);
+      g.fillStyle = P.eye; [[21, 22], [33, 22], [27, 27]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 1.9, 0, TAU); g.fill(); });
+    }); },
+  };
+  G.art.itemTexture = k => A[k]();
+  G.art.itemSize = { bow: [60, 40], hat: [64, 56], scarf: [96, 50], boots: [34, 22], ball: [44, 44], boat: [70, 56], teddy: [54, 58], pack1: [40, 50], pack2: [40, 50], case1: [50, 44], case2: [50, 44], egg: [40, 50], home: [60, 56], chick: [56, 62] };
+})(window.G);

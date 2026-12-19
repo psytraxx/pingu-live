@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pingu Live</title>
+<meta name="claude:search" content="Startbildschirm eines Kinder-Jump-and-Run-Spiels im bunten Comic-Stil mit dicken Umrissen. Ein Pinguin läuft durch Hügel, Bäume und Wolken, die in mehreren Ebenen unterschiedlich schnell scrollen (Parallax). Steuerung per Tastatur, Maus oder Touch-Tasten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage"></div>
+
+<!-- Welcome screen overlay -->
+<section id="welcome" class="screen">
+  <h1 class="title"><span>Pingu</span><span>Live</span></h1>
+  <button id="startBtn" class="big-btn" type="button">Los geht's!</button>
+  <p class="hint">Tippen, klicken oder Enter drücken</p>
+</section>
+
+<section id="choose" class="choose hidden" aria-label="Name und Pinguin wählen">
+  <div class="panel" id="namePanel">
+    <h2>Wie heißt du?</h2>
+    <input id="nameInput" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Dein Name" aria-label="Dein Name">
+    <button type="button" id="nameOk">Weiter</button>
+    <p class="hint-keys" id="nameHint">Name tippen, dann Enter</p>
+  </div>
+  <div class="panel" id="genderPanel">
+    <h2>Wer bist du?</h2>
+    <div class="row">
+      <button type="button" data-g="boy">Junge</button>
+      <button type="button" data-g="girl">Mädchen <small>mit Schleife</small></button>
+    </div>
+    <p class="hint-keys">Pfeiltasten wählen, Enter bestätigt</p>
+  </div>
+</section>
+
+<!-- In-game HUD + touch controls -->
+<section id="hud" class="screen hidden" aria-label="Steuerung">
+  <div id="stats" aria-live="polite">
+    <span class="stat nameTag" id="nameTag" title="Dein Name"></span>
+    <span class="hearts" id="hearts" title="Herzen" aria-label="Herzen"></span>
+    <span class="stat" id="statFish" title="Fische"><svg viewBox="0 0 30 18"><path d="M2 9 C8 1 20 1 24 9 C20 17 8 17 2 9 Z M24 9 L29 3 L29 15 Z"/></svg><b id="fishN">0</b></span>
+    <span class="stat" id="statWood" title="Holz"><svg viewBox="0 0 26 16"><rect x="2" y="3" width="18" height="10" rx="4"/><ellipse cx="20" cy="8" rx="4" ry="5" class="in"/></svg><b id="woodN">0</b></span>
+    <span class="stat" id="statShells" title="Muscheln"><svg viewBox="0 0 24 20"><path d="M12 18 C2 16 1 6 5 3 C8 1 10 4 12 2 C14 4 16 1 19 3 C23 6 22 16 12 18 Z"/><path d="M12 17 L12 5 M12 17 L6 6 M12 17 L18 6" class="in"/></svg><b id="shellN">0</b></span>
+    <span class="stat" id="statTrash" title="Müll"><svg viewBox="0 0 20 22"><path d="M3 5h14l-1.5 15h-11z"/><rect x="2" y="2" width="16" height="3" rx="1.5" class="in"/></svg><b id="trashN">0</b></span>
+    <span class="stat" id="statCoins" title="Münzen"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="10" r="5" class="in"/></svg><b id="coinN">0</b></span>
+  </div>
+  <button id="homeBtn" class="chip" type="button" aria-label="Zurück zum Startbildschirm">Zurück</button>
+  <button id="resetBtn" class="chip" type="button" aria-label="Neustart">Neustart</button>
+  <button id="muteBtn" class="chip" type="button" aria-label="Musik an oder aus (Taste M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" fill="none"/><path class="cross" d="M15 9l6 6M21 9l-6 6" fill="none"/></svg> <span>Ton an</span></button>
+  <button id="bagBtn" class="chip" type="button" aria-label="Rucksack öffnen (Taste I)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="14" rx="5"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/><rect x="8" y="14" width="8" height="5" rx="2" fill="none"/></svg> Rucksack</button>
+  <div class="pad left">
+    <button class="ctl" data-act="left" type="button" aria-label="Nach links laufen">
+      <svg viewBox="0 0 40 40"><path d="M26 8 L12 20 L26 32 Z"/></svg>
+    </button>
+    <button class="ctl" data-act="right" type="button" aria-label="Nach rechts laufen">
+      <svg viewBox="0 0 40 40"><path d="M14 8 L28 20 L14 32 Z"/></svg>
+    </button>
+  </div>
+  <div class="pad right">
+    <button class="ctl jump" data-act="jump" type="button" aria-label="Springen">
+      <svg viewBox="0 0 40 40"><path d="M20 8 L33 24 H25 V32 H15 V24 H7 Z"/></svg>
+    </button>
+  </div>
+  <p class="keys">Pfeiltasten oder A / D zum Laufen, Leertaste oder W zum Springen</p>
+</section>
+
+<div id="iglu" class="modal" hidden role="dialog" aria-label="Iglu">
+  <div class="panel">
+    <h2>Iglu</h2>
+    <canvas id="igluView" width="480" height="300"></canvas>
+    <p id="igluInfo"></p>
+    <p id="igluHave"></p>
+    <div class="row">
+      <button type="button" data-k="chair">Stuhl <small>3 Holz</small></button>
+      <button type="button" data-k="table">Tisch <small>3 Holz</small></button>
+      <button type="button" data-k="bed">Bett <small>3 Holz</small></button>
+    </div>
+    <button type="button" id="igluClose" class="close">Fertig</button>
+  </div>
+</div>
+<div id="shop" class="modal" hidden role="dialog" aria-label="Laden">
+  <div class="panel">
+    <h2>Robbes Laden</h2>
+    <p>Alles kostet 5 Münzen</p>
+    <p id="shopHave"></p>
+    <div class="row wrap">
+      <button type="button" data-i="hat">Mütze <small id="n-hat"></small></button>
+      <button type="button" data-i="scarf">Schal <small id="n-scarf"></small></button>
+      <button type="button" data-i="boots">Stiefel <small id="n-boots"></small></button>
+      <button type="button" data-i="ball">Ball <small id="n-ball"></small></button>
+      <button type="button" data-i="boat">Boot <small id="n-boat"></small></button>
+      <button type="button" data-i="teddy">Kuscheltier <small id="n-teddy"></small></button>
+    </div>
+    <button type="button" id="shopClose" class="close">Fertig</button>
+  </div>
+</div>
+<div id="goods" class="modal" hidden role="dialog" aria-label="Flughafen-Laden">
+  <div class="panel">
+    <h2>Flughafen-Laden</h2>
+    <p>Alles kostet 5 Münzen</p>
+    <p id="goodsHave"></p>
+    <div class="row wrap">
+      <button type="button" data-i="pack1">Rucksack rot <small id="n-pack1"></small></button>
+      <button type="button" data-i="pack2">Rucksack blau <small id="n-pack2"></small></button>
+      <button type="button" data-i="case1">Koffer braun <small id="n-case1"></small></button>
+      <button type="button" data-i="case2">Koffer blau <small id="n-case2"></small></button>
+      <button type="button" data-f="Sandwich">Sandwich <small>+1 Herz</small></button>
+      <button type="button" data-f="Kuchen">Kuchen <small>+1 Herz</small></button>
+    </div>
+    <button type="button" id="goodsClose" class="close">Fertig</button>
+  </div>
+</div>
+<div id="pets" class="modal" hidden role="dialog" aria-label="Haustierladen">
+  <div class="panel">
+    <h2>Haustierladen</h2>
+    <p id="petsHave"></p>
+    <div class="row wrap">
+      <button type="button" data-p="egg">Ei <small id="n-egg"></small></button>
+      <button type="button" data-p="home">Mini-Haus <small id="n-home"></small></button>
+    </div>
+    <button type="button" id="petsClose" class="close">Fertig</button>
+  </div>
+</div>
+<div id="menu" class="modal" hidden role="dialog" aria-label="Restaurant">
+  <div class="panel">
+    <h2>Fischrestaurant</h2>
+    <p>Jedes Menü kostet 5 Münzen und gibt 1 Herz.</p>
+    <p id="menuHave"></p>
+    <div class="row wrap">
+      <button type="button" data-m="Fischsuppe">Fischsuppe <small>5 Münzen</small></button>
+      <button type="button" data-m="Fischstäbchen">Fischstäbchen <small>5 Münzen</small></button>
+      <button type="button" data-m="Gebratener Fisch">Gebratener Fisch <small>5 Münzen</small></button>
+    </div>
+    <button type="button" id="menuClose" class="close">Fertig</button>
+  </div>
+</div>
+<div id="bag" class="modal" hidden role="dialog" aria-label="Rucksack">
+  <div class="panel">
+    <h2>Dein Rucksack</h2>
+    <div id="bagGrid" class="bagGrid"></div>
+    <p id="bagEmpty" hidden>Noch nichts gekauft. Im Robbenladen und im Flughafen-Laden gibt es etwas.</p>
+    <button type="button" id="bagClose" class="close">Fertig</button>
+  </div>
+</div>
+<div id="reset" class="modal" hidden role="dialog" aria-label="Neustart">
+  <div class="panel">
+    <h2>Neustart?</h2>
+    <p>Das ganze Spiel beginnt von vorn. Alles, was du gesammelt und gekauft hast, ist dann weg.</p>
+    <div class="row">
+      <button type="button" id="resetNo">Abbrechen</button>
+      <button type="button" id="resetYes">Ja, neu starten</button>
+    </div>
+  </div>
+</div>
+<div id="chest" class="modal" hidden role="dialog" aria-label="Kiste">
+  <div class="panel">
+    <h2>Kiste</h2>
+    <p id="chestInfo"></p>
+    <div id="chestRow" class="chestRow"></div>
+    <button type="button" id="chestClose" class="close">Fertig</button>
+  </div>
+</div>
+<div id="fade"></div>
+<div id="prompt" role="status"></div>
+<div id="toast" role="status"></div>
+<p id="loading">Lädt…</p>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/state.js"></script>
+<script src="js/art.js"></script>
+<script src="js/art-sea.js"></script>
+<script src="js/art-city.js"></script>
+<script src="js/art-wood.js"></script>
+<script src="js/art-inside.js"></script>
+<script src="js/art-items.js"></script>
+<script src="js/art-trash.js"></script>
+<script src="js/art-cinema.js"></script>
+<script src="js/art-airport.js"></script>
+<script src="js/art-beach.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/input.js"></script>
+<script src="js/world.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/followers.js"></script>
+<script src="js/igloo.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/scene-ice.js"></script>
+<script src="js/scene-sea.js"></script>
+<script src="js/scene-city.js"></script>
+<script src="js/scene-igloo.js"></script>
+<script src="js/scene-cinema.js"></script>
+<script src="js/scene-airport.js"></script>
+<script src="js/scene-beach.js"></script>
+<script src="js/iglu-ui.js"></script>
+<script src="js/shop-ui.js"></script>
+<script src="js/goods-ui.js"></script>
+<script src="js/pets-ui.js"></script>
+<script src="js/menu-ui.js"></script>
+<script src="js/choose-ui.js"></script>
+<script src="js/reset-ui.js"></script>
+<script src="js/bag-ui.js"></script>
+<script src="js/chest-ui.js"></script>
+<script src="js/music.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

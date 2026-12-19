@@ -1,0 +1,17 @@
+# Betriebssystem / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Lokale Umgebung und Geheimnisse (nie committen)
+.env
+.env.*
+*.pem
+*.key
+
+# Abhängigkeiten / Builds (das Spiel braucht keinen Build-Schritt)
+node_modules/
+dist/
+.wrangler/
