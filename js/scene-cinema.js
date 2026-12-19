@@ -64,14 +64,7 @@ window.G = window.G || {};
   const INK = '#5a4636';
   const oval = (g, x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); g.stroke(); };
   const title = (g, text, t) => { if (t < 2.6) { g.globalAlpha = Math.min(1, (2.6 - t)); g.fillStyle = 'rgba(16,21,26,.55)'; g.fillRect(0, 100, 480, 70); g.globalAlpha = Math.min(1, (2.6 - t)); g.fillStyle = '#f1e8d3'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '40px "Bebas Neue", Impact, sans-serif'; g.fillText(text, 240, 136); g.globalAlpha = 1; } };
-  function penguin(g, x, y, s, wave) {
-    g.save(); g.translate(x, y); g.scale(s, s);
-    oval(g, 0, 0, 22, 28, '#2f3d4a'); oval(g, 4, 4, 15, 22, '#f4f0e4');
-    oval(g, -22, 4 + wave, 6, 14, '#2f3d4a', 0.4 + wave * 0.02); oval(g, 22, 4 - wave, 6, 14, '#2f3d4a', -0.4);
-    g.fillStyle = '#e8943a'; g.beginPath(); g.moveTo(6, -10); g.lineTo(22, -6); g.lineTo(6, -2); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = '#1f2a31'; g.beginPath(); g.arc(2, -14, 2.6, 0, TAU); g.arc(14, -14, 2.6, 0, TAU); g.fill();
-    g.restore();
-  }
+  const penguin = (g, x, y, s, wave) => G.art.critters.filmPenguin(g, x, y, s, wave);
   const films = [
     { name: 'EISBERG-ABENTEUER', draw(g, t) {                  // a penguin sails on an iceberg, a whale jumps
       const sky = g.createLinearGradient(0, 0, 0, 270); sky.addColorStop(0, '#9cc6dc'); sky.addColorStop(.55, '#dbe8ea'); sky.addColorStop(.56, '#3f7390'); sky.addColorStop(1, '#1f4560'); g.fillStyle = sky; g.fillRect(0, 0, 480, 270);
@@ -88,12 +81,12 @@ window.G = window.G || {};
       const T = t % 20; g.fillStyle = '#cfe0e8'; g.fillRect(0, 0, 480, 270); g.fillStyle = '#e8f1f3'; g.fillRect(0, 190, 480, 80);
       g.strokeStyle = 'rgba(108,151,168,.45)'; g.lineWidth = 2; [[40, 215, 120, 223], [200, 235, 300, 228], [340, 212, 440, 220]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
       const walkU = Math.min(1, T / 6), sx = -60 + walkU * 270, slip = T > 6 && T < 9 ? (T - 6) / 3 : 0, post = T >= 9;
-      oval(g, 395, 168 + Math.abs(Math.sin(T * 5)) * (T > 9 ? 8 : 2), 44, 42, '#f4f6f0'); oval(g, 395, 128 + Math.abs(Math.sin(T * 5)) * (T > 9 ? 8 : 2), 30, 28, '#f9faf6');          // polar bear
-      g.fillStyle = '#1f2a31'; g.beginPath(); g.arc(384, 124, 3, 0, TAU); g.arc(406, 124, 3, 0, TAU); g.fill(); oval(g, 395, 136, 9, 6, '#1f2a31'); if (T > 8) { g.fillStyle = '#2f3a40'; g.font = '26px "Bebas Neue", Impact, sans-serif'; g.textAlign = 'center'; g.fillText('HA HA HA!', 395 + Math.sin(T * 8) * 3, 80); }
+      G.art.critters.filmBear(g, 395, 132 + Math.abs(Math.sin(T * 5)) * (T > 9 ? 8 : 2), T > 8);          // polar bear (laughs once the seal slips)
+      if (T > 8) { g.fillStyle = '#2f3a40'; g.font = '26px "Bebas Neue", Impact, sans-serif'; g.textAlign = 'center'; g.fillText('HA HA HA!', 395 + Math.sin(T * 8) * 3, 80); }
       g.fillStyle = '#e6c27a'; g.beginPath(); g.ellipse(210, 232, 22, 6, 0, 0, TAU); g.fill(); g.stroke();                                                                                         // fish skin on the ice
       const sy = 190 - (slip ? Math.sin(slip * Math.PI) * 90 : 0), rot = slip ? slip * TAU : 0;
       g.save(); g.translate(post ? 230 : sx, post ? 222 : sy); g.rotate(post ? 0.1 : rot);
-      oval(g, 0, 0, 40, 26, '#8d9ba5'); oval(g, 34, -6, 18, 15, '#a3b1ba'); g.fillStyle = '#1f2a31'; g.beginPath(); g.arc(42, -10, 2.6, 0, TAU); g.arc(30, -10, 2.6, 0, TAU); g.fill(); oval(g, 48, -2, 4, 3, '#1f2a31'); oval(g, -42, 10, 12, 7, '#7d8b95');
+      G.art.critters.filmSeal(g);
       g.restore();
       title(g, this.name, T);
     } },

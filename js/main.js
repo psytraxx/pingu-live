@@ -31,7 +31,7 @@
   let last = performance.now(), lastReal = last;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    G.scenes.update(dt); followers.update(dt); G.snow.frame(dt); G.scenes.clock((now - lastReal) / 1000); lastReal = now;
+    G.scenes.update(dt); followers.update(dt); G.blinkTick && G.blinkTick(dt); G.snow.frame(dt); G.scenes.clock((now - lastReal) / 1000); lastReal = now;
     world.render();
     requestAnimationFrame(frame);
   }

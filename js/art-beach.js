@@ -80,15 +80,11 @@ window.G = window.G || {};
     if (k % 2 === 0) { shaded(g, q => { q.moveTo(15, 22); q.quadraticCurveTo(0, 14, 4, 6); q.quadraticCurveTo(15, -2, 26, 6); q.quadraticCurveTo(30, 14, 15, 22); q.closePath(); }, '#e9b5a6', '#fbe0d4', '#c98b7b', 4, 26); g.strokeStyle = '#b6786a'; g.lineWidth = 1.5; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(15, 21); g.lineTo(15 + i * 5, 6); g.stroke(); } }
     else { shaded(g, q => { q.ellipse(15, 14, 11, 9, 0.3, 0, 7); }, '#efe3c8', '#fff7e4', '#cbb98f', 4, 26); g.strokeStyle = '#b09a6e'; g.lineWidth = 1.6; g.beginPath(); g.arc(15, 14, 5, 0, 5); g.stroke(); g.beginPath(); g.arc(15, 14, 2, 0, 5); g.stroke(); }
   });
-  B.barTexture = () => makeTexture(320, 250, g => {              // beach bar: palm-leaf roof, wooden counter, a sea turtle serves
+  B.barTexture = () => G.art.critters.pair(320, 250, (g, closed) => {              // beach bar: palm-leaf roof, wooden counter, a sea turtle serves
     g.lineCap = g.lineJoin = 'round';
     shaded(g, q => q.rect(30, 70, 14, 170), P.wood, P.woodLit, P.woodShade, 30, 44); shaded(g, q => q.rect(276, 70, 14, 170), P.wood, P.woodLit, P.woodShade, 276, 290);
     // turtle behind the counter
-    shaded(g, q => q.ellipse(160, 150, 46, 32, 0, Math.PI, 0), '#7c9a5a', '#a3c27c', '#587240', 114, 206);                      // shell dome
-    g.strokeStyle = '#587240'; g.lineWidth = 2; [[140, 130], [160, 124], [180, 130]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y + 10, 12, 0, 7); g.stroke(); });
-    shaded(g, q => q.ellipse(160, 118, 22, 20, 0, 0, 7), '#8fae6a', '#b4d08c', '#6a8a4c', 138, 182);                             // head
-    g.fillStyle = '#fff'; [[152, 114], [168, 114]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); }); g.fillStyle = P.eye; [[153, 115], [169, 115]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); });
-    g.strokeStyle = '#587240'; g.lineWidth = 2.5; g.beginPath(); g.arc(160, 124, 8, 0.2, Math.PI - 0.2); g.stroke();
+    G.art.critters.turtle(g, closed);
     // counter
     shaded(g, q => q.rect(14, 170, 292, 72), P.wood, P.woodLit, P.woodShade, 14, 306); shaded(g, q => q.rect(8, 162, 304, 14), P.woodLit, '#c5a283', P.woodShade, 8, 312);
     // coconut cups on the counter
@@ -108,18 +104,10 @@ window.G = window.G || {};
       shaded(g, q => { q.moveTo(x0 + 8 - row * 4, y0); q.lineTo(x0 + 51 - 8 + row * 4, y0); q.lineTo(x0 + 51 + row * 4 - 4, y0 + 22); q.lineTo(x0 - 4 - row * 4 + 4, y0 + 22); q.closePath(); }, cols[(i + row) % 4], '#ffffff55', '#00000033', x0, x0 + 51);
     }
   });
-  B.djTexture = () => makeTexture(240, 210, g => {
+  B.djTexture = () => G.art.critters.pair(240, 210, (g, closed) => {
     g.lineCap = g.lineJoin = 'round';
     // parrot behind the table: red body, blue-yellow wing, white face, big beak, headphones
-    shaded(g, q => q.ellipse(120, 110, 36, 54, 0, 0, 7), '#c9695a', '#e8978a', '#97473c', 84, 156);
-    shaded(g, q => q.ellipse(108, 118, 14, 36, 0.15, 0, 7), '#5f86a0', '#86a9c0', '#43667d', 94, 122); shaded(g, q => q.ellipse(104, 140, 7, 18, 0.15, 0, 7), '#e8b66d', '#f3d28f', '#b58f4c', 97, 111);
-    shaded(g, q => q.ellipse(122, 54, 26, 24, 0, 0, 7), '#c9695a', '#e8978a', '#97473c', 96, 148);
-    g.fillStyle = '#f4efe3'; g.beginPath(); g.ellipse(128, 56, 16, 14, 0, 0, 7); g.fill();
-    g.fillStyle = P.eye; g.beginPath(); g.arc(124, 52, 3.6, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(125.2, 50.8, 1.2, 0, 7); g.fill();
-    shaded(g, q => { q.moveTo(136, 48); q.quadraticCurveTo(160, 46, 158, 66); q.quadraticCurveTo(150, 62, 142, 68); q.quadraticCurveTo(136, 60, 136, 48); q.closePath(); }, '#e8c46d', '#f6dc95', '#b9944a', 136, 160);
-    g.strokeStyle = '#2e3740'; g.lineWidth = 5; g.beginPath(); g.arc(120, 52, 28, Math.PI * 1.1, Math.PI * 1.95); g.stroke();                 // headphone band
-    g.fillStyle = '#2e3740'; [[93, 58], [147, 58]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 8, 12, 0, 0, 7); g.fill(); });
-    g.strokeStyle = '#c9695a'; g.lineWidth = 6; [[104, 160], [132, 160]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 22); g.stroke(); });
+    G.art.critters.parrot(g, closed);
     // table with two turntables
     shaded(g, q => q.rect(14, 140, 212, 62), P.wood, P.woodLit, P.woodShade, 14, 226); shaded(g, q => q.rect(8, 132, 224, 12), P.woodLit, '#c5a283', P.woodShade, 8, 232);
     [[60], [180]].forEach(([x]) => { g.fillStyle = '#2e3740'; g.beginPath(); g.ellipse(x, 130, 30, 7, 0, 0, 7); g.fill(); g.fillStyle = '#4a5560'; g.beginPath(); g.ellipse(x, 128, 22, 4.5, 0, 0, 7); g.fill(); g.fillStyle = P.coral; g.beginPath(); g.ellipse(x, 128, 5, 1.8, 0, 0, 7); g.fill(); });

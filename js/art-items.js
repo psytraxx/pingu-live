@@ -37,18 +37,7 @@ window.G = window.G || {};
     case1() { return suitcase('#9a7050', '#7a5238'); },
     case2() { return suitcase('#5f86a0', '#43667d'); },
     ticket() { return makeTexture(64, 36, g => { soft(g, [q => q.roundRect(3, 4, 58, 28, 5)], P.gold, 2.5); g.strokeStyle = '#a07a3c'; g.lineWidth = 2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(44, 6); g.lineTo(44, 30); g.stroke(); g.setLineDash([]); g.fillStyle = '#5a4636'; g.fillRect(9, 12, 28, 3); g.fillRect(9, 19, 20, 3); }); },
-    chick() { return makeTexture(56, 62, g => {                   // a fluffy grey penguin chick: round, big eyes, tiny orange beak and feet
-      g.lineCap = g.lineJoin = 'round';
-      soft(g, [q => q.ellipse(19, 56, 9, 4, 0, 0, TAU), q => q.ellipse(37, 56, 9, 4, 0, 0, TAU)], P.foot || '#e0813f', 2);
-      shaded(g, q => q.ellipse(28, 36, 22, 24, 0, 0, TAU), '#8d9aa3', '#b9c4ca', '#66737c', 6, 50);
-      soft(g, [q => q.ellipse(31, 42, 12, 15, 0, 0, TAU)], '#f1efe8', 2.2);
-      shaded(g, q => q.ellipse(28, 22, 17, 16, 0, 0, TAU), '#8d9aa3', '#b9c4ca', '#66737c', 11, 45);
-      soft(g, [q => q.ellipse(32, 25, 10, 8, 0, 0, TAU)], '#f1efe8', 2);
-      [[24, 19], [37, 19]].forEach(([x, y]) => { g.fillStyle = P.eye; g.beginPath(); g.arc(x, y, 3.6, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 1.1, y - 1.1, 1.2, 0, TAU); g.fill(); });
-      g.fillStyle = '#e0813f'; g.beginPath(); g.moveTo(40, 23); g.lineTo(48, 26); g.lineTo(40, 29); g.closePath(); g.fill();
-      g.fillStyle = P.cheek; g.beginPath(); g.ellipse(21, 26, 3.6, 2.4, 0, 0, TAU); g.fill();
-      g.fillStyle = '#7d8b94'; g.beginPath(); g.ellipse(8, 40, 4, 10, 0.3, 0, TAU); g.fill();
-    }); },
+    chick() { return makeTexture(56, 62, g => G.art.critters.chick(g)); },          // a tiny penguin like the hero (bag / pet shop icon)
     glasses() { return makeTexture(58, 26, g => {                  // round sunglasses for a chick
       g.strokeStyle = '#3a2c22'; g.lineWidth = 3; g.fillStyle = 'rgba(70,110,140,.55)';
       [[15, 13], [43, 13]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 10, 0, TAU); g.fill(); g.stroke(); });

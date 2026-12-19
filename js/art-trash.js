@@ -26,7 +26,7 @@ window.G = window.G || {};
 
   // doctor's practice: a mint-green house with a red cross, and an arctic fox (Polarfuchs) in a white coat at the window
   G.art.city.practiceTexture = function () {
-    return makeTexture(280, 250, g => {
+    return G.art.critters.pair(280, 250, (g, closed) => {
       shaded(g, q => q.roundRect(14, 70, 252, 172, 6), '#bcd6cc', '#dcece5', '#8fb3a6', 14, 266);                      // walls
       g.strokeStyle = 'rgba(105,135,125,.35)'; g.lineWidth = 2; [100, 130, 160, 190, 220].forEach(y => { g.beginPath(); g.moveTo(16, y); g.lineTo(264, y); g.stroke(); });
       soft(g, [q => { q.moveTo(2, 78); q.lineTo(140, 6); q.lineTo(278, 78); q.closePath(); }], P.roof, 2.5);               // roof
@@ -37,15 +37,7 @@ window.G = window.G || {};
       // window with the doctor
       soft(g, [q => q.roundRect(34, 118, 112, 84, 8)], '#f2d9a3', 2.5);
       g.save(); g.beginPath(); g.roundRect(40, 124, 100, 72, 5); g.clip(); g.fillStyle = '#f6e2b0'; g.fillRect(40, 124, 100, 72);
-      shaded(g, q => q.ellipse(90, 196, 36, 30, 0, 0, TAU), '#fafaf6', '#ffffff', '#dfe3e0', 54, 126);                      // white coat
-      soft(g, [q => { q.moveTo(70, 150); q.lineTo(68, 124); q.lineTo(84, 140); q.closePath(); }, q => { q.moveTo(110, 150); q.lineTo(112, 124); q.lineTo(96, 140); q.closePath(); }], '#f1efe8', 2.2);   // small pointed fox ears
-      g.fillStyle = '#c9c4bc'; [[71, 140, 70, 131, 77, 141], [109, 140, 110, 131, 103, 141]].forEach(([x1, y1, x2, y2, x3, y3]) => { g.beginPath(); g.moveTo(x1, y1 + 8); g.lineTo(x2, y2 + 4); g.lineTo(x3, y3 + 3); g.closePath(); g.fill(); });
-      shaded(g, q => q.ellipse(90, 164, 25, 21, 0, 0, TAU), '#f7f6f1', '#ffffff', '#d9dad5', 65, 115);                     // round fluffy head
-      soft(g, [q => { q.moveTo(80, 166); q.quadraticCurveTo(90, 160, 100, 166); q.quadraticCurveTo(96, 184, 90, 186); q.quadraticCurveTo(84, 184, 80, 166); q.closePath(); }], '#efede6', 2);   // pointy snout
-      g.fillStyle = P.eye; [[80, 160], [100, 160]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 2.8, 3.2, 0, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + .9, y - 1, 1, 0, TAU); g.fill(); g.fillStyle = P.eye; });
-      g.beginPath(); g.ellipse(90, 183, 3.4, 2.6, 0, 0, TAU); g.fill();                                                    // black nose
-      g.fillStyle = P.cheek; [[72, 170], [108, 170]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 4.5, 3, 0, 0, TAU); g.fill(); });
-      soft(g, [q => q.arc(90, 143, 6, 0, TAU)], '#c9d6dc', 1.6);                                                          // head mirror
+      G.art.critters.foxDoctor(g, closed);
       g.restore();
       // door
       soft(g, [q => q.roundRect(176, 130, 64, 112, [28, 28, 0, 0])], P.wood, 2.5);

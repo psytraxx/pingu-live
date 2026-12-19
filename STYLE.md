@@ -173,3 +173,8 @@ Audience: kids around 12 — not babyish, not neon. Soft and cute for the hero, 
 
 ## Muscheln
 - Einsammeln durch Drüberlaufen (Radius 70) oder Antippen/Anklicken (Pinguin muss in der Nähe sein, sonst "Lauf näher zur Muschel"). Beim Betreten ein Hinweis. Sprites 54×46.
+
+## Tierfiguren (alle außer dem Spieler-Pinguin)
+- Gezeichnet mit dem gemeinsamen Baukasten `js/art-critters.js` im Pinguin-Stil: weiche runde Formen, Verlauf hell oben links → Schatten unten rechts, dünne warme Umrandung, große glänzende Augen mit zwei Lichtpunkten (wie beim Pinguin), rosa Bäckchen, kleines Lächeln.
+- Jede Figur hat ein Textur-Paar (Augen offen/zu). Props mit Paar blinzeln automatisch alle paar Sekunden (`world.addProp` → `G.blinkWatch`, `G.blinkTick` im Hauptloop).
+- Neue Tiere immer mit diesem Baukasten (`K.body`, `K.eye`, `K.cheek`, `K.nose`, `K.scarf`, `K.pair`) bauen.

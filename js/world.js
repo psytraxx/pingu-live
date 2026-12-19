@@ -68,7 +68,7 @@ window.G = window.G || {};
       });
     }
     // props sit between the ground layer and the hero (or in front of everything with front = true)
-    function addProp(mesh, front = false) { mesh.renderOrder = heroSlot.renderOrder + (front ? 21.5 : -0.5); root.add(mesh); return mesh; }
+    function addProp(mesh, front = false) { mesh.renderOrder = heroSlot.renderOrder + (front ? 21.5 : -0.5); root.add(mesh); if (G.blinkWatch) G.blinkWatch(mesh); return mesh; }
     function removeProp(mesh) { root.remove(mesh); }
     function render() { renderer.render(scene, camera); }
 
