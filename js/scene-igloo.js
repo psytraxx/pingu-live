@@ -70,7 +70,7 @@ window.G = window.G || {};
         { cx: C.INSIDE_BENCH_X, halfW: 90, yMax: 120, reach: 130, noPulse: true, text: () => G.state.wood >= 3 ? 'Möbel bauen (E)' : 'Werkbank (E)', farText: 'Geh näher an die Werkbank', go: () => G.state.sick ? G.scenes.toast('Du bist krank: erst zum Arzt') : G.iglu.open(), mesh: bench },
       ];
       chest = null; balls = []; furnish(world); syncBalls(world);
-      heroX = C.INSIDE_DOOR_X + 190;
+      heroX = C.INSIDE_DOOR_X + 40;   // just inside the door, away from the workbench (no panel opens by itself)
       G.igloDebug = { setX(x) { heroX = x; }, balls: () => balls };
     },
     exit({ world }) { G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); balls.forEach(b => world.removeProp(b.m)); props = []; balls = []; spots = []; chest = null; },
