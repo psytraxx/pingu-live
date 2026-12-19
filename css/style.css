@@ -216,3 +216,4 @@ body::after { opacity: .2 !important; }
 #muteBtn { position: absolute; top: max(156px, calc(env(safe-area-inset-top) + 144px)); left: 12px; display: flex; align-items: center; gap: 6px; font-weight: 700; }
 #muteBtn svg { width: 20px; height: 20px; fill: #f1e8d3; stroke: #f1e8d3; stroke-width: 1.8; } #muteBtn svg .cross { display: none; } #muteBtn svg.mute .waves { display: none; } #muteBtn svg.mute .cross { display: inline; }
 #muteBtn.off { background: #c98b7b; color: #1f2a2e; border-color: #5a4636; } #muteBtn.off svg { fill: #1f2a2e; stroke: #1f2a2e; }
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }

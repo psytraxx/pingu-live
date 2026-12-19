@@ -43,6 +43,9 @@ G.CONFIG = {
   PETSHOP_X: 2800,           // the pet shop (empty inside for now), between the restaurant and the airport sign         // length of the polar town
   AIRPORT_X: 3350,           // the "Flugplatz" signpost in the town (right end)
   AIRPORT_LENGTH: 1600,
+  SNOW_GAP_MIN: 60, SNOW_GAP_MAX: 180,   // seconds between two snowfalls (ice world and town only)
+  SNOW_FIRST_MIN: 8, SNOW_FIRST_MAX: 20, // the first snowfall of a session starts this many seconds after arriving in the ice world / town
+  SNOW_LEN_MIN: 20, SNOW_LEN_MAX: 40,    // how long one snowfall lasts, seconds
   TICKET_PRICE: 50,          // flight ticket to the South Sea (one trip there; the way back is free)
   FLIGHT_SECONDS: 8,         // length of the flight (can be skipped)
   BEACH_LENGTH: 2900,

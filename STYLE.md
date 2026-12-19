@@ -156,3 +156,6 @@ Audience: kids around 12 — not babyish, not neon. Soft and cute for the hero, 
 - Ei füttern im Rucksack-Fenster (1 Fisch pro Fütterung, 5×) → ein graues Pinguin-Küken schlüpft (immer derselbe Typ). Jedes Küken braucht ein eigenes Mini-Haus (`state.activeChicks`); die Häuser stehen in der Eiswelt rechts neben dem Iglu (Berg/Holz dafür um 400 verschoben).
 - Küken laufen dem Pinguin nach (`followers.js`, max. 5, folgen seiner Spur mit Verzögerung, nicht im Meer). Am Haus: E/Tippen „Küken ins Haus schicken" → sie bleiben dort; „Küken rufen" holt sie wieder.
 - Musik am DJ-Pult wechseln (E): Strand-House, Calypso, Disco, Chillout.
+
+## Schnee
+- Es schneit zufällig in der Eiswelt und in der Stadt (`snow.js`, Overlay-Canvas hinter HUD/Hinweisen, `pointer-events: none`): weiche, matte Flocken in 3 Tiefenebenen (klein/langsam bis groß/schneller), leichtes Wehen. Alle 60–180 s für 20–40 s (`SNOW_GAP_*`, `SNOW_LEN_*` in config.js), sanftes Ein-/Ausblenden. Nicht im Meer, in Gebäuden und an der Südsee.
