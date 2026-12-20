@@ -2,7 +2,7 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG, RIDE_SECONDS = 5;
-  const WORLDS = { ice: 'Eiswelt', city: 'Stadt', airport: 'Flugplatz', forest: 'Wald', woodmtn: 'Berg' };
+  const WORLDS = { ice: 'Eiswelt', city: 'Stadt', airport: 'Flugplatz', forest: 'Wald', woodmtn: 'Berg', beach: 'Südsee', sea: 'Meer' };
   const $ = id => document.getElementById(id);
   G.ui = G.ui || { modal: false };
   let open = false, from = null, openedAt = 0;
@@ -23,17 +23,27 @@ window.G = window.G || {};
     woodmtn(g) { g.fillStyle = '#9fbdd2'; g.fillRect(0, 0, 160, 100); g.fillStyle = '#e8eff3'; g.beginPath(); g.moveTo(10, 100); g.lineTo(80, 12); g.lineTo(150, 100); g.fill();
       g.fillStyle = '#2f5a4a'; [[40, 84], [60, 70], [104, 74], [124, 86]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y - 22); g.lineTo(x - 11, y); g.lineTo(x + 11, y); g.fill(); });
       g.fillStyle = '#c9776b'; g.fillRect(80, 4, 2, 14); g.fillRect(82, 4, 10, 6); },
+    beach(g) { const k = g.createLinearGradient(0, 0, 0, 100); k.addColorStop(0, '#8fd0e0'); k.addColorStop(1, '#d8f0f0'); g.fillStyle = k; g.fillRect(0, 0, 160, 100);
+      g.fillStyle = '#4fb6c4'; g.fillRect(0, 52, 160, 22); g.fillStyle = '#f2dfae'; g.beginPath(); g.moveTo(0, 72); g.quadraticCurveTo(80, 60, 160, 72); g.lineTo(160, 100); g.lineTo(0, 100); g.fill();
+      g.strokeStyle = '#8a6b52'; g.lineWidth = 4; g.beginPath(); g.moveTo(118, 90); g.quadraticCurveTo(124, 60, 112, 36); g.stroke(); g.fillStyle = '#4f9a5a'; [[-22, -2], [-10, -10], [8, -10], [22, -2]].forEach(([dx, dy]) => { g.beginPath(); g.ellipse(112 + dx, 38 + dy, 16, 5, dx * .03, 0, 7); g.fill(); });
+      g.fillStyle = '#fff6c8'; g.beginPath(); g.arc(34, 22, 9, 0, 7); g.fill(); },
+    sea(g) { const k = g.createLinearGradient(0, 0, 0, 100); k.addColorStop(0, '#4f9bc0'); k.addColorStop(1, '#1f5a86'); g.fillStyle = k; g.fillRect(0, 0, 160, 100);
+      g.fillStyle = '#e8d9b0'; g.fillRect(0, 90, 160, 10); g.fillStyle = '#f08a6a'; g.beginPath(); g.ellipse(50, 50, 14, 8, 0, 0, 7); g.moveTo(64, 50); g.lineTo(76, 42); g.lineTo(76, 58); g.fill();
+      g.fillStyle = '#f2c14a'; g.beginPath(); g.ellipse(112, 34, 11, 6, 0, 0, 7); g.moveTo(123, 34); g.lineTo(132, 28); g.lineTo(132, 40); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.5)'; [[30, 20, 4], [92, 70, 3], [60, 78, 5], [136, 64, 3]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); },
   };
   document.querySelectorAll('#train [data-w]').forEach(b => { const c = document.createElement('canvas'); c.width = 160; c.height = 100; c.className = 'card'; const f = CARDS[b.dataset.w]; if (f) { const g = c.getContext('2d'); f(g); g.strokeStyle = '#2f3a40'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 157, 97); } b.insertBefore(c, b.firstChild); });
-  function frameTex(k, here) {
-    const c = document.createElement('canvas'); c.width = 200; c.height = 170; const g = c.getContext('2d');
+  function frameTex(k, here, plain) {
+    const c = document.createElement('canvas'); c.width = 200; c.height = plain ? 140 : 170; const g = c.getContext('2d');
     g.fillStyle = '#7a5a3e'; g.fillRect(0, 0, 200, 140); g.fillStyle = '#c9a56a'; g.fillRect(6, 6, 188, 128);
     g.save(); g.translate(20, 16); g.scale(1.0, 1.0); g.beginPath(); g.rect(0, 0, 160, 100); g.clip(); CARDS[k](g); g.restore();
     if (k === here) { g.fillStyle = 'rgba(30,36,42,.55)'; g.fillRect(20, 16, 160, 100); }
+    if (plain) return new THREE.CanvasTexture(c);
     g.fillStyle = '#f1e8d3'; g.textAlign = 'center'; g.font = '30px "Bebas Neue", Impact, sans-serif'; g.fillStyle = '#1f2a33'; g.fillRect(40, 142, 120, 26); g.fillStyle = '#f1e8d3';
     g.fillText(k === here ? 'HIER BIST DU' : WORLDS[k].toUpperCase(), 100, 163);
     return new THREE.CanvasTexture(c);
   }
+  G.worldCards = { frame: frameTex };
   const DEST = ['ice', 'city', 'airport', 'forest', 'woodmtn'];
   function render() { document.querySelectorAll('#train [data-w]').forEach(b => { const k = b.dataset.w; b.disabled = k === from; b.querySelector('small').textContent = k === from ? 'Hier bist du' : 'Gratis'; }); }
   function show(here) { from = here; open = true; openedAt = performance.now(); G.ui.modal = true; G.scenes.prompt(''); $('train').hidden = false; render(); $('train').focus({ preventScroll: true }); }

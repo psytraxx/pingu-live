@@ -132,7 +132,7 @@ Audience: kids around 12 — not babyish, not neon. Soft and cute for the hero, 
 - Lange Schildwörter werden automatisch kleiner gesetzt.
 
 ## Titel & Name
-- Das Spiel heißt „Pingu Live" (Startbildschirm, Browser-Tab). Startablauf: Startbildschirm → Name eingeben (max. 12 Zeichen, gespeichert, beim nächsten Start vorausgefüllt) → Junge/Mädchen → Spiel. Der Name steht als Chip ganz links in der Zählerleiste oben rechts (`#nameTag`). Neustart löscht den Namen.
+- Das Spiel heißt „Pingu Life" (Startbildschirm, Browser-Tab). Startablauf: Startbildschirm → Name eingeben (max. 12 Zeichen, gespeichert, beim nächsten Start vorausgefüllt) → Junge/Mädchen → Spiel. Der Name steht als Chip ganz links in der Zählerleiste oben rechts (`#nameTag`). Neustart löscht den Namen.
 
 ## Südsee, Ticket, Muscheln
 - Ticket (50 Münzen, `items.ticket`) am Terminal-Schalter; am Flugsteig wird es eingelöst → Szene `beach` (`scene-beach.js`, `art-beach.js`, Theme `beach`). Rückweg: Schild „FLUGHAFEN" (kostenlos).

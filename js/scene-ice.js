@@ -137,16 +137,28 @@ window.G = window.G || {};
   }
 
   // ---------- welcome ----------
-  let welcomeCam = 0;
+  let welcomeCam = 0, pals = [], palT = 0, collage = [];
   G.scenes.register({
     id: 'welcome', theme: G.themes.ice, hud: false,
-    enter() {},
-    update(dt, { world, hero }) {
-      welcomeCam += C.WELCOME_SPEED * dt;                       // endless gentle loop (layers tile)
-      let jump = G.input.consumeJump(); if (!jump && Math.random() < dt * 0.15) jump = true;
-      hero.setX(hero.x + (0 - hero.x) * Math.min(1, dt * 4));
-      hero.update(dt, 0.65, jump, 0);
-      world.setCamera(welcomeCam, dt);
+    enter({ world, hero }) {                                   // a boy and a girl penguin play together on the start screen
+      hero.rig.visible = false; palT = 0; pals = []; collage = [];
+      if (G.worldCards) [['ice', -400, 335, .06], ['city', -325, 225, -.05], ['forest', -430, 130, .04], ['sea', -300, 85, .07], ['airport', 400, 335, -.06], ['woodmtn', 325, 225, .05], ['beach', 430, 130, -.04]].forEach(([k, x, y, r]) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(200, 140), new THREE.MeshBasicMaterial({ map: G.worldCards.frame(k, null, true), transparent: true, depthTest: false, depthWrite: false }));
+        m.rotation.z = r; world.addProp(m); collage.push({ m, x, y });
+      });
+      ['boy', 'girl'].forEach((gender, i) => {
+        const g = new THREE.Group(); world.heroSlot.add(g);
+        const h = G.Hero(g, { gender, acc: i ? null : 'scarf', base: world.heroSlot.renderOrder + 0.3 + i * 0.05, zs: 0.004 });
+        pals.push({ g, h, ph: i * 2.1, jumpT: 0.6 + i * 0.8 });
+      });
+    },
+    exit({ world, hero }) { collage.forEach(c => world.removeProp(c.m)); collage = []; hero.rig.visible = true; pals.forEach(p => p.g.parent && p.g.parent.remove(p.g)); pals = []; },
+    update(dt, { world, hero }) {                               // a calm still picture: the boy and the girl stand together, the world does not scroll
+      palT += dt; G.input.consumeJump();
+      hero.update(dt, 0, false, 0);
+      pals.forEach((p, i) => { p.h.setX(i ? 75 : -75); p.h.state.face = i ? -1 : 1; p.h.update(dt, 0, false, 0); });
+      collage.forEach(c => c.m.position.set(c.x, world.groundY + c.y, 0));
+      world.setCamera(0, dt);
     },
   });
 

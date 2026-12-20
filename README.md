@@ -1,4 +1,4 @@
-# Pingu Live
+# Pingu Life
 
 Ein kleines 3D-Browserspiel mit einem Pinguin in der Antarktis, gebaut mit [Three.js](https://threejs.org/).
 Das Spiel ist eine rein **statische Seite**: kein Build-Schritt, keine Abhängigkeiten, keine Server-Logik.
