@@ -111,7 +111,9 @@ window.G = window.G || {};
   }
 
   // a wooden signpost with a text board (used for "Oberwelt")
+  const KEEP_SIGNS = ['OBERWELT', 'FLUGHAFEN'];                       // only the sea and the beach keep their signs
   function signTexture(text) {
+    if (KEEP_SIGNS.indexOf(text) < 0) return makeTexture(2, 2, () => {});
     return makeTexture(190, 160, g => {
       fillPath(g, q => q.ellipse(95, 152, 52, 9, 0, 0, TAU), P.sandShade);
       shaded(g, q => q.roundRect(87, 56, 16, 98, 4), P.wood, P.woodLit, P.woodShade, 87, 103);

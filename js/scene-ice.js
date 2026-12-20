@@ -151,13 +151,13 @@ window.G = window.G || {};
   });
 
   // ---------- ice world ----------
-  let heroX = 0, sliding = false, slideKind = 'hole', slideProp = null, trampProp = null, homeProps = [], stayProps = [], slideV = 0, igloo = null, berg = null, mountain = null, hole = null, citySign = null, lastCam = 0, spots = [], logs = [], stoneProps = [], logTex = null, prevFloor = 0;
+  let stationM = null, heroX = 0, sliding = false, slideKind = 'hole', slideProp = null, trampProp = null, homeProps = [], stayProps = [], slideV = 0, igloo = null, berg = null, mountain = null, hole = null, citySign = null, lastCam = 0, spots = [], logs = [], stoneProps = [], logTex = null, prevFloor = 0;
   const holeCx = C.POOL_X + C.POOL_W / 2;
   function enterHole(ctx) { ctx.hero.setSlide(null); sliding = false; G.scenes.prompt(''); ctx.transition('sea', { vx: 120 }); }
   const goCity = ctx => { G.scenes.prompt(''); ctx.transition('city', {}); };
   G.scenes.register({
     id: 'ice', theme: G.themes.ice, hud: true,
-    hint: 'Pfeiltasten oder A / D zum Laufen, Leertaste oder W zum Springen, E an Eisloch, Schild und Iglu',
+    hint: 'Pfeiltasten oder A / D zum Laufen, Leertaste oder W zum Springen, E an Eisloch und Iglu',
     enter(ctx, opts) {
       const { world } = ctx;
       igloo = G.Igloo(world);
@@ -168,24 +168,26 @@ window.G = window.G || {};
       citySign = prop(world, 152, 128, G.art.signTexture('STADT'));
       homeProps = [0, 1, 2, 3, 4].map(() => prop(world, 72, 54, G.art.itemTexture('home')));                  // the mini houses of the animals, next to the igloo
       stayProps = [];                                                                                      // (chicks that stay at their house are drawn by followers.js)
+      stationM = prop(world, 616, 322, G.station.texture());
       slideProp = prop(world, SL_W, SL_H + 46, slideTexture());
       trampProp = prop(world, TR_HW * 2 + 20, 50, trampolineTexture());
       spots = [
-        { cx: holeCx, halfW: (C.POOL_W + 70) / 2 + 30, reach: C.HOLE_REACH, text: 'Loch antippen oder E drücken', farText: 'Geh näher ans Loch', go: enterHole, mesh: hole },
-        { cx: C.CITY_SIGN_X, halfW: 90, reach: C.HOLE_REACH, text: 'Stadt antippen oder E drücken', farText: 'Geh näher ans Schild', go: goCity, mesh: citySign },
+        { sickOk: true, cx: holeCx, halfW: (C.POOL_W + 70) / 2 + 30, reach: C.HOLE_REACH, text: 'Loch antippen oder E drücken', farText: 'Geh näher ans Loch', go: enterHole, mesh: hole },
+        { sickOk: true, cx: C.CITY_SIGN_X, halfW: 90, reach: C.HOLE_REACH, text: '', farText: '', go: goCity, mesh: citySign },
       ];
       spots.push({ cx: C.IGLOO_X + 210 + 180, halfW: 260, yMax: 100, get reach() { return G.state.items.home > 0 ? 150 : 0; }, noPulse: true,
         text: () => G.state.chicks < 1 ? 'Mini-Häuser der Küken' : G.state.chicksStay ? 'Küken rufen (E)' : 'Küken ins Haus schicken (E)', farText: 'Geh näher zu den Mini-Häusern',
         go: () => { if (G.state.activeChicks() < 1) { G.scenes.toast(G.state.chicks < 1 ? 'Du hast noch kein Küken' : 'Deine Küken brauchen erst ein Mini-Haus'); return; } const stay = !G.state.chicksStay; G.state.setChicksStay(stay); G.scenes.toast(stay ? 'Die Küken bleiben im Haus' : 'Die Küken laufen dir nach'); }, mesh: homeProps[0] });
       spots.push({ cx: C.IGLOO_X, halfW: 180, yMax: 230, reach: 240, noPulse: true, text: 'Ins Iglu gehen (E)', farText: 'Geh näher ans Iglu', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', {}); }, mesh: igloo.mesh });
+      spots.push(G.station.spot(stationM, 'ice'));
       logTex = logTex || G.art.logTexture();
       logs = C.WOOD_X.map((x, i) => ({ x, back: 0, rot: ((i * 37) % 11 - 5) * 0.03, m: prop(world, 76, 34, logTex) }));
       sliding = false; slideV = 0; prevFloor = 0;
       const start = Math.max(C.HERO_MARGIN, cameraFor(0, L, world.viewW) - C.HERO_HOME * world.viewW);
-      heroX = opts.spawn === 'pool' ? C.POOL_X + C.POOL_W + 90 : opts.spawn === 'city' ? C.CITY_SIGN_X - 170 : opts.spawn === 'igloo' ? C.IGLOO_X - 260 : start;
+      heroX = opts.spawn === 'station' ? G.station.spawnX('ice') : opts.spawn === 'pool' ? C.POOL_X + C.POOL_W + 90 : opts.spawn === 'city' ? C.CITY_SIGN_X - 170 : opts.spawn === 'igloo' ? C.IGLOO_X - 260 : start;
       G.iceDebug = { setX(x) { heroX = x; }, x: () => heroX, floor: () => prevFloor, ahead: dx => Math.max(terrain(heroX + dx), stoneTop(heroX + dx)) };
     },
-    exit({ world }) { G.scenes.prompt(''); igloo && igloo.dispose(); G.iceCam = null; [berg, mountain, hole, citySign, slideProp, trampProp].concat(homeProps, stayProps).forEach(m => m && world.removeProp(m)); logs.forEach(l => world.removeProp(l.m)); stoneProps.forEach(p => world.removeProp(p.m)); logs = []; stoneProps = []; igloo = berg = mountain = hole = citySign = null; },
+    exit({ world }) { G.scenes.prompt(''); igloo && igloo.dispose(); G.iceCam = null; [berg, mountain, hole, citySign, slideProp, trampProp, stationM].concat(homeProps, stayProps).forEach(m => m && world.removeProp(m)); logs.forEach(l => world.removeProp(l.m)); stoneProps.forEach(p => world.removeProp(p.m)); logs = []; stoneProps = []; igloo = berg = mountain = hole = citySign = null; },
     // tap / click on the hole or the signpost: use it if the penguin is close, otherwise say so
     pointer(sx, sy, ctx) {
       const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY);
@@ -231,7 +233,7 @@ window.G = window.G || {};
       if (!sliding && onTramp && st.grounded) { st.grounded = false; st.vy = G.input.jumpHeld ? 2000 : 1500; st.squash = -0.25; }   // boing! (hold jump for a higher bounce)
       world.setCamera(camX, dt);
       lastCam = camX; igloo.update(C.IGLOO_X, camX);
-      G.iceCam = camX;
+      G.iceCam = camX; stationM.position.set(C.STATION_X.ice - camX, world.groundY - 8 + 161, 0);
       homeProps.forEach((m, i) => { m.visible = i < G.state.items.home; m.position.set(C.IGLOO_X + 210 + i * 90 - camX, world.groundY - 8 + 27, 0); });
       slideProp.position.set(SL_X + SL_W / 2 - camX, world.groundY - 6 + (SL_H + 46) / 2, 0);
       trampProp.position.set(TR_X - camX, world.groundY - 4 + 25, 0);

@@ -4,7 +4,7 @@ window.G = window.G || {};
   const { PALETTE: P, makeTexture, soft, shaded, fillPath, gradient } = G.art;
   const TAU = Math.PI * 2;
 
-  const wallGrad = (g, h) => gradient(g, h, [[0, '#4a7aa6'], [.4, '#78abd0'], [1, '#a9cde6']]);
+  const wallGrad = (g, h) => { const w = G.paint.wall(); return gradient(g, h, [[0, w[0]], [.4, w[1]], [1, w[2]]]); };
   G.art.inside = {
     sky(g, w, h) { g.fillStyle = wallGrad(g, h); g.fillRect(0, 0, w, h); },
     glow(g, w, h) { const r = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(255,226,170,.38)'); r.addColorStop(1, 'rgba(255,226,160,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); },
@@ -27,7 +27,7 @@ window.G = window.G || {};
       g.strokeStyle = 'rgba(15,40,70,.55)'; g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= w; x += 10) { const yy = cy - 12 + 12 * Math.cos(x / w * Math.PI * 2 * 3); x ? g.lineTo(x, yy) : g.moveTo(x, yy); } g.stroke();
     },
     floor(g, w, h) {
-      g.fillStyle = gradient(g, h, [[0, '#b4d0e4'], [1, '#8fb3cf']]); g.fillRect(0, 0, w, h);
+      { const f = G.paint.floor(); g.fillStyle = gradient(g, h, [[0, f[0]], [1, f[1]]]); g.fillRect(0, 0, w, h); }
       g.fillStyle = 'rgba(40,80,125,.28)'; g.fillRect(0, 0, w, 6);                       // shadow where the wall meets the floor
       g.strokeStyle = 'rgba(60,100,140,.35)'; g.lineWidth = 2;
       for (let x = 0; x < w; x += 150) { g.beginPath(); g.moveTo(x, 6); g.lineTo(x - 30, h); g.stroke(); }
@@ -48,7 +48,7 @@ window.G = window.G || {};
     });
   };
   G.art.inside.rugTexture = function () {
-    return makeTexture(520, 40, g => { fillPath(g, q => q.ellipse(260, 20, 250, 16, 0, 0, TAU), '#c9776b'); fillPath(g, q => q.ellipse(260, 20, 205, 11, 0, 0, TAU), '#e0b9a8'); });
+    return makeTexture(520, 40, g => { const r = G.paint.rug(); fillPath(g, q => q.ellipse(260, 20, 250, 16, 0, 0, TAU), r[0]); fillPath(g, q => q.ellipse(260, 20, 205, 11, 0, 0, TAU), r[1]); });
   };
   G.art.inside.lanternTexture = function () {
     return makeTexture(80, 150, g => {

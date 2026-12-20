@@ -1,28 +1,41 @@
-// iglu-ui.js — the igloo panel: look inside (built furniture is shown) and build chairs, tables and beds from wood.
+// iglu-ui.js — the igloo panel: look inside (built furniture is shown), build furniture from wood and choose the colours of the igloo, the furniture and more.
 window.G = window.G || {};
 (function (G) {
-  const COST = 3, NAMES = { chair: 'Stuhl', table: 'Tisch', bed: 'Bett' };
+  const NAMES = { chair: 'Stuhl', table: 'Tisch', bed: 'Bett', sofa: 'Sofa', shelf: 'Regal', lamp: 'Lampe', plant: 'Pflanze', wardrobe: 'Schrank', fireplace: 'Kamin' };
+  const KINDS = Object.keys(NAMES), FORMS = ['Iglu', 'Holzhütte', 'Stadthaus', 'Zelt'];
   const $ = id => document.getElementById(id);
   G.ui = G.ui || { modal: false };
-  let open = false, openedAt = 0;
-  const fresh = () => performance.now() - openedAt < 500;   // the tap/click that opened the panel must not also press a build button under the finger
+  let open = false, openedAt = 0, built = false;
+  const fresh = () => performance.now() - openedAt < 500;   // the tap/click that opened the panel must not also press a button under the finger
 
+  function build() {
+    if (built) return; built = true;
+    $('igluBuild').innerHTML = KINDS.map(k => `<button type="button" data-k="${k}">${NAMES[k]} <small></small></button>`).join('');
+    $('igluPaint').innerHTML = `<div class="paintRow"><span>Haus</span><div class="forms">${FORMS.map((f, i) => `<button type="button" class="formBtn" data-f="${i}">${f}</button>`).join('')}</div></div>` + Object.keys(G.paint.PARTS).map(part => `<div class="paintRow" data-part="${part}"><span>${G.paint.PARTS[part][0]}</span><div class="sw">${G.paint.list(part).map((c, i) => `<button type="button" class="swatch" data-i="${i}" title="${c[0]}" aria-label="${G.paint.PARTS[part][0]}: ${c[0]}" style="background:${c[1]}"></button>`).join('')}</div></div>`).join('');
+    document.querySelectorAll('#iglu [data-k]').forEach(b => b.addEventListener('click', () => { if (!fresh() && G.state.build(b.dataset.k)) { G.scenes.toast(NAMES[b.dataset.k] + ' gebaut'); render(); } }));
+    document.querySelectorAll('#iglu .formBtn').forEach(b => b.addEventListener('click', () => { if (fresh()) return; G.state.setColor('form', +b.dataset.f); b.blur(); render(); }));
+    document.querySelectorAll('#iglu .swatch').forEach(b => b.addEventListener('click', () => {
+      if (fresh()) return; G.state.setColor(b.closest('.paintRow').dataset.part, +b.dataset.i); b.blur(); if (G.iglooRefresh) G.iglooRefresh(); render();
+    }));
+  }
   function render() {
+    build();
     const tex = G.art.interiorTexture(G.state.furniture), cv = $('igluView'), g = cv.getContext('2d');
     g.clearRect(0, 0, cv.width, cv.height); g.drawImage(tex.image, 0, 0, cv.width, cv.height); tex.dispose();
-    const w = G.state.wood, f = G.state.furniture, total = f.chair + f.table + f.bed;
-    $('igluInfo').textContent = total ? `Im Iglu: ${f.bed} Bett, ${f.table} Tisch, ${f.chair} Stuhl` : 'Das Iglu ist noch leer.';
-    document.querySelectorAll('#iglu [data-k]').forEach(b => { b.disabled = w < COST; b.querySelector('small').textContent = `${COST} Holz`; });
+    const w = G.state.wood, f = G.state.furniture, total = KINDS.reduce((a, k) => a + f[k], 0);
+    $('igluInfo').textContent = total ? 'Im Iglu: ' + KINDS.filter(k => f[k]).map(k => `${f[k]} ${NAMES[k]}`).join(', ') : 'Das Iglu ist noch leer.';
+    document.querySelectorAll('#iglu [data-k]').forEach(b => { const c = G.state.cost(b.dataset.k); b.disabled = w < c; b.querySelector('small').textContent = `${c} Holz`; });
+    document.querySelectorAll('#iglu .paintRow').forEach(r => r.querySelectorAll('.swatch').forEach(b => b.classList.toggle('on', (G.state.colors[r.dataset.part] | 0) === +b.dataset.i)));
+    document.querySelectorAll('#iglu .formBtn').forEach(b => b.classList.toggle('on', (G.state.colors.form | 0) === +b.dataset.f));
     $('igluHave').textContent = `Holz: ${w}`;
   }
-  function show() { open = true; openedAt = performance.now(); G.ui.modal = true; G.scenes.prompt(''); $('iglu').hidden = false; render(); $('iglu').focus({ preventScroll: true }); /* nicht auf einen Bauen-Knopf: sonst baut Leertaste/Enter beim Öffnen automatisch einen Stuhl */ }
+  function show() { open = true; openedAt = performance.now(); G.ui.modal = true; G.scenes.prompt(''); $('iglu').hidden = false; render(); $('iglu').focus({ preventScroll: true }); /* nicht auf einen Bauen-Knopf: sonst baut Leertaste/Enter sofort */ }
   function hide() { open = false; G.ui.modal = false; $('iglu').hidden = true; G.input.useQueued = false; G.input.jumpQueued = false; }
 
-  document.querySelectorAll('#iglu [data-k]').forEach(b => b.addEventListener('click', () => { if (!fresh() && G.state.build(b.dataset.k)) { G.scenes.toast(NAMES[b.dataset.k] + ' gebaut'); render(); } }));
   $('igluClose').addEventListener('click', hide);
   addEventListener('keydown', e => {
     if (!open) return;
-    const k = { Digit1: 'chair', Digit2: 'table', Digit3: 'bed' }[e.code];
+    const k = KINDS[+(e.code.match(/^Digit([1-9])$/) || [])[1] - 1];
     if (k && !e.repeat && !fresh() && G.state.build(k)) { G.scenes.toast(NAMES[k] + ' gebaut'); render(); }
     if ((e.code === 'Escape' || e.code === 'KeyE') && !e.repeat && !fresh()) { e.preventDefault(); hide(); }
   });

@@ -49,9 +49,7 @@
     <span class="stat" id="statTrash" title="Müll"><svg viewBox="0 0 20 22"><path d="M3 5h14l-1.5 15h-11z"/><rect x="2" y="2" width="16" height="3" rx="1.5" class="in"/></svg><b id="trashN">0</b></span>
     <span class="stat" id="statCoins" title="Münzen"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="10" r="5" class="in"/></svg><b id="coinN">0</b></span>
   </div>
-  <button id="homeBtn" class="chip" type="button" aria-label="Zurück zum Startbildschirm">Zurück</button>
-  <button id="resetBtn" class="chip" type="button" aria-label="Neustart">Neustart</button>
-  <button id="muteBtn" class="chip" type="button" aria-label="Musik an oder aus (Taste M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" fill="none"/><path class="cross" d="M15 9l6 6M21 9l-6 6" fill="none"/></svg> <span>Ton an</span></button>
+  <button id="settingsBtn" class="chip" type="button" aria-label="Einstellungen öffnen">Einstellungen</button>
   <button id="bagBtn" class="chip" type="button" aria-label="Rucksack öffnen (Taste I)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="14" rx="5"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/><rect x="8" y="14" width="8" height="5" rx="2" fill="none"/></svg> Rucksack</button>
   <div class="pad left">
     <button class="ctl" data-act="left" type="button" aria-label="Nach links laufen">
@@ -75,11 +73,10 @@
     <canvas id="igluView" width="480" height="300"></canvas>
     <p id="igluInfo"></p>
     <p id="igluHave"></p>
-    <div class="row">
-      <button type="button" data-k="chair">Stuhl <small>3 Holz</small></button>
-      <button type="button" data-k="table">Tisch <small>3 Holz</small></button>
-      <button type="button" data-k="bed">Bett <small>3 Holz</small></button>
-    </div>
+    <h3>Möbel bauen</h3>
+    <div id="igluBuild" class="grid"></div>
+    <h3>Farben</h3>
+    <div id="igluPaint"></div>
     <button type="button" id="igluClose" class="close">Fertig</button>
   </div>
 </div>
@@ -115,6 +112,33 @@
     <button type="button" id="goodsClose" class="close">Fertig</button>
   </div>
 </div>
+<div id="souvenir" class="modal" hidden role="dialog" aria-label="Andenken-Stand">
+  <div class="panel">
+    <h2>Andenken-Stand</h2>
+    <p>Alles kostet 5 Münzen</p>
+    <p id="souvenirHave"></p>
+    <div class="row wrap">
+      <button type="button" data-s="snowglobe">Schneekugel <small id="s-snowglobe"></small></button>
+      <button type="button" data-s="pennant">Berg-Wimpel <small id="s-pennant"></small></button>
+      <button type="button" data-s="pin">Anstecker <small id="s-pin"></small></button>
+    </div>
+    <button type="button" id="souvenirClose" class="close">Fertig</button>
+  </div>
+</div>
+<div id="train" class="modal" hidden role="dialog" aria-label="Bahnhof" tabindex="-1">
+  <div class="panel">
+    <h2>Bahnhof</h2>
+    <p>Wohin soll der Zug fahren? Die Fahrt ist gratis.</p>
+    <div class="row wrap">
+      <button type="button" data-w="ice">Eiswelt <small></small></button>
+      <button type="button" data-w="city">Stadt <small></small></button>
+      <button type="button" data-w="airport">Flugplatz <small></small></button>
+      <button type="button" data-w="forest">Wald <small></small></button>
+      <button type="button" data-w="woodmtn">Berg <small></small></button>
+    </div>
+    <button type="button" id="trainClose" class="close">Fertig</button>
+  </div>
+</div>
 <div id="pets" class="modal" hidden role="dialog" aria-label="Haustierladen">
   <div class="panel">
     <h2>Haustierladen</h2>
@@ -147,6 +171,24 @@
     <button type="button" id="bagClose" class="close">Fertig</button>
   </div>
 </div>
+<div id="settings" class="modal" hidden role="dialog" aria-label="Einstellungen" tabindex="-1">
+  <div class="panel">
+    <h2>Einstellungen</h2>
+    <button id="muteBtn" class="chip" type="button" aria-label="Musik an oder aus (Taste M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" fill="none"/><path class="cross" d="M15 9l6 6M21 9l-6 6" fill="none"/></svg> <span>Ton an</span></button>
+    <label class="vol">Lautstärke <input id="volSlider" type="range" min="0" max="100" step="5" value="100" aria-label="Lautstärke"></label>
+    <button id="resetBtn" class="chip" type="button" aria-label="Neustart">Neustart</button>
+    <button id="pauseBtn" class="chip" type="button" aria-label="Spiel anhalten">Pause</button>
+    <div class="row"><button type="button" id="settingsClose" class="close">Fertig</button></div>
+  </div>
+</div>
+
+<div id="pause" class="modal" hidden role="dialog" aria-label="Pause" tabindex="-1">
+  <div class="panel">
+    <h2>Pause</h2>
+    <p>Das Spiel ist angehalten.</p>
+    <button type="button" id="pauseResume" class="close">Weiter spielen</button>
+  </div>
+</div>
 <div id="reset" class="modal" hidden role="dialog" aria-label="Neustart">
   <div class="panel">
     <h2>Neustart?</h2>
@@ -174,6 +216,7 @@
 <script src="js/config.js"></script>
 <script src="js/state.js"></script>
 <script src="js/art.js"></script>
+<script src="js/paint.js"></script>
 <script src="js/art-sea.js"></script>
 <script src="js/art-city.js"></script>
 <script src="js/art-wood.js"></script>
@@ -184,6 +227,7 @@
 <script src="js/art-airport.js"></script>
 <script src="js/art-beach.js"></script>
 <script src="js/art-forest.js"></script>
+<script src="js/art-train.js"></script>
 <script src="js/art-critters.js"></script>
 <script src="js/themes.js"></script>
 <script src="js/input.js"></script>
@@ -200,13 +244,17 @@
 <script src="js/scene-airport.js"></script>
 <script src="js/scene-beach.js"></script>
 <script src="js/scene-forest.js"></script>
+<script src="js/scene-woods2.js"></script>
+<script src="js/scene-train.js"></script>
 <script src="js/iglu-ui.js"></script>
 <script src="js/shop-ui.js"></script>
 <script src="js/goods-ui.js"></script>
+<script src="js/souvenir-ui.js"></script>
 <script src="js/pets-ui.js"></script>
 <script src="js/menu-ui.js"></script>
 <script src="js/choose-ui.js"></script>
 <script src="js/reset-ui.js"></script>
+<script src="js/settings-ui.js"></script>
 <script src="js/bag-ui.js"></script>
 <script src="js/chest-ui.js"></script>
 <script src="js/music.js"></script>

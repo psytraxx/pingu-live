@@ -40,7 +40,7 @@ window.G = window.G || {};
       F.props = [[door, C.FOYER_EXIT_X, 107], [d1, C.FOYER_DOOR1_X, 107], [d2, C.FOYER_DOOR2_X, 107], [counter, C.FOYER_POPCORN_X, 87]];
       const goHall = n => ctx => { G.scenes.prompt(''); ctx.transition('saal', { film: n }); };
       F.spots = [
-        { cx: C.FOYER_EXIT_X, halfW: 80, yMax: 240, reach: 130, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: ctx => { G.scenes.prompt(''); ctx.transition('city', { spawn: 'cinema' }); }, mesh: door },
+        { sickOk: true, cx: C.FOYER_EXIT_X, halfW: 80, yMax: 240, reach: 130, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: ctx => { G.scenes.prompt(''); ctx.transition('city', { spawn: 'cinema' }); }, mesh: door },
         { cx: C.FOYER_POPCORN_X, halfW: 130, yMax: 190, reach: 170, noPulse: true, text: () => G.state.popcorn ? 'Du hast schon Popcorn' : 'Popcorn kaufen: ' + C.POPCORN_PRICE + ' Münzen (E)', farText: 'Geh näher zum Popcorn-Stand', go: () => {
           if (G.state.popcorn) G.scenes.toast('Du hast schon Popcorn');
           else if (G.state.coins < C.POPCORN_PRICE) G.scenes.toast('Zu wenig Münzen');
@@ -107,7 +107,7 @@ window.G = window.G || {};
       const door = mesh(world, 150, 240, G.art.inside.doorTexture(true)), cl = mesh(world, 60, 330, A.curtainTexture()), cr = mesh(world, 60, 330, A.curtainTexture());
       const seats = [0, 1].map(() => mesh(world, 300, 70, A.seatsTexture()));
       H.props = [[frame, 650, 330], [film, 650, 330], [cl, 340, 290], [cr, 960, 290], [door, C.HALL_EXIT_X, 107], [seats[0], 495, 10], [seats[1], 805, 10]];
-      H.spots = [{ cx: C.HALL_EXIT_X, halfW: 80, yMax: 240, reach: 130, text: 'Zurück ins Foyer (E)', farText: 'Geh näher an die Tür', go: ctx => { G.scenes.prompt(''); ctx.transition('foyer', { spawn: H.film ? 'hall2' : 'hall1' }); }, mesh: door }];
+      H.spots = [{ sickOk: true, cx: C.HALL_EXIT_X, halfW: 80, yMax: 240, reach: 130, text: 'Zurück ins Foyer (E)', farText: 'Geh näher an die Tür', go: ctx => { G.scenes.prompt(''); ctx.transition('foyer', { spawn: H.film ? 'hall2' : 'hall1' }); }, mesh: door }];
       H.x = C.HALL_EXIT_X + 190;
       G.hallDebug = { setX(x) { H.x = x; }, film: () => H.film, t: () => H.n };
     },

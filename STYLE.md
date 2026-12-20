@@ -178,3 +178,35 @@ Audience: kids around 12 — not babyish, not neon. Soft and cute for the hero, 
 - Gezeichnet mit dem gemeinsamen Baukasten `js/art-critters.js` im Pinguin-Stil: weiche runde Formen, Verlauf hell oben links → Schatten unten rechts, dünne warme Umrandung, große glänzende Augen mit zwei Lichtpunkten (wie beim Pinguin), rosa Bäckchen, kleines Lächeln.
 - Jede Figur hat ein Textur-Paar (Augen offen/zu). Props mit Paar blinzeln automatisch alle paar Sekunden (`world.addProp` → `G.blinkWatch`, `G.blinkTick` im Hauptloop).
 - Neue Tiere immer mit diesem Baukasten (`K.body`, `K.eye`, `K.cheek`, `K.nose`, `K.scarf`, `K.pair`) bauen.
+
+## Wald-Erweiterungen
+- Zugefrorener Teich (Eis-Ellipse mit Glanzlinien): darüber läuft man 1.9× schneller und rutscht etwas nach. Hinweis "Eis! Hier rutschst du schneller".
+- Sternwarte (weißer Turm, blaue Kuppel mit Spalt, Fernrohr): E/Antippen → Innenraum (Theme `observatory`: nachtblaue Wand, runde Himmelsfenster mit Mond und Sternbildern, Fernrohr mit Sternenfakten per E).
+- Schild "BERG" → bewaldeter Berg (`woodmtn`): Zickzack aus verschneiten Fels-Absätzen (Einweg-Plattformen), oben Gipfel mit Fahne, Schild "WALD" zurück.
+
+## Musik
+- Hintergrundmusik "Fröhlich" (C-Dur, 108 BPM, Glockenmelodie) läuft in allen Welten nach dem ersten Tippen/Taste, leiser (Gain 0.3). Am Strand nahe der Party übernimmt die Partymusik (4 Stile), danach wieder die Hintergrundmusik. Ton-Knopf/M schaltet alles stumm.
+- Ein Herz geht alle 3 Minuten weg (`HEART_SECONDS` 180).
+- Der Waldberg ist ein echter hoher Berg (Körper-Textur 1340×1060: unten Wald, Fels mit Schichten, oben Schneekappe), 7 Zickzack-Wege (Serpentinen, je 130 hoch) bis zum Gipfel (910) mit Fahne. Die Kamera folgt vertikal (`world.setCamY`): ferne Ebenen folgen fast ganz, Boden bleibt in der Welt.
+
+## Einstellungen
+- Chip "Einstellungen" links (unter "Zurück") öffnet ein Fenster mit "Ton an/aus" und "Neustart" (mit Sicherheitsfrage). Diese beiden Knöpfe sind nicht mehr einzeln auf dem Bildschirm. Taste M schaltet den Ton weiterhin um.
+- Der Muschel-Zähler ist oben ausgeblendet (auf Wunsch). Muscheln zählt weiter der Krebs im Hinweistext.
+- Muscheln wurden aus dem Spiel entfernt (Strand: Krebs winkt nur noch).
+
+## Krank
+- Bei 0 Herzen: nur Fische fangen, Fische verkaufen, zum Arzt gehen und die Wege dorthin/zurück (Schilder, Ausgänge). Alle anderen Orte (Laden, Kino, Restaurant, Haustierladen, Flugplatz, Wald, Iglu-Werkbank usw.) zeigen 'Du bist krank: erst zum Arzt'. Spots mit `sickOk: true` sind erlaubt (zentral in `G.hotspots.active`).
+
+## Souvenirstand
+- Auf dem Gipfel des Waldbergs: Holzstand mit Streifendach, Murmeltier-Verkäufer (Pinguin-Stil, blinzelt), 3 Andenken à 5 Münzen: Schneekugel, Berg-Wimpel, Anstecker (im Rucksack sichtbar). Kamera folgt bis 800 hoch.
+
+- Jeder Gegenstand (Kleidung, Spielzeug, Rucksäcke, Koffer, Andenken) kann nur 1× gekauft werden ('schon gekauft'). Ausnahmen: Essen, Eier, Mini-Häuser, Tickets.
+
+## Pause
+- 'Pause' in den Einstellungen (oder Taste P) hält alles an: Szene, Herz-Uhr, Tiere, Schnee, Musik. Fenster 'Pause' mit 'Weiter spielen' (auch Enter/Esc/P).
+
+## Bahnhof
+Jede Landwelt (Eiswelt, Stadt, Wald) hat einen Bahnhof (Bahnsteig, Backstein-Häuschen mit Uhr, rote Dampflok mit Goldstreifen und Rauch). Nicht im Meer und nicht am Strand. E oder Tippen öffnet den Fahrplan (gratis), kurze Zugfahrt, Ankunft am Bahnhof der Zielwelt.
+
+## Personalisieren
+Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und Stoff sind frei färbbar (Farbknöpfe im Iglu-Fenster, Paletten in js/paint.js, Index 0 = Originalfarbe). Neue Möbel: Sofa, Regal, Lampe, Pflanze, Schrank, Kamin. Pastellfarben bleiben der Standard.

@@ -187,7 +187,10 @@ body::after { opacity: .2 !important; }
 .hearts { display: flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 999px; background: rgba(24,36,42,.72); border: 2px solid rgba(232,182,109,.85); }
 .hearts svg { width: 22px; height: 20px; fill: #d4685f; stroke: #5a4636; stroke-width: 1.2; }
 .hearts svg.off { fill: rgba(241,232,211,.16); }
-#resetBtn { position: absolute; top: max(60px, calc(env(safe-area-inset-top) + 48px)); left: 12px; }
+#settingsBtn { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; }
+#settings #pauseBtn { position: static; justify-content: center; font-size: 1.1rem; padding: 12px 18px; }
+#settings .panel { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+#settings #resetBtn, #settings #muteBtn, #settings #pauseBtn { position: static; justify-content: center; font-size: 1.1rem; padding: 12px 18px; }
 #reset .row button { min-height: 56px; }
 #resetYes { background: #c9776b; color: #fff; }
 .chestRow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
@@ -205,7 +208,7 @@ body::after { opacity: .2 !important; }
 #statShells svg { width: 24px; fill: #e9b5a6; stroke: #5a4636; stroke-width: 1.2; } #statShells svg .in { fill: none; stroke: #b6786a; stroke-width: 1.3; }
 
 /* bag button + window */
-#bagBtn { position: absolute; top: max(108px, calc(env(safe-area-inset-top) + 96px)); left: 12px; background: #e8b66d; color: #1f2a2e; border-color: #5a4636; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+#bagBtn { position: absolute; top: max(60px, calc(env(safe-area-inset-top) + 48px)); left: 12px; background: #e8b66d; color: #1f2a2e; border-color: #5a4636; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 #bagBtn svg { width: 20px; height: 20px; fill: #8a6b52; stroke: #1f2a2e; stroke-width: 1.6; }
 .bagGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin: 10px 0 14px; max-height: 52vh; overflow: auto; }
 .bagItem { background: rgba(241,232,211,.1); border: 2px solid rgba(232,182,109,.5); border-radius: 14px; padding: 8px 4px; text-align: center; font-size: 14px; }
@@ -214,7 +217,31 @@ body::after { opacity: .2 !important; }
 .bagItem.wear { cursor: pointer; color: inherit; font: inherit; font-size: 14px; } .bagItem.wear.on { background: rgba(232,182,109,.28); border-color: #e8b66d; } .bagItem small { display: block; opacity: .85; font-size: 12px; margin-top: 2px; }
 
 /* mute button (music) */
-#muteBtn { position: absolute; top: max(156px, calc(env(safe-area-inset-top) + 144px)); left: 12px; display: flex; align-items: center; gap: 6px; font-weight: 700; }
+#muteBtn { display: flex; align-items: center; gap: 6px; font-weight: 700; }
 #muteBtn svg { width: 20px; height: 20px; fill: #f1e8d3; stroke: #f1e8d3; stroke-width: 1.8; } #muteBtn svg .cross { display: none; } #muteBtn svg.mute .waves { display: none; } #muteBtn svg.mute .cross { display: inline; }
 #muteBtn.off { background: #c98b7b; color: #1f2a2e; border-color: #5a4636; } #muteBtn.off svg { fill: #1f2a2e; stroke: #1f2a2e; }
 #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+#statShells { display: none; }   /* the shell counter is hidden on request; shells are still counted at the crab */
+
+#settings .vol { display: flex; flex-direction: column; gap: 6px; font-size: 1.1rem; }
+#settings .vol input { width: 100%; height: 28px; accent-color: #e8b563; }
+#train [data-w] { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; flex: 1 1 0; min-width: 0; }
+#train [data-w] .card { width: 100%; max-width: 110px; height: auto; border-radius: 8px; display: block; }
+#train [data-w]:disabled .card { filter: grayscale(.7) brightness(.7); }
+#train .row { gap: 8px; flex-wrap: nowrap; } #train [data-w] { font-size: 1rem; padding: 6px; }
+#iglu .panel { max-height: 94vh; overflow-y: auto; }
+#iglu h3 { margin: 10px 0 4px; font-size: 1.05rem; color: #e8b563; text-align: left; }
+#igluBuild { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#igluBuild button { padding: 8px 4px; font-size: .95rem; }
+.paintRow { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.paintRow > span { flex: 0 0 96px; text-align: left; font-size: .9rem; }
+.paintRow .sw { display: flex; flex-wrap: wrap; gap: 4px; }
+.swatch { width: 26px; height: 26px; min-width: 26px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); cursor: pointer; }
+.swatch.on { border-color: #fff; box-shadow: 0 0 0 3px #e8b563; }
+#iglu .paintRow .swatch { flex: 0 0 26px; width: 26px; height: 26px; min-width: 26px; min-height: 26px; max-width: 26px; padding: 0; border-radius: 50%; font-size: 0; }
+#iglu .paintRow .sw { flex: 1 1 auto; align-items: center; }
+#iglu .paintRow { align-items: center; }
+#iglu .paintRow > span { align-self: center; }
+#iglu .forms { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+#iglu .formBtn { padding: 6px 10px; font-size: .9rem; border-radius: 10px; }
+#iglu .formBtn.on { box-shadow: 0 0 0 3px #e8b563; }

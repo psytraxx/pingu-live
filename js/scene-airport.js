@@ -63,7 +63,7 @@ window.G = window.G || {};
       g.fillStyle = '#bcd7e2'; [[58, 120], [118, 120], [306, 120], [366, 120]].forEach(([x, y]) => { g.fillRect(x, y, 56, 70); g.strokeStyle = P.cream; g.lineWidth = 3; g.strokeRect(x, y, 56, 70); g.beginPath(); g.moveTo(x + 28, y); g.lineTo(x + 28, y + 70); g.moveTo(x, y + 35); g.lineTo(x + 56, y + 35); g.stroke(); });   // glass windows
       shaded(g, q => { q.moveTo(184, 306); q.lineTo(184, 156); q.quadraticCurveTo(240, 108, 296, 156); q.lineTo(296, 306); q.closePath(); }, '#6a7d8a', '#8fa3af', '#46586a', 184, 296);   // entrance arch
       g.fillStyle = P.windowLit || '#f3d79a'; g.beginPath(); g.moveTo(198, 306); g.lineTo(198, 166); g.quadraticCurveTo(240, 128, 282, 166); g.lineTo(282, 306); g.closePath(); g.fill();
-      shaded(g, q => q.roundRect ? q.roundRect(150, 96, 180, 26, 6) : q.rect(150, 96, 180, 26), P.wood, P.woodLit, P.woodShade, 150, 330);                                          // sign board
+      shaded(g, q => q.roundRect ? q.roundRect(150, 96, 180, 26, 6) : q.rect(150, 96, 180, 26), P.wood, P.woodLit, P.woodShade, 150, 330);
       g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '22px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; g.fillText('FLUGHAFEN', 240, 110);
       g.strokeStyle = P.woodShade; g.lineWidth = 3; g.beginPath(); g.moveTo(240, 4); g.lineTo(240, -22); g.stroke();
     });
@@ -81,7 +81,7 @@ window.G = window.G || {};
   }
 
   function runwayTexture() {
-    const W = 1600, H = 46;
+    const W = 2200, H = 46;
     return makeTexture(W, H, g => {
       soft(g, [q => q.roundRect ? q.roundRect(0, 6, W, 34, 8) : q.rect(0, 6, W, 34)], '#7d8a94', 3);
       g.strokeStyle = P.cream; g.lineWidth = 4; g.setLineDash([34, 26]); g.beginPath(); g.moveTo(16, 23); g.lineTo(W - 16, 23); g.stroke(); g.setLineDash([]);
@@ -90,22 +90,24 @@ window.G = window.G || {};
   }
 
   // ---------- the airfield outside ----------
-  const X = { back: 200, plane: 640, terminal: 1180 };
+  const X = { back: 200, plane: 1700, terminal: 1180 };
   G.scenes.register({
     id: 'airport', theme: G.themes.ice, hud: true,
-    hint: 'Pfeiltasten oder A / D zum Laufen, Leertaste oder W zum Springen, E am Schild und am Flughafen',
+    hint: 'Pfeiltasten oder A / D zum Laufen, Leertaste oder W zum Springen, E am Flughafen',
     enter(ctx, opts) {
       const { world } = ctx;
       const ms = (w, h, tex, x, y) => { const m = mesh(world, w, h, tex); items.push({ m, x, y }); return m; };
-      ms(1600, 46, runwayTexture(), 800, 10);
+      ms(2200, 46, runwayTexture(), 1100, 10);
       const sign = ms(152, 128, G.art.signTexture('STADT'), X.back, 64);
       const plane = ms(400, 160, airlinerTexture(), X.plane, 80);
       const term = ms(480, 310, terminalTexture(), X.terminal, 155);
+      const stationM = ms(616, 322, G.station.texture(), C.STATION_X.airport, 153);
       spots = [
-        { cx: X.back, halfW: 90, reach: 200, text: 'Stadt antippen oder E drücken', farText: 'Geh näher ans Schild', go: c => { G.scenes.prompt(''); c.transition('city', { spawn: 'airport' }); }, mesh: sign },
+        G.station.spot(stationM, 'airport'),
+        { sickOk: true, cx: X.back, halfW: 90, reach: 200, text: '', farText: '', go: c => { G.scenes.prompt(''); c.transition('city', { spawn: 'airport' }); }, mesh: sign },
         { cx: X.terminal, halfW: 240, yMax: 310, reach: 240, noPulse: true, text: 'Flughafen betreten (E)', farText: 'Geh näher zum Flughafen', go: c => { G.scenes.prompt(''); c.transition('terminal', {}); }, mesh: term },
       ];
-      heroX = opts && opts.spawn === 'terminal' ? X.terminal : X.back + 190;
+      heroX = opts && opts.spawn === 'station' ? G.station.spawnX('airport') : opts && opts.spawn === 'terminal' ? X.terminal : X.back + 190;
       G.airDebug = { setX(x) { heroX = x; } };
     },
     exit({ world }) { G.scenes.prompt(''); items.forEach(i => world.removeProp(i.m)); items = []; spots = []; },
@@ -127,7 +129,7 @@ window.G = window.G || {};
       const shop = ms(340, 170, G.art.airport.counterTexture(), T.shop, 80);
       const gate = ms(150, 240, G.art.cinema.doorTexture('FLUGSTEIG'), T.gate, 107);
       spots = [
-        { cx: T.exit, halfW: 80, yMax: 240, reach: 130, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('airport', { spawn: 'terminal' }); }, mesh: door },
+        { sickOk: true, cx: T.exit, halfW: 80, yMax: 240, reach: 130, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('airport', { spawn: 'terminal' }); }, mesh: door },
         { cx: T.desk, halfW: 130, yMax: 190, reach: 170, noPulse: true, text: () => G.state.items.ticket > 0 ? 'Du hast ein Ticket' : 'Ticket in die Südsee: ' + C.TICKET_PRICE + ' Münzen (E)', farText: 'Geh näher zum Schalter', go: () => { if (G.state.items.ticket > 0) G.scenes.toast('Du hast schon ein Ticket: ab zum Flugsteig!'); else if (G.state.coins < C.TICKET_PRICE) G.scenes.toast('Ein Ticket in die Südsee kostet ' + C.TICKET_PRICE + ' Münzen'); else if (G.state.buyTicket()) G.scenes.toast('Ticket gekauft! −' + C.TICKET_PRICE + ' Münzen'); }, mesh: desk },
         { cx: T.shop, halfW: 170, yMax: 200, reach: 200, noPulse: true, text: 'Flughafen-Laden (E)', farText: 'Geh näher zum Laden', go: () => G.goods.open(), mesh: shop },
         { cx: T.gate, halfW: 80, yMax: 240, reach: 130, text: () => G.state.items.ticket > 0 ? 'Einsteigen in die Südsee (E)' : 'Flugsteig: Ticket nötig', farText: 'Geh näher an die Tür', go: c => { if (!G.state.useTicket()) { G.scenes.toast('Du brauchst ein Ticket: kaufe es am Schalter'); return; } G.scenes.prompt(''); G.scenes.toast('Gute Reise!'); c.transition('flight', { to: 'beach' }); }, mesh: gate },
@@ -180,7 +182,7 @@ window.G = window.G || {};
       add(140, 140, G.art.airport.walrusTexture(), PS.shop, 122);                                     // the walrus stands behind the counter
       const counter = add(340, 170, G.art.airport.petCounterTexture(), PS.shop, 80);
       spots = [{ cx: PS.shop, halfW: 170, yMax: 200, reach: 200, noPulse: true, text: 'Haustierladen: Eier & Häuser (E)', farText: 'Geh näher zur Theke', go: () => G.pets.open(), mesh: counter },
-        { cx: PS.exit, halfW: 80, yMax: 240, reach: 130, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('city', { spawn: 'petshop' }); }, mesh: m }];
+        { sickOk: true, cx: PS.exit, halfW: 80, yMax: 240, reach: 130, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('city', { spawn: 'petshop' }); }, mesh: m }];
       heroX = PS.exit + 190;
     },
     exit({ world }) { G.scenes.prompt(''); items.forEach(i => world.removeProp(i.m)); items = []; spots = []; },

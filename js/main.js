@@ -1,7 +1,6 @@
 // main.js — boot, game loop, menu buttons. Gameplay lives in the scenes (js/scene-*.js).
 (function (G) {
   const startBtn = document.getElementById('startBtn');
-  const homeBtn = document.getElementById('homeBtn');
   const loading = document.getElementById('loading');
   const C = G.CONFIG;
   let world, hero, followers;
@@ -19,7 +18,6 @@
   }
   const start = () => { const cur = G.scenes.current; if (G.choose.isOpen) return false; if (cur && cur.id === 'welcome') { G.choose.show(() => G.scenes.go('ice')); return true; } return false; };
   startBtn.addEventListener('click', start);
-  homeBtn.addEventListener('click', () => { G.choose.hide(); G.scenes.transition('welcome'); });
   G.input.onStart = start;                              // Enter / Space on the welcome screen
   document.getElementById('stage').addEventListener('pointerdown', e => {                  // tap the scene: hit a hotspot (hole) or hop / swim up
     const cur = G.scenes.current;
@@ -28,10 +26,12 @@
     G.input.jumpQueued = true;
   });
 
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, function once() { removeEventListener(ev, once, true); G.music.startBg(); }, true));      // sound may only start after the first tap or key
   let last = performance.now(), lastReal = last;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    G.scenes.update(dt); followers.update(dt); G.blinkTick && G.blinkTick(dt); G.snow.frame(dt); G.scenes.clock((now - lastReal) / 1000); lastReal = now;
+    if (!G.paused) { G.scenes.update(dt); followers.update(dt); G.blinkTick && G.blinkTick(dt); G.snow.frame(dt); G.scenes.clock((now - lastReal) / 1000); }
+    lastReal = now;
     world.render();
     requestAnimationFrame(frame);
   }

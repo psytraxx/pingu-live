@@ -100,6 +100,18 @@ window.G = window.G || {};
       ],
       front: { name: 'front', h: 90, bottom: 0, speed: 1.55, draw: G.art.forest.front },
     },
+    observatory: {    // inside the observatory: night-blue paneling, dark wooden floor
+      id: 'observatory', clear: '#1d2c52',
+      sky: G.art.forest.nightSky, sun: { w: 1100, h: 700, draw: G.art.forest.nightGlow, pos: (vw, vh) => [vw * 0.5, vh * 0.6] },
+      layers: [
+        { name: 'clouds',    h: 8,   speed: 0, top: true, topGap: 0, draw: G.art.inside.none },
+        { name: 'mountains', h: 540, bottom: 100, speed: 0.55, draw: G.art.forest.obsWall },
+        { name: 'hills',     h: 8,   bottom: 100, speed: 0, draw: G.art.inside.none },
+        { name: 'trees',     h: 8,   bottom: 100, speed: 0, draw: G.art.inside.none },
+        { name: 'ground',    h: 120, bottom: 0,   speed: 1.0, draw: G.art.forest.obsFloor },
+      ],
+      front: { name: 'front', h: 8, bottom: 0, speed: 1, draw: G.art.inside.none },
+    },
     beach: {     // the South Sea: warm sky, turquoise water, palms and sand
       id: 'beach', clear: '#a6cfd8',
       sky: G.art.beach.sky, sun: { w: 520, h: 520, draw: G.art.beach.sun, pos: (vw, vh) => [vw / 2 + 120, vh * 0.66] },

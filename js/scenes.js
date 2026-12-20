@@ -27,7 +27,12 @@ window.G = window.G || {};
   }
   // tappable things (hole, signposts): { cx, halfW, reach, text, farText, go(ctx), mesh? }
   G.hotspots = {
-    active(spots, x) { let best = null, bd = 1e9; spots.forEach(s => { const d = Math.abs(x - s.cx); if (d < s.reach && d < bd) { best = s; bd = d; } }); return best; },
+    active(spots, x) {
+      let best = null, bd = 1e9; spots.forEach(s => { const d = Math.abs(x - s.cx); if (d < s.reach && d < bd) { best = s; bd = d; } });
+      // when sick you can only fish, sell fish, see the doctor and walk the ways there and back: every other place is closed
+      if (best && G.state.sick && !best.sickOk) { const b = best; best = { ...b, noPulse: true, text: 'Du bist krank: erst zum Arzt', go: () => G.scenes.toast('Du bist krank: erst zum Arzt in der Stadt') }; }
+      return best;
+    },
     tapped(spots, sx, sy, camX, groundY) { return spots.find(s => Math.abs(sx - (s.cx - camX)) < s.halfW && sy > groundY - 50 && sy < groundY + (s.yMax || 160)) || null; },
   };
   // fish / coin counters in the HUD

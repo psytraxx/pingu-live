@@ -238,6 +238,19 @@ window.G = window.G || {};
     K.nose(g, 52, -6, 3.4, 2.6); K.eye(g, 34, -12, 4.2, false); K.cheek(g, 30, -2, 3.4, 2.2);
   };
 
+  // ---------- marmot (souvenir stand on the summit) ----------
+  K.marmot = (g, c) => {
+    const F = ['#b08a66', '#d1ae8a', '#7a5c42'];
+        K.body(g, q => q.ellipse(80, 130, 40, 36, 0, 0, TAU), F, 40, 96, 120, 166);
+    K.flat(g, q => q.ellipse(80, 138, 24, 24, 0, 0, TAU), '#ead9bb', 0);
+    [[52, 58], [108, 58]].forEach(([x, y]) => K.body(g, q => q.arc(x, y, 10, 0, TAU), F, x - 10, y - 10, x + 10, y + 10, 2.4));
+    K.body(g, q => q.ellipse(80, 76, 36, 32, 0, 0, TAU), F, 44, 44, 116, 108);
+    K.flat(g, q => q.ellipse(80, 90, 18, 13, 0, 0, TAU), '#ead9bb', 2);
+    K.nose(g, 80, 83, 5.5, 4);
+    K.flat(g, q => q.roundRect(74, 92, 6, 10, 2), '#fffdf4', 1.4); K.flat(g, q => q.roundRect(80, 92, 6, 10, 2), '#fffdf4', 1.4);
+    K.eye(g, 64, 70, 6.5, c); K.eye(g, 96, 70, 6.2, c); K.cheek(g, 54, 86); K.cheek(g, 106, 86);
+    K.scarf(g, 106, 52, 108, 8, '#c9776b', '#97473c');
+  };
   // ---------- textures ----------
   const A = G.art;
   const sealTex = o => K.pair(130, 130, (g, c) => K.seal(g, c, o));

@@ -4,9 +4,9 @@ window.G = window.G || {};
   const $ = id => document.getElementById(id);
   G.ui = G.ui || { modal: false };
   let open = false;
-  const ITEMS = [['hat', 'Mütze'], ['scarf', 'Schal'], ['boots', 'Stiefel'], ['ball', 'Ball'], ['boat', 'Boot'], ['teddy', 'Kuscheltier'], ['pack1', 'Roter Rucksack'], ['pack2', 'Blauer Rucksack'], ['case1', 'Brauner Koffer'], ['case2', 'Blauer Koffer'], ['ticket', 'Flugticket'], ['egg', 'Ei'], ['home', 'Mini-Haus']];
+  const ITEMS = [['hat', 'Mütze'], ['scarf', 'Schal'], ['boots', 'Stiefel'], ['ball', 'Ball'], ['boat', 'Boot'], ['teddy', 'Kuscheltier'], ['pack1', 'Roter Rucksack'], ['pack2', 'Blauer Rucksack'], ['case1', 'Brauner Koffer'], ['case2', 'Blauer Koffer'], ['ticket', 'Flugticket'], ['egg', 'Ei'], ['home', 'Mini-Haus'], ['snowglobe', 'Schneekugel'], ['pennant', 'Berg-Wimpel'], ['pin', 'Anstecker']];
   const WEAR = ['hat', 'scarf', 'boots', 'pack1', 'pack2', 'case1', 'case2'];     // can be put on / taken off
-  const FURN = [['chair', 'Stuhl'], ['table', 'Tisch'], ['bed', 'Bett']];
+  const FURN = [['chair', 'Stuhl'], ['table', 'Tisch'], ['bed', 'Bett'], ['sofa', 'Sofa'], ['shelf', 'Regal'], ['lamp', 'Lampe'], ['plant', 'Pflanze'], ['wardrobe', 'Schrank'], ['fireplace', 'Kamin']];
   const src = (kind, k) => { try { return (kind === 'furn' ? G.art.furnitureTexture(k) : G.art.itemTexture(k)).image.toDataURL(); } catch (e) { return ''; } };
   function render() {
     const cells = [];

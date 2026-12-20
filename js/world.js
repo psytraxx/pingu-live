@@ -14,6 +14,7 @@ window.G = window.G || {};
     camera.position.z = 10;
     const root = new THREE.Group(); scene.add(root);
     const heroSlot = new THREE.Group(); root.add(heroSlot);
+    let camY = 0; const FOLLOW = { clouds: .98, mountains: .93, hills: .85, trees: .7 };   // vertical camera: far layers follow it almost fully, ground and front stay in the world
     let theme = null, sky = null, sun = null, layers = [], order = 0, viewW = 1200, viewH = 600;
 
     const material = tex => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
@@ -31,7 +32,7 @@ window.G = window.G || {};
     function loadTheme(t) {
       theme = t;
       root.children.slice().forEach(c => { if (c !== heroSlot) root.remove(c); });
-      layers = []; order = 0;
+      layers = []; order = 0; camY = 0; camera.bottom = 0; camera.top = viewH; camera.updateProjectionMatrix();
       renderer.setClearColor(t.clear);
       sky = addMesh(plane(1, 1, cached('sky', () => G.art.makeTexture(8, 512, t.sky))));
       sun = addMesh(plane(t.sun.w, t.sun.h, cached('sun', () => G.art.makeTexture(t.sun.w, t.sun.h, t.sun.draw))));
@@ -44,16 +45,16 @@ window.G = window.G || {};
 
     function layout() {
       if (!theme) return;
-      sky.scale.set(viewW + 4, viewH + 4, 1); sky.position.set(0, viewH / 2, 0);
-      const [sx, sy] = theme.sun.pos(viewW, viewH); sun.position.set(sx, sy, 0);
-      layers.forEach(l => { l.mesh.position.set(0, l.top ? viewH - l.h / 2 - (l.topGap ?? 20) : l.bottom + l.h / 2, 0); });
+      sky.scale.set(viewW + 4, viewH + 4, 1); sky.position.set(0, viewH / 2 + camY, 0);
+      const [sx, sy] = theme.sun.pos(viewW, viewH); sun.position.set(sx, sy + camY, 0);
+      layers.forEach(l => { l.mesh.position.set(0, (l.top ? viewH - l.h / 2 - (l.topGap ?? 20) : l.bottom + l.h / 2) + camY * (FOLLOW[l.name] || 0), 0); });
     }
     function resize() {
       const w = innerWidth, h = innerHeight, aspect = w / h;
       if (aspect >= 1.17) { viewH = 600; viewW = 600 * aspect; } else { viewW = 700; viewH = 700 / aspect; }
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       renderer.setSize(w, h, false);
-      camera.left = -viewW / 2; camera.right = viewW / 2; camera.top = viewH; camera.bottom = 0;
+      camera.left = -viewW / 2; camera.right = viewW / 2; camera.top = viewH + camY; camera.bottom = camY;
       camera.updateProjectionMatrix();
       layout();
     }
@@ -61,6 +62,7 @@ window.G = window.G || {};
 
     // The camera sits at world x = camX (screen centre). Each layer scrolls at its own fraction of it,
     // so when the camera stops at the edges of the world, every layer stops with it.
+    function setCamY(y) { if (Math.abs(y - camY) < 0.01) return; camY = y; camera.bottom = camY; camera.top = viewH + camY; camera.updateProjectionMatrix(); layout(); }
     function setCamera(camX, dt) {
       layers.forEach(l => {
         l.driftPos += (l.drift || 0) * dt;
@@ -73,7 +75,7 @@ window.G = window.G || {};
     function render() { renderer.render(scene, camera); }
 
     return {
-      renderer, scene, camera, heroSlot, loadTheme, setCamera, addProp, removeProp, render,
+      renderer, scene, camera, heroSlot, loadTheme, setCamera, addProp, removeProp, render, setCamY,
       get theme() { return theme; }, get viewW() { return viewW; }, get viewH() { return viewH; }, groundY: GROUND_TOP,
     };
   }

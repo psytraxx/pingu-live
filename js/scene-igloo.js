@@ -5,7 +5,8 @@ window.G = window.G || {};
   let heroX = 0, lastCam = 0, chest = null, balls = [], props = [], spots = [], len = C.INSIDE_LENGTH, sig = '';
   const mesh = (world, w, h, tex, front) => world.addProp(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })), front);
   const goOut = ctx => { G.scenes.prompt(''); ctx.transition('ice', { spawn: 'igloo' }); };
-  const signature = () => ['bed', 'table', 'chair'].map(k => G.state.furniture[k]).concat(['boat'].map(k => Math.min(8, G.state.items[k])).concat([Math.min(3, G.state.items.teddy)])).join(',');
+  const FK = ['bed', 'table', 'chair', 'sofa', 'shelf', 'lamp', 'plant', 'wardrobe', 'fireplace'];
+  const signature = () => FK.map(k => G.state.furniture[k]).concat([G.state.colors.wood, G.state.colors.fabric]).concat(['boat'].map(k => Math.min(8, G.state.items[k])).concat([Math.min(3, G.state.items.teddy)])).join(',');
 
   // place all built furniture in a row in the room (beds, tables, chairs); the world gets longer if there is a lot
   function furnish(world) {
@@ -14,7 +15,7 @@ window.G = window.G || {};
     chest = { x: C.INSIDE_ROOM_X + 4, y: 28, m: mesh(world, 90, 80, G.art.inside.chestTexture(G.state.items.teddy)) }; props.push(chest);
     if (spots.length > 2) spots[2].mesh = chest.m; else if (spots.length) spots.push({ cx: chest.x, halfW: 50, yMax: 90, reach: 120, noPulse: true, text: 'Kiste öffnen (E)', farText: 'Geh näher an die Kiste', go: () => G.chest.open(), mesh: chest.m });
     let x = C.INSIDE_ROOM_X + 60;
-    ['bed', 'table', 'chair'].forEach(k => {
+    FK.forEach(k => {
       for (let i = 0; i < G.state.furniture[k]; i++) {
         const [w, h] = G.art.furnSize(k);
         props.push({ furn: true, x: x + w / 2, y: h / 2 - 12, m: mesh(world, w, h, G.art.furnitureTexture(k)) });
@@ -66,14 +67,15 @@ window.G = window.G || {};
       props.push({ x: C.INSIDE_BENCH_X, y: 47, m: mesh(world, 170, 110, A.benchTexture()) });
       const door = props[2].m, bench = props[3].m;
       spots = [
-        { cx: C.INSIDE_DOOR_X, halfW: 95, yMax: 230, reach: 140, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: goOut, mesh: door },
+        { sickOk: true, cx: C.INSIDE_DOOR_X, halfW: 95, yMax: 230, reach: 140, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: goOut, mesh: door },
         { cx: C.INSIDE_BENCH_X, halfW: 90, yMax: 120, reach: 130, noPulse: true, text: () => G.state.wood >= 3 ? 'Möbel bauen (E)' : 'Werkbank (E)', farText: 'Geh näher an die Werkbank', go: () => G.state.sick ? G.scenes.toast('Du bist krank: erst zum Arzt') : G.iglu.open(), mesh: bench },
       ];
       chest = null; balls = []; furnish(world); syncBalls(world);
+      G.iglooRefresh = () => { world.loadTheme(G.themes.inside); const m = props[0].m; m.material.map && m.material.map.dispose(); m.material.map = A.rugTexture(); m.material.needsUpdate = true; sig = ''; };
       heroX = C.INSIDE_DOOR_X + 40;   // just inside the door, away from the workbench (no panel opens by itself)
       G.igloDebug = { setX(x) { heroX = x; }, balls: () => balls };
     },
-    exit({ world }) { G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); balls.forEach(b => world.removeProp(b.m)); props = []; balls = []; spots = []; chest = null; },
+    exit({ world }) { G.iglooRefresh = null; G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); balls.forEach(b => world.removeProp(b.m)); props = []; balls = []; spots = []; chest = null; },
     pointer(sx, sy, ctx) {
       const hit = balls.find(b => Math.hypot(sx - (b.x - lastCam), sy - (ctx.world.groundY + b.y + BALL_R)) < 40);
       if (hit) { kick(hit, hit.x >= heroX ? 1 : -1, 1.1); return true; }       // tap the ball: it flies away from the penguin
