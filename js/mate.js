@@ -6,14 +6,14 @@ window.G = window.G || {};
   const PLACES = { ice: 'Eiswelt', sea: 'Meer', city: 'Stadt', igloo: 'Iglu', foyer: 'Kino', saal: 'Kino', airport: 'Flugplatz', terminal: 'Flughafen', flight: 'Flugzeug', petshop: 'Haustierladen',
     beach: 'Südsee', forest: 'Wald', observatory: 'Sternwarte', woodmtn: 'Waldberg', trainride: 'Zug', welcome: 'Startbild' };
   const CLOTHES = ['hat', 'scarf', 'boots', 'pack1', 'pack2', 'case1', 'case2'];
-  const SEND_MS = 66, DELAY = 130, GAP = 62, AWAY_MS = 60000;      // GAP: the friend is never drawn closer than this, or one penguin hides the other
+  const SEND_MS = 66, DELAY = 130, AWAY_MS = 60000;
   const $ = id => document.getElementById(id), tag = $('mateTag'), chip = $('duoBtn'), chipText = $('duoText');
   const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
 
   G.Mate = function (world, hero) {
     const SC = G.CONFIG.HERO_SCALE;
     let h = null, g = null, look = null, buf = [], clockOff = null, place = null, away = false, paused = false;
-    let sentAt = 0, sentLook = '', aside = 0, side = 0, awaySince = 0, wasAir = false, px = 0;
+    let sentAt = 0, sentLook = '', awaySince = 0, wasAir = false, px = 0;
 
     // ---------- sending ----------
     const room = () => { const c = G.scenes.current; return c ? { s: c.id, b: c.sub ? c.sub() : 0 } : { s: 'welcome', b: 0 }; };
@@ -45,7 +45,7 @@ window.G = window.G || {};
       if (buf.length && p.t <= buf[buf.length - 1].t) return;
       buf.push(p); if (buf.length > 40) buf.shift();
     }
-    function forget() { look = place = null; buf = []; clockOff = null; away = paused = false; sentLook = ''; where = ''; aside = 0; if (g) g.visible = false; tag.hidden = true; }
+    function forget() { look = place = null; buf = []; clockOff = null; away = paused = false; sentLook = ''; where = ''; if (g) g.visible = false; tag.hidden = true; }
     G.net.on((type, d) => {
       if (type === 'hello') { forget(); sentAt = 0; sendLook(); }
       else if (type === 'gone') { if (look) G.scenes.toast(look.name + ' ist weg'); forget(); }
@@ -79,12 +79,8 @@ window.G = window.G || {};
         wasAir = p.a; h.update(dt, moving && !p.a ? p.f : 0, false, 0);
       }
       h.rig.position.set(0, 0, 0); h.rig.rotation.z = p.r; h.rig.scale.x = Math.abs(h.rig.scale.x) * p.f;
-      // on the same spot (standing or walking together): show the friend one step aside, on a side that stays the same while you overlap
-      const me = hero.rig.position.x * SC + world.camX, dx = p.x - me;
-      const close = Math.abs(dx) < GAP && Math.abs(p.y - hero.rig.position.y * SC) < 60;
-      if (!close) side = Math.sign(dx); else if (!side) side = me < 160 ? 1 : -1;
-      aside += ((close ? side * GAP - dx : 0) - aside) * Math.min(1, dt * 6);
-      const x = p.x + aside - world.camX;
+      // shown exactly where they are: the two penguins may stand in front of each other, the name tag stays visible
+      const x = p.x - world.camX;
       // the water surface depends on the screen height: on a flat screen the friend may be higher than the picture, keep them visible
       const y = p.m === 1 ? Math.min(p.y, world.viewH - 110) : p.y;
       g.position.set(x / SC, y / SC, 0);
