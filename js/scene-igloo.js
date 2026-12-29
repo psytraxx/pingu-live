@@ -4,19 +4,21 @@ window.G = window.G || {};
   const C = G.CONFIG;
   let heroX = 0, lastCam = 0, rug = null, chest = null, balls = [], props = [], spots = [], len = C.INSIDE_LENGTH, sig = '';
   const mesh = (world, w, h, tex, front) => world.addProp(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })), front);
-  const goOut = ctx => { G.scenes.prompt(''); ctx.transition('ice', { spawn: 'igloo' }); };
+  let visit = false, look = '';          // visit: in the friend's house (home.js): look, but do not touch
+  const theirs = fn => (visit ? G.home.as(fn) : fn());
+  const goOut = ctx => { G.scenes.prompt(''); ctx.transition('ice', { spawn: visit ? 'friend' : 'igloo' }); };
   const FK = ['bed', 'table', 'chair', 'sofa', 'shelf', 'lamp', 'plant', 'wardrobe', 'fireplace'];
   const signature = () => FK.map(k => G.state.furniture[k]).concat([G.state.colors.wood, G.state.colors.fabric]).concat(['boat'].map(k => Math.min(8, G.state.items[k])).concat([Math.min(3, G.state.items.teddy)])).join(',');
 
   const LKEY = 'pingu-layout';
-  const layout = () => { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } };
+  const layout = () => { if (G.home.layout) return G.home.layout; try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } };
   const saveLayout = o => { const l = layout(); l[o.key] = Math.round(o.x); localStorage.setItem(LKEY, JSON.stringify(l)); };
   // place all built furniture in a row in the room (beds, tables, chairs); the world gets longer if there is a lot
   function furnish(world) {
     props.filter(p => p.furn).forEach(p => world.removeProp(p.m)); props = props.filter(p => !p.furn);
     if (chest) { world.removeProp(chest.m); props = props.filter(p => p !== chest); }
     chest = { x: C.INSIDE_ROOM_X + 4, y: 28, m: mesh(world, 90, 80, G.art.inside.chestTexture(G.state.items.teddy)) }; props.push(chest);
-    if (spots.length > 2) spots[2].mesh = chest.m; else if (spots.length) spots.push({ cx: chest.x, halfW: 50, yMax: 90, reach: 120, noPulse: true, text: 'Kiste öffnen (E)', farText: 'Geh näher an die Kiste', go: () => G.chest.open(), mesh: chest.m });
+    if (spots.length > 2) spots[2].mesh = chest.m; else if (spots.length) spots.push({ cx: chest.x, halfW: 50, yMax: 90, reach: 120, noPulse: true, text: 'Kiste öffnen (E)', farText: 'Geh näher an die Kiste', go: () => visit ? G.scenes.toast('Die Kiste gehört ' + G.home.who()) : G.chest.open(), mesh: chest.m });
     // layout: every piece gets a default place (nothing overlaps); the player can rearrange them ("Umstellen") and the places are saved
     let x = C.INSIDE_ROOM_X + 60;
     const cnt = k => G.state.furniture[k], sizes = k => G.art.furnSize(k), startX = x, list = [];
@@ -97,17 +99,20 @@ window.G = window.G || {};
     const door = props[1].m, bench = props[2].m;
     spots = [
       { sickOk: true, cx: C.INSIDE_DOOR_X, halfW: 95, yMax: 230, reach: 140, text: 'Nach draussen (E)', farText: 'Geh näher an die Tür', go: goOut, mesh: door },
-      { cx: C.INSIDE_BENCH_X, halfW: 90, yMax: 120, reach: 130, noPulse: true, text: () => G.state.wood >= 3 ? 'Möbel bauen (E)' : 'Werkbank (E)', farText: 'Geh näher an die Werkbank', go: () => G.state.sick ? G.scenes.toast('Du bist krank: erst zum Arzt') : G.iglu.open(), mesh: bench },
+      { cx: C.INSIDE_BENCH_X, halfW: 90, yMax: 120, reach: 130, noPulse: true, text: () => !visit && G.state.wood >= 3 ? 'Möbel bauen (E)' : 'Werkbank (E)', farText: 'Geh näher an die Werkbank', go: () => visit ? G.scenes.toast('Die Werkbank gehört ' + G.home.who()) : G.state.sick ? G.scenes.toast('Du bist krank: erst zum Arzt') : G.iglu.open(), mesh: bench },
     ];
     chest = null; balls = []; furnish(world); syncBalls(world);
   }
   G.scenes.register({
     id: 'igloo', theme: G.themes.inside, hud: true,
     hint: 'Pfeiltasten oder A / D zum Laufen, E an Tür und Werkbank',
-    enter(ctx) {
-      const { world } = ctx, A = G.art.inside;
-      G.themes.inside._tex = null; world.loadTheme(G.themes.inside); setup(world); G.iglooWorld = world; arrange = false;
-      G.iglooRefresh = () => { G.themes.inside._tex = null; world.loadTheme(G.themes.inside); setup(world); };
+    sub: () => ((visit ? G.home.theirs() : G.home.mine()) === G.home.GUEST_X ? 1 : 0),      // whose house: the other penguin is only seen in the same one
+    enter(ctx, opts) {
+      const { world } = ctx;
+      visit = !!(opts && opts.visit && G.home.friend); look = visit ? G.home.friend.sig : '';
+      const draw = () => theirs(() => { G.themes.inside._tex = null; world.loadTheme(G.themes.inside); setup(world); });
+      draw(); G.iglooWorld = world; arrange = false;
+      G.iglooRefresh = draw; ctx.redraw = () => { props.forEach(p => world.removeProp(p.m)); balls.forEach(b => world.removeProp(b.m)); draw(); };
       heroX = C.INSIDE_DOOR_X + 40;   // just inside the door, away from the workbench (no panel opens by itself)
       G.igloDebug = { setX(x) { heroX = x; }, balls: () => balls };
     },
@@ -129,8 +134,13 @@ window.G = window.G || {};
     },
     update(dt, ctx) {
       const { world, hero } = ctx, SC = C.HERO_SCALE;
-      if (signature() !== sig) furnish(world);                 // something was just built
-      if (balls.length !== Math.min(3, G.state.items.ball)) syncBalls(world);
+      if (visit) {
+        if (!G.home.friend) { visit = false; G.scenes.toast('Die Verbindung ist weg'); goOut(ctx); return; }
+        if (G.home.friend.sig !== look) { look = G.home.friend.sig; ctx.redraw(); }           // they built or painted something
+      } else {
+        if (signature() !== sig) furnish(world);               // something was just built
+        if (balls.length !== Math.min(3, G.state.items.ball)) syncBalls(world);
+      }
       let jump = G.input.consumeJump(), input = (G.input.right ? 1 : 0) - (G.input.left ? 1 : 0);
       if (arrange) {
         const o = selPiece(); if (jump) { if (dirty) settle(world); const fl = props.filter(p => p.furn), i = fl.findIndex(p => p.key === sel); if (fl.length) sel = fl[(i + 1) % fl.length].key; }

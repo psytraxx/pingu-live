@@ -77,7 +77,7 @@ window.G = window.G || {};
         c.g.visible = show; if (!show) { c.init = false; if (!G.state.chicksStay) row = null; continue; }
         const m = c.h.state, rig = c.h.rig;
         if (G.state.chicksStay) {                                              // waiting in front of the mini igloo
-          const tx = (G.CONFIG.IGLOO_X + 210 + i * 90 - G.iceCam) / SC, ty = G.groundTop / SC - 6;
+          const tx = (G.home.miniX(i) - G.iceCam) / SC, ty = G.groundTop / SC - 6;
           c.g.position.set(tx, ty, 0); c.h.setDance(false); c.h.update(dt, 0, false, 0); rig.position.set(0, -G.groundTop / SC + rig.position.y); rig.rotation.z = 0; c.init = false; row = null;
           continue;
         }

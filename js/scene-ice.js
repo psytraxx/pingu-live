@@ -21,7 +21,8 @@ window.G = window.G || {};
   // walking surface: gentle ramp up to a pit (60), a steep cliff (blocks walking) up to the plateau (220). Stones (flat tops) are the stairs.
   const MT_PROFILE = [[0, 0], [200, 56], [290, 60], [700, 60], [701, 220], [1140, 220], [MT_W, 0]];
   const STONES = [{ u: 390, hw: 45, top: 100 }, { u: 510, hw: 45, top: 140 }, { u: 630, hw: 45, top: 180 }];      // heights above the ground line
-  const stoneTop = wx => { for (const st of STONES) if (Math.abs(wx - C.MOUNTAIN_X - st.u) < st.hw) return st.top; return -1; };
+  const mountX = () => C.MOUNTAIN_X + (G.home ? G.home.grow() : 0);           // playing together, a second house stands in front of the mountain
+  const stoneTop = wx => { for (const st of STONES) if (Math.abs(wx - mountX() - st.u) < st.hw) return st.top; return -1; };
   function mountAt(u) {
     if (u <= 0 || u >= MT_W) return 0;
     for (let i = 1; i < MT_PROFILE.length; i++) if (u <= MT_PROFILE[i][0]) { const [x0, y0] = MT_PROFILE[i - 1], [x1, y1] = MT_PROFILE[i]; return y0 + (y1 - y0) * (u - x0) / (x1 - x0); }
@@ -38,7 +39,7 @@ window.G = window.G || {};
     return 0;
   }
   const trampTop = wx => Math.abs(wx - TR_X) < TR_HW ? TR_TOP : -1;
-  const terrain = wx => Math.max(heightAtU(wx - C.ICEBERG_X), mountAt(wx - C.MOUNTAIN_X), playAt(wx));
+  const terrain = wx => Math.max(heightAtU(wx - C.ICEBERG_X), mountAt(wx - mountX()), playAt(wx));
   const slopeDown = wx => Math.atan2(-(terrain(wx + 4) - terrain(wx - 4)), 8);   // > 0 when descending to the right
 
   function icebergTexture() {
@@ -170,6 +171,29 @@ window.G = window.G || {};
   });
 
   // ---------- ice world ----------
+  // the friend's house and the two name signs (only while playing together)
+  let other = null, otherSig = '', signs = [], grown = 0;
+  function signTexture(name) {
+    return makeTexture(260, 56, g => {
+      g.font = '34px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const w = Math.min(250, g.measureText(name).width + 44);
+      g.fillStyle = '#1f3440'; g.strokeStyle = '#e8b66d'; g.lineWidth = 3; g.beginPath(); g.roundRect(130 - w / 2, 4, w, 48, 22); g.fill(); g.stroke();
+      g.fillStyle = '#f1e8d3'; g.fillText(name, 130, 30, w - 20);
+    });
+  }
+  function neighbours(world, camX) {
+    const f = G.home.friend, names = f ? [G.state.name || 'Ich', G.home.who()] : [];
+    const sig = f ? f.sig : '';
+    if (sig !== otherSig) { otherSig = sig; if (other) other.dispose(); other = f ? G.home.as(() => G.Igloo(world)) : null; }
+    [0, 1].forEach(i => {
+      let s = signs[i];
+      if (s && s.name !== names[i]) { world.removeProp(s.m); s = signs[i] = null; }
+      if (!s && names[i]) s = signs[i] = { name: names[i], m: prop(world, 260, 56, signTexture(names[i])) };
+      if (s) s.m.position.set((i ? G.home.theirs() : G.home.mine()) - camX, world.groundY + 232, 0);
+    });
+    if (other) other.update(G.home.theirs(), camX);
+  }
+  function dropNeighbours(world) { if (other) other.dispose(); signs.forEach(s => s && world.removeProp(s.m)); other = null; otherSig = ''; signs = []; }
   let stationM = null, heroX = 0, sliding = false, slideKind = 'hole', slideProp = null, trampProp = null, homeProps = [], stayProps = [], slideV = 0, igloo = null, berg = null, mountain = null, hole = null, citySign = null, lastCam = 0, spots = [], logs = [], stoneProps = [], logTex = null, prevFloor = 0;
   const holeCx = C.POOL_X + C.POOL_W / 2;
   function enterHole(ctx) { ctx.hero.setSlide(null); sliding = false; G.scenes.prompt(''); ctx.transition('sea', { vx: 120 }); }
@@ -194,19 +218,21 @@ window.G = window.G || {};
         { sickOk: true, cx: holeCx, halfW: (C.POOL_W + 70) / 2 + 30, reach: C.HOLE_REACH, text: 'Loch antippen oder E drücken', farText: 'Geh näher ans Loch', go: enterHole, mesh: hole },
         { sickOk: true, cx: C.CITY_SIGN_X, halfW: 90, reach: C.HOLE_REACH, text: '', farText: '', go: goCity, mesh: citySign },
       ];
-      spots.push({ cx: C.IGLOO_X + 210 + 180, halfW: 260, yMax: 100, get reach() { return G.state.items.home > 0 ? 150 : 0; }, noPulse: true,
+      spots.push({ get cx() { return G.home.miniMid(); }, halfW: 260, yMax: 100, get reach() { return G.state.items.home > 0 ? 150 : 0; }, noPulse: true,
         text: () => G.state.chicks < 1 ? 'Mini-Häuser der Küken' : G.state.chicksStay ? 'Küken rufen (E)' : 'Küken ins Haus schicken (E)', farText: 'Geh näher zu den Mini-Häusern',
         go: () => { if (G.state.activeChicks() < 1) { G.scenes.toast(G.state.chicks < 1 ? 'Du hast noch kein Küken' : 'Deine Küken brauchen erst ein Mini-Haus'); return; } const stay = !G.state.chicksStay; G.state.setChicksStay(stay); G.scenes.toast(stay ? 'Die Küken bleiben im Haus' : 'Die Küken laufen dir nach'); }, mesh: homeProps[0] });
-      spots.push({ cx: C.IGLOO_X, halfW: 180, yMax: 230, reach: 240, noPulse: true, text: 'Ins Iglu gehen (E)', farText: 'Geh näher ans Iglu', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', {}); }, mesh: igloo.mesh });
+      spots.push({ get cx() { return G.home.mine(); }, halfW: 180, yMax: 230, reach: 240, noPulse: true, text: 'Ins Iglu gehen (E)', farText: 'Geh näher ans Iglu', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', {}); }, mesh: igloo.mesh });
+      spots.push({ sickOk: false, get cx() { return G.home.friend ? G.home.theirs() : -1e6; }, halfW: 180, yMax: 230, get reach() { return G.home.friend ? 240 : 0; }, noPulse: true,
+        text: () => 'Haus von ' + G.home.who() + ' besuchen (E)', farText: 'Geh näher ans Haus', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', { visit: true }); } });
       spots.push(G.station.spot(stationM, 'ice'));
       logTex = logTex || G.art.logTexture();
       logs = C.WOOD_X.map((x, i) => ({ x, back: 0, rot: ((i * 37) % 11 - 5) * 0.012, m: prop(world, 76, 34, logTex) }));
-      sliding = false; slideV = 0; prevFloor = 0;
+      sliding = false; slideV = 0; prevFloor = 0; grown = G.home.grow();
       const start = Math.max(C.HERO_MARGIN, cameraFor(0, L, world.viewW) - C.HERO_HOME * world.viewW);
-      heroX = opts.spawn === 'station' ? G.station.spawnX('ice') : opts.spawn === 'pool' ? C.POOL_X + C.POOL_W + 90 : opts.spawn === 'city' ? C.CITY_SIGN_X - 170 : opts.spawn === 'igloo' ? C.IGLOO_X - 260 : start;
+      heroX = opts.spawn === 'station' ? G.station.spawnX('ice') : opts.spawn === 'pool' ? C.POOL_X + C.POOL_W + 90 : opts.spawn === 'city' ? C.CITY_SIGN_X - 170 : opts.spawn === 'igloo' ? G.home.mine() - 260 : opts.spawn === 'friend' ? (G.home.theirs() || G.home.mine()) - 260 : start;
       G.iceDebug = { setX(x) { heroX = x; }, x: () => heroX, floor: () => prevFloor, ahead: dx => Math.max(terrain(heroX + dx), stoneTop(heroX + dx)) };
     },
-    exit({ world }) { G.scenes.prompt(''); igloo && igloo.dispose(); G.iceCam = null; [berg, mountain, hole, citySign, slideProp, trampProp, stationM].concat(homeProps, stayProps).forEach(m => m && world.removeProp(m)); logs.forEach(l => world.removeProp(l.m)); stoneProps.forEach(p => world.removeProp(p.m)); logs = []; stoneProps = []; igloo = berg = mountain = hole = citySign = null; },
+    exit({ world }) { G.scenes.prompt(''); dropNeighbours(world); igloo && igloo.dispose(); G.iceCam = null; [berg, mountain, hole, citySign, slideProp, trampProp, stationM].concat(homeProps, stayProps).forEach(m => m && world.removeProp(m)); logs.forEach(l => world.removeProp(l.m)); stoneProps.forEach(p => world.removeProp(p.m)); logs = []; stoneProps = []; igloo = berg = mountain = hole = citySign = null; },
     // tap / click on the hole or the signpost: use it if the penguin is close, otherwise say so
     pointer(sx, sy, ctx) {
       const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY);
@@ -219,6 +245,8 @@ window.G = window.G || {};
     update(dt, ctx) {
       const { world, hero } = ctx, SC = C.HERO_SCALE, st = hero.state;
       let move = 0, jump = G.input.consumeHop();
+      const grow = G.home.grow(), len = L + grow;
+      if (grow !== grown) { if (heroX > C.MOUNTAIN_X + grown - 60) heroX += grow - grown; grown = grow; }     // the mountain moves: whoever stands on it moves with it
       if (sliding) {                                            // weeee: no steering, just gravity down the chute
         const phi = slopeDown(heroX);
         if (phi > 0.12) slideV += (560 * Math.sin(phi) + 80) * dt; else slideV -= 500 * dt;
@@ -227,7 +255,7 @@ window.G = window.G || {};
         if ((slideKind === 'play' ? heroX >= SL_X + 296 : heroX >= holeCx - 10) || slideV < 30) { sliding = false; hero.setSlide(null); }   // comes to rest at the hole
       } else {
         const input = (G.input.right ? 1 : 0) - (G.input.left ? 1 : 0);
-        let nx = Math.min(L - C.HERO_MARGIN, Math.max(C.HERO_MARGIN, heroX + input * C.WALK_SPEED * dt));
+        let nx = Math.min(len - C.HERO_MARGIN, Math.max(C.HERO_MARGIN, heroX + input * C.WALK_SPEED * dt));
         const absH = prevFloor + st.y * SC;
         if (terrain(nx) > absH + 14) nx = heroX;                          // a cliff wall: you have to hop onto the stones
         move = nx !== heroX ? input : input * 0.04;             // at a wall: keep facing, stop the walk cycle
@@ -235,7 +263,7 @@ window.G = window.G || {};
         if (st.grounded && input > 0 && heroX > C.ICEBERG_X + CREST_U + 6 && heroX < C.ICEBERG_X + 905) { sliding = true; slideKind = 'hole'; slideV = 160; }
         if (st.grounded && input > 0 && heroX > SL_X + 134 && heroX < SL_X + 160 && playAt(heroX) > 20) { sliding = true; slideKind = 'play'; slideV = 150; }   // stepped off the platform onto the slide   // only when stepping over the crest towards the hole; walking up the chute from the igloo side is fine
       }
-      const camX = cameraFor(heroX, L, world.viewW), sx = (heroX - camX) / SC;
+      const camX = cameraFor(heroX, len, world.viewW), sx = (heroX - camX) / SC;
       if (sliding) hero.setX(sx); else hero.setX(hero.x + (sx - hero.x) * Math.min(1, dt * 14));
       // floor under the penguin: the ground, or a stone top if the penguin is above it (stones are one-way platforms)
       let floor = terrain(heroX), onTramp = false;
@@ -251,22 +279,22 @@ window.G = window.G || {};
       hero.update(dt, move, jump, floor);
       if (!sliding && onTramp && st.grounded) { st.grounded = false; st.vy = G.input.jumpHeld ? 2000 : 1500; st.squash = -0.25; }   // boing! (hold jump for a higher bounce)
       world.setCamera(camX, dt);
-      lastCam = camX; igloo.update(C.IGLOO_X, camX);
+      lastCam = camX; igloo.update(G.home.mine(), camX); neighbours(world, camX);
       G.iceCam = camX; stationM.position.set(C.STATION_X.ice - camX, world.groundY - 8 + 161, 0);
-      homeProps.forEach((m, i) => { m.visible = i < G.state.items.home; m.position.set(C.IGLOO_X + 210 + i * 90 - camX, world.groundY - 8 + 27, 0); });
+      homeProps.forEach((m, i) => { m.visible = i < G.state.items.home; m.position.set(G.home.miniX(i) - camX, world.groundY - 8 + 27, 0); });
       slideProp.position.set(SL_X + SL_W / 2 - camX, world.groundY - 6 + (SL_H + 46) / 2, 0);
       trampProp.position.set(TR_X - camX, world.groundY - 4 + 25, 0);
       berg.position.set(C.ICEBERG_X + ICE_W / 2 - camX, world.groundY - ICE_PAD + (170 + ICE_PAD) / 2, 0);
-      mountain.position.set(C.MOUNTAIN_X + MT_W / 2 - camX, world.groundY - ICE_PAD + (MT_H + ICE_PAD) / 2, 0);
-      stoneProps.forEach(p => p.m.position.set(C.MOUNTAIN_X + p.st.u - camX, world.groundY + 60 - 13 + (p.st.top - 60 + 20) / 2, 0));
+      mountain.position.set(mountX() + MT_W / 2 - camX, world.groundY - ICE_PAD + (MT_H + ICE_PAD) / 2, 0);
+      stoneProps.forEach(p => p.m.position.set(mountX() + p.st.u - camX, world.groundY + 60 - 13 + (p.st.top - 60 + 20) / 2, 0));
       hole.position.set(holeCx - camX, world.groundY - 6, 0);
       citySign.position.set(C.CITY_SIGN_X - camX, world.groundY - 8 + 64, 0);
       // logs: pick up by walking over them (they lie there again after a while)
       const now = performance.now();
       logs.forEach(l => {
-        const here = now >= l.back; l.m.visible = here;
-        l.m.position.set(l.x - camX - 26, world.groundY + 12 + terrain(l.x - 26), 0); l.m.rotation.z = l.rot;
-        if (here && !G.state.sick && Math.abs(heroX - (l.x - 26)) < C.WOOD_PICKUP && hero.state.y < 40) { l.back = now + C.WOOD_RESPAWN_SEC * 1000; G.state.add('wood', 1); G.scenes.toast('+1 Holz'); }
+        const here = now >= l.back, lx = l.x + grow; l.m.visible = here;
+        l.m.position.set(lx - camX - 26, world.groundY + 12 + terrain(lx - 26), 0); l.m.rotation.z = l.rot;
+        if (here && !G.state.sick && Math.abs(heroX - (lx - 26)) < C.WOOD_PICKUP && hero.state.y < 40) { l.back = now + C.WOOD_RESPAWN_SEC * 1000; G.state.add('wood', 1); G.scenes.toast('+1 Holz'); }
       });
       // the nearest hotspot: prompt, pulse and keyboard use (E)
       const act = sliding ? null : G.hotspots.active(spots, heroX);
