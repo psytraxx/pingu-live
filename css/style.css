@@ -328,3 +328,5 @@ body.padStrip #prompt { bottom: 122px; }
 #chat .panel #chatForm button { flex: 0 0 auto; padding: 0 18px; min-height: 48px; }
 #chat .panel .close { margin-top: 8px; min-height: 44px; }
 @media (max-height: 460px) { #chat .panel { padding: 8px 14px 10px; } #chat .panel h2 { font-size: 26px; margin-bottom: 2px; } #chat .panel p { margin-top: 2px; font-size: 15px; } #chatList { max-height: 30vh; } #hud #chatBtn { top: 166px; } }
+/* the title stays readable when a cloud drifts behind it */
+#welcome .title { filter: drop-shadow(0 0 7px rgba(24,36,42,.6)); }

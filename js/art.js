@@ -107,6 +107,54 @@ window.G = window.G || {};
     g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); pathFn(g); g.stroke();
   }
 
+  // ---------- clouds: one style for every sky ----------
+  // A cloud is one clear shape: a heap of round billows on a calm, almost flat base. Light comes from the right: every billow has a lit top right and a cool lower left.
+  const CLOUD = {      // lit top, body, shade, belly
+    ice: { lit: '#fffdf8', body: '#eef3f6', shade: '#c3d3e0', belly: '#a5bacb' },
+    beach: { lit: '#fffbee', body: '#fbf0dd', shade: '#ecd3c0', belly: '#d3bdb6' },
+    forest: { lit: '#f8fbf6', body: '#e8efec', shade: '#c3d2d2', belly: '#a9bdc0' },
+  };
+  const HEAPS = [      // billows [x, height, radius] as parts of the cloud's width; back to front
+    [[.56, .27, .2], [.34, .19, .16], [.77, .15, .14], [.14, .07, .1], [.91, .05, .08], [.5, .09, .17], [.7, .05, .12], [.28, .04, .12]],
+    [[.4, .24, .19], [.63, .2, .17], [.19, .12, .12], [.83, .09, .11], [.08, .04, .07], [.48, .07, .16], [.72, .04, .11], [.3, .04, .11]],
+    [[.66, .25, .18], [.46, .2, .17], [.27, .12, .13], [.86, .1, .12], [.11, .05, .09], [.6, .07, .15], [.38, .05, .13], [.78, .03, .1]],
+    [[.5, .19, .18], [.27, .13, .13], [.74, .13, .14], [.1, .05, .08], [.91, .05, .08], [.4, .05, .13], [.62, .05, .14]],
+  ];
+  function cloud(g, cx, base, cw, seed, c, alpha = 1) {        // cx = middle, base = lower edge, cw = width
+    const r = rng(seed), pad = 14, ch = cw * .52, W = cw + pad * 2, H = ch + pad * 2, k = PX;
+    const cv = document.createElement('canvas'); cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
+    const q = cv.getContext('2d'); q.scale(k, k);
+    const by = pad + ch, flip = r() > .5, jit = () => .94 + r() * .12;
+    const lobes = HEAPS[seed % HEAPS.length].map(([x, y, d]) => [pad + (flip ? 1 - x : x) * cw, by - y * cw * jit(), d * cw * jit()]);
+    q.save(); q.beginPath(); q.rect(0, 0, W, by); q.clip();
+    q.fillStyle = c.body; lobes.forEach(([x, y, d]) => { q.beginPath(); q.arc(x, y, d, 0, Math.PI * 2); q.fill(); });
+    q.beginPath(); q.ellipse(pad + cw / 2, by, cw * .5, cw * .075, 0, Math.PI, 0); q.fill();
+    q.restore();
+    q.globalCompositeOperation = 'source-atop';
+    lobes.forEach(([x, y, d]) => {                               // a few big billows, each softly shaded on its own: that gives the cloud its volume
+      const v = q.createRadialGradient(x + d * .4, y - d * .45, d * .1, x + d * .3, y - d * .36, d * 1.46);
+      v.addColorStop(0, c.lit); v.addColorStop(.45, c.body); v.addColorStop(1, c.shade);
+      q.fillStyle = v; q.beginPath(); q.arc(x, y, d, 0, Math.PI * 2); q.fill();
+    });
+    const v = q.createLinearGradient(0, by - ch * .5, 0, by); v.addColorStop(0, hexA(c.belly, 0)); v.addColorStop(1, hexA(c.belly, .6)); q.fillStyle = v; q.fillRect(0, 0, W, H);      // cool belly
+    q.globalCompositeOperation = 'destination-out';              // the base melts softly into the sky
+    const f = q.createLinearGradient(0, by - ch * .12, 0, by); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,.75)'); q.fillStyle = f; q.fillRect(0, 0, W, H);
+    g.save(); g.globalAlpha = alpha; g.drawImage(cv, cx - W / 2, base - by, W, H); g.restore();
+  }
+  const hexA = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
+  // fine high streaks, tapered at both ends
+  function streak(g, x, y, len, th, color, alpha) {
+    const v = g.createLinearGradient(x - len / 2, 0, x + len / 2, 0); v.addColorStop(0, hexA(color, 0)); v.addColorStop(.55, hexA(color, alpha)); v.addColorStop(1, hexA(color, 0));
+    g.fillStyle = v; g.beginPath(); g.moveTo(x - len / 2, y + th); g.quadraticCurveTo(x, y - th, x + len / 2, y - th * .6); g.quadraticCurveTo(x + len * .1, y + th * .9, x - len / 2, y + th); g.fill();
+  }
+  // a whole sky, tiles seamlessly: streaks at the back, small pale clouds far away, a few big ones in front, never on top of each other
+  function cloudSky(g, w, h, seed, c, o = {}) {
+    const r = rng(seed), K = w / 1200, big = o.big || [[190, 205, 250], [610, 150, 200], [985, 225, 270]], small = o.small || [[400, 95, 96], [800, 80, 120], [1160, 110, 84], [430, 258, 110], [780, 262, 84]], a = o.alpha || 1;
+    for (let i = 0; i < 5; i++) { const x = (i + r() * .7) * w / 5, y = 30 + r() * 210, len = 240 + r() * 200, th = 3 + r() * 3; wrap(w, d => { streak(g, d + x, y, len, th, c.lit, .5 * a); streak(g, d + x + len * .22, y + 9, len * .6, th * .7, c.lit, .4 * a); }); }
+    small.forEach(([x, y, cw], i) => wrap(w, d => cloud(g, d + x * K, y, cw, seed * 31 + i, c, .62 * a)));
+    big.forEach(([x, y, cw], i) => wrap(w, d => cloud(g, d + x * K, y, cw, seed * 57 + i, c, .97 * a)));
+  }
+
   // text on a board: centred on x, and set smaller if it would be wider than maxW (use it for every sign, so that no word sticks out)
   function fitText(g, text, x, y, maxW) {
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -158,22 +206,7 @@ window.G = window.G || {};
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     },
 
-    clouds(g, w, h) {      // soft puffy clouds: round bumps with a bluish belly, lit tops (light from the right) and a few thin streaks
-      const r = rng(7);
-      const puff = (o, x, y, sc) => {
-        const n = 5 + Math.floor(r() * 3), bumps = [];
-        for (let k = 0; k < n; k++) bumps.push([(k - (n - 1) / 2) * 34 * sc + (r() - .5) * 14 * sc, -Math.sin(k / (n - 1) * Math.PI) * 20 * sc + (r() - .5) * 8 * sc, (24 + r() * 16) * sc * (1 - Math.abs(k - (n - 1) / 2) / n * .5)]);
-        bumps.forEach(([bx, by, br]) => fillPath(g, q => q.ellipse(o + x + bx, y + by + 12 * sc, br * 1.05, br * .85, 0, 0, TAU), 'rgba(168,190,210,.5)'));          // shadowy belly
-        fillPath(g, q => q.ellipse(o + x, y + 14 * sc, n * 17 * sc, 12 * sc, 0, 0, TAU), 'rgba(176,198,216,.45)');
-        bumps.forEach(([bx, by, br]) => fillPath(g, q => q.ellipse(o + x + bx, y + by, br, br * .82, 0, 0, TAU), 'rgba(246,249,251,.92)'));                               // body
-        bumps.forEach(([bx, by, br]) => fillPath(g, q => q.ellipse(o + x + bx + br * .28, y + by - br * .22, br * .62, br * .46, 0, 0, TAU), 'rgba(255,255,255,.9)'));      // sunny top right
-      };
-      for (let i = 0; i < 5; i++) { const x = (i + .15 + r() * .6) * w / 5, y = 70 + r() * 150, sc = .8 + r() * .9; wrap(w, o => puff(o, x, y, sc)); }
-      for (let i = 0; i < 4; i++) {
-        const x = (i + r() * .6) * w / 4, y = 30 + r() * 200, len = 170 + r() * 160, th = 6 + r() * 6;
-        wrap(w, o => { for (let k = 0; k < 3; k++) fillPath(g, q => q.ellipse(o + x + (r() - .5) * len * .5, y + (r() - .5) * th * 1.4, len * (.35 + r() * .3), th * (.5 + r() * .5), -0.02, 0, TAU), 'rgba(246,243,246,.45)'); });
-      }
-    },
+    clouds(g, w, h) { cloudSky(g, w, h, 7, CLOUD.ice); },
 
     mountains(g, w, h) {   // far glaciated peaks, lit from the right
       const far = ridge(w, 14, 11, [[2, .2], [5, .09]]), near = ridge(w, 18, 31, [[3, .17], [7, .08]]);
@@ -244,5 +277,5 @@ window.G = window.G || {};
     },
   };
 
-  G.art = { PALETTE, fitText, fadeFoot, soft, gradient, shaded, haze, ridge, fillPath, INK, INK_RAW, rng, makeTexture, blob, circle, ellipse, poly, layers };
+  G.art = { PALETTE, CLOUD, cloud, cloudSky, fitText, fadeFoot, soft, gradient, shaded, haze, ridge, fillPath, INK, INK_RAW, rng, makeTexture, blob, circle, ellipse, poly, layers };
 })(window.G);

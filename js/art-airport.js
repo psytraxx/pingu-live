@@ -66,10 +66,7 @@ window.G = window.G || {};
   };
   // ---- inside the plane: cabin wall with round windows (the sky and fast clouds show through them), carpet aisle, seats ----
   T.cabinSky = (g, w, h) => { g.fillStyle = gradient(g, h, [[0, '#4f86b5'], [.6, '#9cc6e0'], [1, '#d8e8f0']]); g.fillRect(0, 0, w, h); };
-  T.cabinClouds = (g, w, h) => {
-    const r = G.art.rng(5);
-    for (let i = 0; i < 7; i++) { const x = (i + r() * .6) * w / 7, y = 40 + r() * 200; [-w, 0, w].forEach(o => { for (let k = 0; k < 4; k++) fillPath(g, q => q.ellipse(o + x + k * 40 - 60, y + (r() - .5) * 14, 70 + r() * 40, 20 + r() * 10, 0, 0, 7), 'rgba(255,255,255,.85)'); }); }
-  };
+  T.cabinClouds = (g, w, h) => G.art.cloudSky(g, w, h, 5, G.art.CLOUD.ice, { big: [[150, 200, 240], [520, 250, 210], [900, 190, 250]], small: [[340, 120, 110], [710, 130, 120], [1100, 260, 110]] });      // the same clouds rush past the plane
   T.cabinWall = (g, w, h) => {
     g.fillStyle = gradient(g, h, [[0, '#c9d3da'], [.5, '#e3e9ec'], [1, '#d5dde2']]); g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(80,100,120,.25)'; g.fillRect(0, h - 60, w, 60);                                                       // darker lower panel

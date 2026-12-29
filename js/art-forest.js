@@ -8,16 +8,13 @@ window.G = window.G || {};
   const F = {};
   F.sky = (g, w, h) => { g.fillStyle = gradient(g, h, [[0, '#7d9fb3'], [.4, '#b5cdd0'], [.8, '#dde8e2'], [1, '#eef1e6']]); g.fillRect(0, 0, w, h); };
   F.sun = (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); [[0, 'rgba(255,248,222,.95)'], [.12, 'rgba(255,243,205,.8)'], [.3, 'rgba(250,236,190,.25)'], [1, 'rgba(250,236,190,0)']].forEach(([o, c]) => r.addColorStop(o, c)); g.fillStyle = r; g.fillRect(0, 0, w, h); };
-  F.clouds = (g, w, h) => {                 // long, low mist banks
-    const r = rng(41);
-    for (let i = 0; i < 5; i++) { const x = (i + r() * .6) * w / 5, y = 60 + r() * 140; wrap(w, o => { for (let k = 0; k < 4; k++) fillPath(g, q => q.ellipse(o + x + k * 40 - 60, y + (r() - .5) * 8, 70 + r() * 40, 12 + r() * 7, 0, 0, TAU), 'rgba(246,250,246,.55)'); }); }
-  };
+  F.clouds = (g, w, h) => G.art.cloudSky(g, w, h, 41, G.art.CLOUD.forest, { alpha: .9, big: [[260, 170, 250], [760, 215, 220]], small: [[520, 100, 110], [1010, 110, 130], [1080, 240, 90]] });      // pale clouds in the misty sky
   // a row of spruce silhouettes along a ridge
   function ridge(g, w, h, seed, base, ht, col, fog) {
     const r = rng(seed);
     fillPath(g, q => q.rect(-10, h - base, w + 20, base + 20), col);
     for (let i = 0; i < w / 18; i++) { const x = i * 18 + r() * 8, th = ht * (.5 + r() * .7), tw = 12 + r() * 8; wrap(w, o => fillPath(g, q => { q.moveTo(o + x - tw, h - base + 2); q.lineTo(o + x, h - base - th); q.lineTo(o + x + tw, h - base + 2); q.closePath(); }, col)); }
-    g.fillStyle = gradient(g, h, [[0, 'rgba(235,243,240,' + fog + ')'], [1, 'rgba(235,243,240,0)']]); g.fillRect(0, 0, w, h);
+    g.fillStyle = gradient(g, h, [[0, 'rgba(235,243,240,0)'], [.35, 'rgba(235,243,240,' + fog + ')'], [1, 'rgba(235,243,240,0)']]); g.fillRect(0, 0, w, h);
   }
   F.mountains = (g, w, h) => { ridge(g, w, h, 5, 60, 90, '#a9bfc3', .0); ridge(g, w, h, 9, 36, 70, '#93adb1', .0); };
   F.hills = (g, w, h) => { ridge(g, w, h, 14, 120, 150, '#7b9a98', .35); };

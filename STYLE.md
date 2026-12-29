@@ -237,3 +237,7 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 ## Häuser beim Zu zweit
 - Host wohnt bei `IGLOO_X`, der Gast ein Haus weiter (`js/home.js`); dafür wird nur die Eiswelt grösser (Berg und Holz rücken nach rechts). Über beiden Häusern steht der Name. Man kann das andere Haus besuchen: ansehen ja, Werkbank und Kiste nein. Zwischen den Häusern stehen die Mini-Häuser beider; die Küken des anderen folgen seinem Pinguin oder warten bei seinen Mini-Häusern (`G.Followers` mit eigener Quelle). Ändert sich, was die Geräte austauschen, `VERSION` in `js/home.js` erhöhen.
 - Neue Einrichtung oder Farben fürs Haus müssen über `G.state.furniture` / `G.state.colors` laufen, dann erscheinen sie auch beim Besuch.
+
+## Wolken
+- Alle Wolken kommen aus `G.art.cloudSky` / `G.art.cloud` in `js/art.js` (Farben in `G.art.CLOUD`: `ice`, `beach`, `forest`). Eine Wolke ist ein klarer Haufen aus wenigen grossen, runden Ballen auf fast flachem Boden, oben rechts hell, unten kühl und weich auslaufend.
+- Wenige grosse Wolken vorne, kleine blasse weit weg, dazu feine Streifen. Wolken liegen nie übereinander.

@@ -7,10 +7,7 @@ window.G = window.G || {};
   const B = {};
   B.sky = (g, w, h) => { g.fillStyle = gradient(g, h, [[0, '#6fa6c2'], [.45, '#a6cfd8'], [.8, '#e9e3c9'], [1, '#f3e6c4']]); g.fillRect(0, 0, w, h); };
   B.sun = (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); [[0, 'rgba(255,250,225,1)'], [.12, 'rgba(255,244,200,1)'], [.14, 'rgba(252,232,175,.7)'], [.4, 'rgba(250,226,170,.25)'], [1, 'rgba(250,226,170,0)']].forEach(([o, c]) => r.addColorStop(o, c)); g.fillStyle = r; g.fillRect(0, 0, w, h); };
-  B.clouds = (g, w, h) => {
-    const r = rng(17);
-    for (let i = 0; i < 5; i++) { const x = (i + r() * .6) * w / 5, y = 50 + r() * 120; wrap(w, o => { for (let k = 0; k < 4; k++) fillPath(g, q => q.ellipse(o + x + k * 34 - 50, y + (r() - .5) * 10, 60 + r() * 30, 15 + r() * 8, 0, 0, TAU), 'rgba(255,250,240,.6)'); }); }
-  };
+  B.clouds = (g, w, h) => G.art.cloudSky(g, w, h, 17, G.art.CLOUD.beach, { big: [[230, 160, 230], [860, 200, 260]], small: [[520, 95, 110], [610, 235, 90], [1120, 105, 100]] });      // few, warm clouds
   B.mountains = (g, w, h) => {              // far islands, soft blue-green, resting on a pale horizon
     const r = rng(23);
     fillPath(g, q => q.rect(-10, h - 40, w + 20, 60), '#9ccdc9');
