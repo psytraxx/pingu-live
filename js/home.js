@@ -4,12 +4,14 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG, GUEST_X = C.IGLOO_X + 1240, GROW = 880;    // between the houses: room for both rows of mini houses
-  const VERSION = 3, ACCS = ['hat', 'scarf', 'glasses', 'crown', 'flower'];     // raise VERSION when both devices need the same game
+  const VERSION = 4, ACCS = ['hat', 'scarf', 'glasses', 'crown', 'flower'];     // raise VERSION when both devices need the same game
   const num = (v, hi) => Math.max(0, Math.min(hi, v | 0));
   let sent = '', sentAt = 0, friend = null, linkedAt = 0, warnedAt = 0;
 
   function mine() { return friend && G.net.role === 'guest' ? GUEST_X : C.IGLOO_X; }
   function theirs() { return friend ? (G.net.role === 'guest' ? C.IGLOO_X : GUEST_X) : null; }
+  // how far a house has grown inside: 0 = no furniture ... 1 = HOUSE_FULL pieces or more
+  const sizeOf = f => Math.min(1, Object.keys(f).reduce((a, k) => a + f[k], 0) / C.HOUSE_FULL);
   function own() {
     let l = {}; try { l = JSON.parse(localStorage.getItem('pingu-layout') || '{}'); } catch (e) { /* default places */ }
     const s = G.state;
@@ -18,7 +20,7 @@ window.G = window.G || {};
   }
   function take(d) {
     const s = G.state, o = v => (v && typeof v === 'object' ? v : {}), f = o(d.f), c = o(d.c), i = o(d.i), l = o(d.l), out = { f: {}, c: {}, i: {}, l: {} };
-    Object.keys(s.furniture).forEach(k => { out.f[k] = num(f[k], 12); });
+    Object.keys(s.furniture).forEach(k => { out.f[k] = num(f[k], 20); });
     Object.keys(s.colors).forEach(k => { out.c[k] = num(c[k], k === 'form' ? 3 : G.paint.PARTS[k] ? G.paint.list(k).length - 1 : 40); });
     ['boat', 'teddy', 'ball', 'home'].forEach(k => { out.i[k] = num(i[k], 20); });
     Object.keys(l).slice(0, 150).forEach(k => { if (/^[a-z]{2,12}#\d{1,2}$/.test(k)) out.l[k] = num(l[k], 20000); });
@@ -53,6 +55,7 @@ window.G = window.G || {};
     // the animals' mini houses stand between the two houses, each player sees their own next to their own house
     miniX: (i, other) => ((other ? theirs() : mine()) === C.IGLOO_X ? C.IGLOO_X + 210 + i * 90 : GUEST_X - 210 - i * 90),
     miniMid: () => (mine() === C.IGLOO_X ? C.IGLOO_X + 390 : GUEST_X - 390),
+    size: () => sizeOf(G.state.furniture),                            // of the house being drawn (inside as(): the friend's)
     layout: null,                                                     // set while the friend's rooms are being drawn
     // run a drawing function with the friend's house instead of the own one (nothing is saved)
     as(fn) {

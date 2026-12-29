@@ -226,7 +226,7 @@ window.G = window.G || {};
       spots.push({ get cx() { return G.home.miniMid(); }, halfW: 260, yMax: 100, get reach() { return G.state.items.home > 0 ? 150 : 0; }, noPulse: true,
         text: () => G.state.chicks < 1 ? 'Mini-Häuser der Küken' : G.state.chicksStay ? 'Küken rufen (E)' : 'Küken ins Haus schicken (E)', farText: 'Geh näher zu den Mini-Häusern',
         go: () => { if (G.state.activeChicks() < 1) { G.scenes.toast(G.state.chicks < 1 ? 'Du hast noch kein Küken' : 'Deine Küken brauchen erst ein Mini-Haus'); return; } const stay = !G.state.chicksStay; G.state.setChicksStay(stay); G.scenes.toast(stay ? 'Die Küken bleiben im Haus' : 'Die Küken laufen dir nach'); }, mesh: homeProps[0] });
-      spots.push({ get cx() { return G.home.mine(); }, halfW: 180, yMax: 230, reach: 240, noPulse: true, text: 'Ins Iglu gehen (E)', farText: 'Geh näher ans Iglu', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', {}); }, mesh: igloo.mesh });
+      spots.push({ get cx() { return G.home.mine(); }, halfW: 180, yMax: 230, reach: 240, noPulse: true, text: () => G.paint.form().ins + ' gehen (E)', farText: 'Geh näher ans Haus', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', {}); }, mesh: igloo.mesh });
       spots.push({ sickOk: false, get cx() { return G.home.friend ? G.home.theirs() : -1e6; }, halfW: 180, yMax: 230, get reach() { return G.home.friend ? 240 : 0; }, noPulse: true,
         text: () => 'Haus von ' + G.home.who() + ' besuchen (E)', farText: 'Geh näher ans Haus', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', { visit: true }); } });
       spots.push(G.station.spot(stationM, 'ice'));

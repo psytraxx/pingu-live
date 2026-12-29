@@ -15,6 +15,8 @@ G.CONFIG = {
   CITY_SIGN_X: 2040,         // the "Stadt" signpost in the ice world (opposite side of the hole, towards the igloo)
   MOUNTAIN_X: 3700,          // the high mountain behind the igloo: its top plateau is only reachable by hopping over stones
   WOOD_X: [4466, 4538, 4610, 4682, 4754, 4826],             // 6 logs lying on the mountain plateau
+  HOUSE_FULL: 15,            // the house grows a little inside with every piece of furniture and is full-grown with this many
+  INSIDE_GROW: 450, INSIDE_UP: 90,     // full-grown: the room is this much longer and its ceiling this much higher
   INSIDE_LENGTH: 1050,        // the igloo inside: entrance door on the left, workbench, then the room with the furniture
   INSIDE_DOOR_X: 120,
   INSIDE_BENCH_X: 290,

@@ -227,7 +227,7 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 - **Schrift auf Schildern** immer mit `G.art.fitText(g, text, x, y, maxBreite)` zeichnen: sie wird kleiner, wenn das Schild zu schmal ist.
 - **Nichts schwebt:** jedes Ding steht mit der Unterkante auf dem Boden, auf einem Möbel oder hängt sichtbar an etwas (Kabel, Haken, Pfosten). Berge und Eisberge unten mit `G.art.fadeFoot` in den Schnee auslaufen lassen.
 - **Nichts verdeckt etwas:** Laternen, Bäume, Steine und Tiere nie vor oder hinter Häuser, Bahnhof, Stände, Teich oder Schilder stellen. Verkäufer stehen hinter der Theke, das Gesicht ist frei.
-- **Innenräume:** die Wand bewegt sich genau mit den Möbeln (speed 1). Regale hängen nie vor einem Fenster, Stehlampen stehen auf dem Boden.
+- **Innenräume:** die Wand bewegt sich genau mit den Möbeln (speed 1). Regale und Stehlampen stehen auf dem Boden, nichts hängt vor einem Fenster.
 - **Küken** verdecken sich nie: an Land gehen sie in einer Reihe mit festem Abstand, im Meer halten sie in alle Richtungen Abstand (`followers.js`).
 - **Handy hochkant:** Knöpfe und Hinweise haben einen eigenen Streifen unter dem Bild (`G.stageH()` statt `innerHeight` für die Bildhöhe benutzen).
 
@@ -245,3 +245,14 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 ## Küken füttern
 - Jedes Küken mit Mini-Haus (auch wenn es im Haus bleibt) braucht alle 5 Minuten Spielzeit einen Fisch (`CHICK_HUNGER_SECONDS`), sonst wird es grün; nach weiteren 5 Minuten (`CHICK_GREEN_SECONDS`) stirbt es und verblasst sanft. Bis dahin rettet es ein Fisch. Das Mini-Haus bleibt stehen. Die Uhr läuft wie die Herz-Uhr nur beim Spielen und wird gespeichert (`t` in `state.chickList`).
 - Füttern: Knopf „Küken füttern" unter den Zählern oder Taste F = das hungrigste Küken; einzeln im Rucksack (`js/chick-ui.js`). Grün `#8fbf6a` für den Knopf, das Küken färbt sich von hellgrün zu mattgrün.
+
+## Haus wächst mit den Möbeln (nur innen)
+- Jedes gebaute Möbel macht den Raum ein kleines Stück länger und höher, ganz gross ist er bei 15 (`HOUSE_FULL`): 450 länger und 90 höher (`INSIDE_GROW`, `INSIDE_UP`). Aussen bleibt das Haus gleich gross (so entschieden).
+- `G.home.size()` = 0 … 1, gerechnet aus `G.state.furniture`, nichts Eigenes wird gespeichert; beim Besuch gilt die Grösse des Freundes.
+
+## Ostern
+- Knopf „Ostern an/aus" in den Einstellungen unter „Weihnachten" (`js/easter.js`, reine Überlagerung wie `xmas.js`, gespeichert in `pingu-easter`): Frühlingsgirlande mit Blumen und bemalten Eiern, fallende Blütenblätter, ein Osterhase schaut ab und zu rechts herein. Matte Pastellfarben.
+- Weihnachten und Ostern sind nie gleichzeitig an: der eine Knopf schaltet den anderen aus.
+
+## Knöpfe zum Anpassen des Hauses
+- Titel, Namen der Knöpfe, erste Farbe und das kleine Bild im Haus-Fenster passen zur gewählten Hausart (Iglu, Holzhütte, Stadthaus, Zelt). Alle Wörter stehen in `FORMS` in `js/paint.js` (`G.paint.form()`, `label()`, `first()`): neue Hausart oder neue Texte nur dort eintragen, nie „Iglu“ fest hinschreiben.

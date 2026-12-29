@@ -73,16 +73,28 @@ window.G = window.G || {};
   // single furniture piece as a sprite (for the interior world): 'chair' | 'table' | 'bed'
   const furnSize = k => [SIZE[k][0] + 16, SIZE[k][1] + 26];
   function furnitureTexture(k) { const [w, h] = furnSize(k); return makeTexture(w, h, g => draw[k](g, 8, h - 8)); }
+  // walls of the other house shapes in the small picture: 1 log cabin (planks), 2 town house (wallpaper), 3 tent (canvas stripes)
+  function room(g, W, floor, form, eave) {
+    const cx = W / 2;
+    if (form === 3) { for (let i = -7; i < 7; i += 2) { g.fillStyle = 'rgba(255,255,255,.34)'; g.beginPath(); g.moveTo(cx, 6); g.lineTo(cx + i * 60, floor); g.lineTo(cx + (i + 1) * 60, floor); g.closePath(); g.fill(); } return; }
+    if (form === 1) { g.strokeStyle = 'rgba(60,40,28,.3)'; for (let x = 20; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, floor); g.stroke(); } }
+    else { g.fillStyle = 'rgba(255,255,255,.22)'; for (let x = 6; x < W; x += 40) g.fillRect(x, 0, 18, floor); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, floor - 56, W, 56); }
+    const c = G.paint.wall()[0]; g.fillStyle = G.paint.mix(c, '#000000', .2); g.fillRect(0, eave - 4, W, 8);               // beam where the roof begins
+    const fr = form === 1 ? '#5a3a20' : '#fffaf0';
+    [70, W - 130].forEach(x => { g.fillStyle = '#a9cbe6'; g.fillRect(x, eave + 18, 60, 52); g.strokeStyle = fr; g.lineWidth = 5; g.strokeRect(x, eave + 18, 60, 52); g.lineWidth = 3; g.beginPath(); g.moveTo(x + 30, eave + 18); g.lineTo(x + 30, eave + 70); g.moveTo(x, eave + 44); g.lineTo(x + 60, eave + 44); g.stroke(); });
+  }
   // paint the inside of the igloo with the owned furniture lined up on the floor
   function interior(g, W, H, counts) {
     const cx = W / 2, R = W / 2 - 6, floor = H - 36;
-    const dome = q => { q.moveTo(cx - R, H); q.lineTo(cx - R, floor); q.arc(cx, floor, R, Math.PI, 2 * Math.PI); q.lineTo(cx + R, H); q.closePath(); };
+    const form = G.state.colors.form | 0, eave = [0, 120, 104, 170][form] || 0;       // the picture shows the room of the chosen house shape: dome, room with a gable roof, or tent
+    const dome = q => { q.moveTo(cx - R, H); if (form) { q.lineTo(cx - R, eave); q.lineTo(cx, 6); q.lineTo(cx + R, eave); } else { q.lineTo(cx - R, floor); q.arc(cx, floor, R, Math.PI, 2 * Math.PI); } q.lineTo(cx + R, H); q.closePath(); };
     const glow = g.createRadialGradient(cx, 90, 10, cx, 120, R); { const w = G.paint.wall(); glow.addColorStop(0, '#f6e2b6'); glow.addColorStop(.6, w[2]); glow.addColorStop(1, w[1]); }
     soft(g, [dome], '#d9d6c6', 3);
     g.save(); g.beginPath(); dome(g); g.clip(); g.fillStyle = glow; g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(105,135,160,.35)'; g.lineWidth = 2;
-    for (let r = 1; r < 6; r++) { const y = floor - r * 40; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); const bw = 70; for (let x = (r % 2) * bw / 2; x < W; x += bw) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 40); g.stroke(); } }
-    fillPath(g, q => q.rect(0, floor, W, H - floor), G.paint.floor()[0]);                                  // floor
+    if (form) room(g, W, floor, form, eave);
+    else for (let r = 1; r < 6; r++) { const y = floor - r * 40; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); const bw = 70; for (let x = (r % 2) * bw / 2; x < W; x += bw) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 40); g.stroke(); } }
+    fillPath(g, q => q.rect(0, floor, W, H - floor), form === 3 ? G.paint.first('floor')[1] : G.paint.floor()[0]);                                  // floor
     { const r = G.paint.rug(); fillPath(g, q => q.ellipse(cx, floor + 16, 190, 16, 0, 0, TAU), r[0]); fillPath(g, q => q.ellipse(cx, floor + 16, 150, 11, 0, 0, TAU), r[1]); }   // rug
     g.restore();
     // hanging lantern

@@ -11,11 +11,24 @@ window.G = window.G || {};
     rug: ['Teppich', ['Rot', '#c9776b']], wood: ['Möbelholz', ['Holz', P.wood]], fabric: ['Stoff', ['Rot', P.houseRed]],
   };
   const list = part => [PARTS[part][1]].concat(COMMON);
-  const FORM_DEFAULT = { wall: [null, '#b98f68', '#e6b9aa', '#e8b66d'], floor: [null, '#a9835e', '#c9a27a', '#d9c28f'] };     // inside colours that go with the house shape (when no colour was picked)
+  const FORM_DEFAULT = { outer: [null, '#b98f68', '#e3aa9b', '#e8b66d'], wall: [null, '#b98f68', '#e6b9aa', '#e8b66d'], floor: [null, '#a9835e', '#c9a27a', '#d9c28f'] };     // inside colours that go with the house shape (when no colour was picked)
+  // what the buttons say and show for each house shape (igloo, log cabin, town house, tent)
+  const FORMS = [
+    { name: 'Iglu', im: 'Im Iglu', ins: 'Ins Iglu', empty: 'Das Iglu ist noch leer.', label: { outer: 'Iglu aussen' }, first: {} },
+    { name: 'Holzhütte', im: 'In der Holzhütte', ins: 'In die Holzhütte', empty: 'Die Holzhütte ist noch leer.', label: { outer: 'Hütte aussen', wall: 'Holzwand' }, first: { outer: 'Holz', wall: 'Holz', floor: 'Dielen' } },
+    { name: 'Stadthaus', im: 'Im Stadthaus', ins: 'Ins Stadthaus', empty: 'Das Stadthaus ist noch leer.', label: { outer: 'Haus aussen', wall: 'Tapete' }, first: { outer: 'Altrosa', wall: 'Altrosa', floor: 'Parkett' } },
+    { name: 'Zelt', im: 'Im Zelt', ins: 'Ins Zelt', empty: 'Das Zelt ist noch leer.', label: { outer: 'Zelt aussen', door: 'Eingang', wall: 'Zelt innen' }, first: { outer: 'Sand', wall: 'Sand', floor: 'Wiese' } },
+  ];
+  const form = () => FORMS[G.state.colors.form | 0] || FORMS[0];
+  const label = part => form().label[part] || PARTS[part][0];
+  const first = part => {                                          // [name, colour] of the first button: the original colour of this house shape
+    const f = G.state.colors.form | 0, o = PARTS[part][1], c = f && FORM_DEFAULT[part] ? FORM_DEFAULT[part][f] : o[1];
+    return [form().first[part] || o[0], f === 3 && part === 'floor' ? mix(c, '#1e3c28', .38) : c];
+  };
   const get = part => { const l = list(part), i = G.state.colors[part] | 0, f = G.state.colors.form | 0; if (!i && f && FORM_DEFAULT[part]) return FORM_DEFAULT[part][f]; return (l[i] || l[0])[1]; };
   const isOrig = part => !(G.state.colors[part] | 0) || !list(part)[G.state.colors[part]];
   G.paint = {
-    PARTS, list, get, mix, isOrig,
+    PARTS, FORMS, form, label, first, list, get, mix, isOrig,
     wood() { if (isOrig('wood')) return [P.wood, P.woodLit, P.woodShade]; const c = get('wood'); return [c, mix(c, '#ffffff', .25), mix(c, '#000000', .3)]; },
     fabric() { const c = get('fabric'); return [c, mix(c, '#ffffff', .3), mix(c, '#000000', .28)]; },
     snow() { if (isOrig('outer')) return [P.snowMid, '#f6fafb', P.bellyShade]; const c = get('outer'); return [c, mix(c, '#ffffff', .45), mix(c, '#3b5a78', .3)]; },

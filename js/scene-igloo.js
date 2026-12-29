@@ -2,7 +2,7 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG;
-  let heroX = 0, lastCam = 0, rug = null, chest = null, balls = [], props = [], spots = [], len = C.INSIDE_LENGTH, sig = '';
+  let heroX = 0, lastCam = 0, rug = null, chest = null, balls = [], props = [], spots = [], len = C.INSIDE_LENGTH, sig = '', size = 0;
   const mesh = (world, w, h, tex, front) => world.addProp(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })), front);
   let visit = false, look = '';          // visit: in the friend's house (home.js): look, but do not touch
   const theirs = fn => (visit ? G.home.as(fn) : fn());
@@ -21,23 +21,23 @@ window.G = window.G || {};
     if (spots.length > 2) spots[2].mesh = chest.m; else if (spots.length) spots.push({ cx: chest.x, halfW: 50, yMax: 90, reach: 120, noPulse: true, text: 'Kiste öffnen (E)', farText: 'Geh näher an die Kiste', go: () => visit ? G.scenes.toast('Die Kiste gehört ' + G.home.who()) : G.chest.open(), mesh: chest.m });
     // layout: every piece gets a default place (nothing overlaps); the player can rearrange them ("Umstellen") and the places are saved
     let x = C.INSIDE_ROOM_X + 60;
-    const cnt = k => G.state.furniture[k], sizes = k => G.art.furnSize(k), startX = x, list = [];
+    const cnt = k => G.state.furniture[k], sizes = k => G.art.furnSize(k), list = [];
     const piece = (k, i, kind, px, py) => { const [w, h] = sizes(k); const o = { key: k + '#' + i, k, w, h, kind, x: px, y: py }; list.push(o); return o; };
-    // shelves hang on the free wall: in the cabin and the town house never in front of a window (windows are 400 apart, centres at 355, 755, 1155 ...)
-    const windows = [1, 2].includes(G.state.colors.form | 0); let sx = startX + 200;
-    for (let i = 0; i < cnt('shelf'); i++) { const [w, h] = sizes('shelf'); if (windows) while (Math.abs(((sx - 355) % 400 + 600) % 400 - 200) < 72 + w / 2) sx += 5; piece('shelf', i, 'wall', sx, 150 + h / 2); sx += w + 50; }
     ['wardrobe', 'fireplace', 'bed', 'sofa'].forEach(k => { for (let i = 0; i < cnt(k); i++) { const [w, h] = sizes(k); piece(k, i, 'floor', x + w / 2, h / 2 - 12); x += w + 24; } });
     let chairs = cnt('chair'), ci = 0;
     const seat = () => { const [w, h] = sizes('chair'); piece('chair', ci++, 'floor', x + w / 2, h / 2 - 16); x += w + 14; chairs--; };
     for (let i = 0; i < cnt('table'); i++) { const [w, h] = sizes('table'); if (chairs > 0) seat(); piece('table', i, 'floor', x + w / 2, h / 2 - 12); x += w + 14; if (chairs > 0) seat(); x += 10; }
     while (chairs > 0) seat();
     const lay = layout();
-    list.forEach(o => { if (lay[o.key] != null) o.x = lay[o.key]; });
+    const put = o => { if (lay[o.key] != null) o.x = lay[o.key]; }; list.forEach(put);
+    // shelves stand on the floor at the end of the row, behind everything the player has moved. Key 'regal': places saved while they still hung on the wall do not count
+    if (cnt('shelf')) list.forEach(o => { x = Math.max(x, o.x + o.w / 2 + 14); });
+    for (let i = 0; i < cnt('shelf'); i++) { const [w, h] = sizes('shelf'), o = piece('shelf', i, 'floor', x + w / 2, h / 2 - 12); o.key = 'regal#' + i; put(o); x += w + 24; }
     // free surfaces from the pieces as they stand now
-    const topsOf = () => list.filter(o => o.k === 'wardrobe' || o.k === 'fireplace' || o.k === 'table' || o.k === 'shelf').map(o => ({ o, x: o.x, halfW: o.w / 2 - 6, y: o.k === 'shelf' ? o.y + o.h / 2 - 22 : o.k === 'table' ? o.h - 44 : o.h - 30 }));
-    // a lamp is a tall floor lamp: by default it stands on the floor, and never on a shelf (it would hit the ceiling)
-    const tops = topsOf(), small = [], fits = (q, k) => k !== 'lamp' || q.o.k !== 'shelf';
-    ['lamp', 'plant'].forEach(k => { for (let i = 0; i < cnt(k); i++) { const [w, h] = sizes(k), key = k + '#' + i; let px, t; if (lay[key] != null) { px = lay[key]; t = tops.find(q => Math.abs(q.x - px) < q.halfW && fits(q, k)); } else { t = k === 'lamp' ? null : tops.find(q => !q.used && q.o.k !== 'shelf'); if (t) px = t.x - (t.o.k === 'table' ? 26 : 0); else { px = x + w / 2; x += w + 12; } }
+    const topsOf = () => list.filter(o => o.k === 'wardrobe' || o.k === 'fireplace' || o.k === 'table' || o.k === 'shelf').map(o => ({ o, x: o.x, halfW: o.w / 2 - 6, y: o.k === 'shelf' ? o.h - 34 : o.k === 'table' ? o.h - 44 : o.h - 30 }));
+    // a lamp is a tall floor lamp: by default it stands on the floor
+    const tops = topsOf(), small = [];
+    ['lamp', 'plant'].forEach(k => { for (let i = 0; i < cnt(k); i++) { const [w, h] = sizes(k), key = k + '#' + i; let px, t; if (lay[key] != null) { px = lay[key]; t = tops.find(q => Math.abs(q.x - px) < q.halfW); } else { t = k === 'lamp' ? null : tops.find(q => !q.used); if (t) px = t.x - (t.o.k === 'table' ? 26 : 0); else { px = x + w / 2; x += w + 12; } }
       if (t) { t.used = true; px = t.x + Math.max(-t.halfW + w / 2, Math.min(t.halfW - w / 2, px - t.x)); small.push({ key, k, w, h, kind: 'small', x: px, y: t.y + h / 2 - 4, onTop: true }); } else small.push({ key, k, w, h, kind: 'small', x: px, y: h / 2 - 12 }); } });
     list.push(...small);
     list.forEach(o => { o.m = mesh(world, o.w, o.h, G.art.furnitureTexture(o.k)); props.push(Object.assign(o, { furn: true })); x = Math.max(x, o.x + o.w / 2 + 24); });
@@ -50,7 +50,7 @@ window.G = window.G || {};
     });
     if (rug) { world.removeProp(rug.m); props = props.filter(p => p !== rug); }
     const rw = Math.max(520, x - C.INSIDE_ROOM_X + 40); rug = { x: C.INSIDE_ROOM_X + rw / 2 - 10, y: -4, m: mesh(world, rw, 40, G.art.inside.rugTexture()) }; rug.m.renderOrder -= 0.2; props.unshift(rug);
-    len = Math.max(C.INSIDE_LENGTH, x + 120); sig = signature();
+    len = Math.max(C.INSIDE_LENGTH + C.INSIDE_GROW * G.home.size(), x + 120); sig = signature();
   }
 
   // ---- bought balls are real objects: gravity, bouncing on the floor and walls, rolling out. Kick them by walking into them, tapping them or pressing E next to them ----
@@ -92,8 +92,8 @@ window.G = window.G || {};
   function setup(world) {
     const A = G.art.inside;
     props = [];
-    rug = null;
-    props.push({ x: C.INSIDE_ROOM_X + 170, y: 279, m: mesh(world, 80, 150, A.lanternTexture()) });
+    rug = null; size = G.home.size();
+    props.push({ x: C.INSIDE_ROOM_X + 170, y: 279 + C.INSIDE_UP * G.home.size(), m: mesh(world, 80, 150, A.lanternTexture()) });
     props.push({ x: C.INSIDE_DOOR_X, y: 107, m: mesh(world, 190, 230, A.doorTexture(true)) });
     props.push({ x: C.INSIDE_BENCH_X, y: 47, m: mesh(world, 170, 110, A.benchTexture()) });
     const door = props[1].m, bench = props[2].m;
@@ -138,7 +138,8 @@ window.G = window.G || {};
         if (!G.home.friend) { visit = false; G.scenes.toast('Die Verbindung ist weg'); goOut(ctx); return; }
         if (G.home.friend.sig !== look) { look = G.home.friend.sig; ctx.redraw(); }           // they built or painted something
       } else {
-        if (signature() !== sig) furnish(world);               // something was just built
+        if (G.home.size() !== size) ctx.redraw();              // the house has grown: longer room, higher ceiling
+        else if (signature() !== sig) furnish(world);               // something was just built
         if (balls.length !== Math.min(3, G.state.items.ball)) syncBalls(world);
       }
       let jump = G.input.consumeJump(), input = (G.input.right ? 1 : 0) - (G.input.left ? 1 : 0);

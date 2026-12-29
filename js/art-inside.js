@@ -4,6 +4,7 @@ window.G = window.G || {};
   const { PALETTE: P, makeTexture, soft, shaded, fillPath, gradient } = G.art;
   const TAU = Math.PI * 2;
 
+  const up = () => G.CONFIG.INSIDE_UP * G.home.size();        // the ceiling rises while the house grows
   const wallGrad = (g, h) => { const w = G.paint.wall(); return gradient(g, h, [[0, w[0]], [.4, w[1]], [1, w[2]]]); };
   G.art.inside = {
     sky(g, w, h) { g.fillStyle = wallGrad(g, h); g.fillRect(0, 0, w, h); },
@@ -23,7 +24,7 @@ window.G = window.G || {};
       }
       const sh = gradient(g, h, [[0, 'rgba(40,80,125,.25)'], [.5, 'rgba(40,80,125,0)']]); g.fillStyle = sh; g.fillRect(0, 0, w, h);
       // low ice ceiling: darker blue blocks with a curved lower edge (screen y 440 and up)
-      const cy = h - 340;
+      const cy = h - 340 - up();
       g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, cy); for (let x = w; x >= 0; x -= 10) g.lineTo(x, cy - 12 + 12 * Math.cos(x / w * Math.PI * 2 * 3)); g.closePath(); g.clip();
       g.fillStyle = gradient(g, cy, [[0, '#27496b'], [1, '#3f6d99']]); g.fillRect(0, 0, w, cy + 4);
       g.strokeStyle = 'rgba(15,40,70,.4)'; g.lineWidth = 2.5; for (let r = 0; r * 44 < cy + 44; r++) { const y = cy - r * 44; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); for (let x = (r % 2) * 50; x <= w; x += 100) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 44); g.stroke(); } }
@@ -41,7 +42,7 @@ window.G = window.G || {};
   };
   // walls and floors that go with the other house shapes: 1 log cabin (planks), 2 town house (wallpaper + panelling), 3 tent (striped canvas)
   G.art.inside.houseWall = function (g, w, h, form) {
-    const t = G.paint.wall(), c = t[1], dark = t[0], lite = t[2], cy = h - 340;
+    const t = G.paint.wall(), c = t[1], dark = t[0], lite = t[2], cy = h - 340 - up();
     g.fillStyle = gradient(g, h, [[0, dark], [.45, c], [1, lite]]); g.fillRect(0, 0, w, h);
     if (form === 1) { g.strokeStyle = 'rgba(60,40,28,.32)'; g.lineWidth = 3; for (let x = 0; x < w; x += 70) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
       g.strokeStyle = 'rgba(60,40,28,.12)'; g.lineWidth = 2; for (let x = 0; x < w; x += 70) for (let y = 40; y < h; y += 90) { g.beginPath(); g.moveTo(x + 18, y); g.lineTo(x + 52, y + 4); g.stroke(); } }
