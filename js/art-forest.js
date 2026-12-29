@@ -25,7 +25,7 @@ window.G = window.G || {};
       const x = (i + .2 + r() * .6) * w / 9, ht = 150 + r() * 90, tw = 36 + r() * 16;
       wrap(w, o => { for (let k = 0; k < 4; k++) { const by = h - 30 - k * ht * .2, ww = tw * (1 - k * .2), th = ht * .34; fillPath(g, q => { q.moveTo(o + x - ww, by); q.lineTo(o + x, by - th); q.lineTo(o + x + ww, by); q.closePath(); }, k % 2 ? '#4f766f' : '#46695f'); fillPath(g, q => { q.moveTo(o + x - ww * .35, by - th * .62); q.lineTo(o + x, by - th); q.lineTo(o + x + ww * .35, by - th * .62); q.quadraticCurveTo(o + x, by - th * .5, o + x - ww * .35, by - th * .62); }, 'rgba(246,250,248,.85)'); } });
     }
-    g.fillStyle = gradient(g, h, [[0, 'rgba(235,243,240,.3)'], [1, 'rgba(235,243,240,0)']]); g.fillRect(0, 0, w, h);
+    g.fillStyle = gradient(g, h, [[0, 'rgba(235,243,240,0)'], [.25, 'rgba(235,243,240,.27)'], [1, 'rgba(235,243,240,0)']]); g.fillRect(0, 0, w, h);
   };
   F.ground = (g, w, h) => {                 // snow with mossy patches, needles and little stones
     const r = rng(53);

@@ -81,6 +81,7 @@ window.G = window.G || {};
 
     return {
       renderer, scene, camera, heroSlot, loadTheme, setCamera, addProp, removeProp, render, setCamY,
+      TILE, get layers() { return layers; }, get sun() { return sun; }, get props() { return root.children; },
       get theme() { return theme; }, get viewW() { return viewW; }, get viewH() { return viewH; }, get camX() { return camX; }, get camY() { return camY; }, groundY: GROUND_TOP,
     };
   }

@@ -254,6 +254,10 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 - Knopf „Ostern an/aus" in den Einstellungen unter „Weihnachten" (`js/easter.js`, reine Überlagerung wie `xmas.js`, gespeichert in `pingu-easter`): Frühlingsgirlande mit Blumen und bemalten Eiern, fallende Blütenblätter, ein Osterhase schaut ab und zu rechts herein. Matte Pastellfarben.
 - Weihnachten und Ostern sind nie gleichzeitig an: der eine Knopf schaltet den anderen aus.
 
+## Silvester-Dekoration
+- Knopf „Silvester an/aus" in den Einstellungen unter „Ostern" (`js/newyear.js`, reine Überlagerung wie `easter.js`, gespeichert in `pingu-silvester`): Girlande mit Sternen, Papierlaternen, Kleeblättern und der Jahreszahl (rechnet sich selbst aus), Luftschlangen, Konfetti, kleine sanfte Feuerwerke am Himmel, ein Glücksschwein mit Partyhut schaut ab und zu rechts herein. Matte Farben, kein Blitzen.
+- Es ist immer nur eine Dekoration an (Weihnachten, Ostern oder Silvester). Die Raketen zum Zünden (`js/fireworks.js`) haben damit nichts zu tun.
+
 ## Knöpfe zum Anpassen des Hauses
 - Titel, Namen der Knöpfe, erste Farbe und das kleine Bild im Haus-Fenster passen zur gewählten Hausart (Iglu, Holzhütte, Stadthaus, Zelt). Alle Wörter stehen in `FORMS` in `js/paint.js` (`G.paint.form()`, `label()`, `first()`): neue Hausart oder neue Texte nur dort eintragen, nie „Iglu“ fest hinschreiben.
 
@@ -291,3 +295,17 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 - Fotojagd: Zuerst kauft man dem Rentier einmal die Kamera ab (5 Münzen, `items.camera`). Dann wünscht es sich ein Bild vom Pinguin an einem Ort (`PHOTOS`, nur Gratis-Welten). Dort öffnet der Knopf „Foto machen“ (Taste C) den Sucher: der Rahmen wandert hin und her, abdrücken, wenn der Pinguin in der Mitte ist (Rahmen wird golden). Zurück beim Rentier gibt es 10 Münzen (`PHOTO_COINS`), das Bild kommt ins Fotoalbum im Rucksack (pro Ort das neuste). `off` = so weit neben kleinen Dingen stehen, sonst verdeckt der Pinguin sie.
 - Post: Die Schneeeule gibt ein Paket für ein Tier in einer anderen Welt (`PARCELS`), der Pinguin trägt es sichtbar. Beim Tier E oder Antippen = abgeben, immer 10 Münzen (`PARCEL_COINS`). Danach gibt es sofort das nächste. Solange das Paket nicht abgegeben ist, geht das Abgeben vor dem Laden des Tieres.
 - Neue Welt mit Empfängern: in `enter()` nach den `spots` die Zeile `G.quests.place('<id>', spots)`. Wird in einer Welt etwas verschoben, die Orte in `PHOTOS` und `PARCELS` prüfen. Krank: keine Fotos und keine Post. Zu zweit hat jeder eigene Aufträge.
+
+## Silvester-Raketen
+- Die Robbe im Laden verkauft drei Sorten (`ROCKETS` in `js/config.js`: 5, 10 und 15 Münzen), so viele man will (`items.rocket1` bis `rocket3`). Gezündet wird draussen an Land (`PLACES` in `js/fireworks.js`): Knöpfe mit Rakete und Anzahl unter den Zählern, Tasten 1 / 2 / 3 oder R (die kleinste). Krank: keine Raketen.
+- Beim Zünden wird es sanft Nacht (dunkelblaue Fläche über dem ganzen Bild, Sterne hinter den Wolken), danach wieder Tag. Klein = ein Ball, mittel = Ball mit Ring, gross = goldene Trauerweide und fünf bunte Bälle.
+- Funkenfarben sind sanft (Gold, Koralle, Eisblau, Violett, Mint, Rosa, Creme), kein Neon, kein Blitzen: das Land wird beim Knall nur leicht heller und langsam wieder dunkel.
+- Zu zweit sieht der andere die Rakete auch, wenn er am selben Ort ist (Nachricht `{k:"fw"}`).
+
+## Tag und Nacht
+- Draussen wechseln 10 Minuten Tag und 5 Minuten Nacht (`DAY_SECONDS`, `NIGHT_SECONDS` in `js/config.js`, vom Nutzer so gewählt). Die Uhr läuft wie die Herz-Uhr nur beim Spielen und wird gespeichert (`pingu-tageszeit`); ein neues Spiel beginnt am Morgen. Alles steht in `js/daynight.js`.
+- Abend und Morgen: matter Himmel in Koralle und Gold, die Sonne sinkt hinter die Berge. Nacht: dunkelblau (nie schwarz), cremefarbener Mond mit weichem Schein, matte Sterne, blasse Wolken. Der Pinguin hat immer einen kleinen hellen Schein, damit man ihn gut sieht.
+- Gilt in `PLACES` (Eiswelt, Stadt, Wald, Waldberg, Flugplatz, Südsee); im Meer wird es nur dunkler. In Häusern, im Zug, im Flugzeug, auf dem Mond und auf dem Startbild ändert sich nichts. Neue Welt unter freiem Himmel: in `PLACES` eintragen.
+- **Lichter:** Alles, was in `PALETTE.windowLit` gemalt ist (Fenster, Laternen), leuchtet nachts von selbst. Andere Lichter (Lagerfeuer, Marktstände, Kinoschild) stehen mit Ort und Grösse in `EXTRA`.
+- Grosse Hintergrundbilder oben immer weich auslaufen lassen, sonst sieht man am dunklen Himmel eine harte Kante.
+- Zu zweit gilt die Tageszeit von dem, der das Spiel geöffnet hat (Nachricht `{k:"day", t}`).

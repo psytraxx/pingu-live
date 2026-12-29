@@ -36,7 +36,7 @@
   let last = performance.now(), lastReal = last;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (!G.paused) { G.scenes.update(dt); G.treasure.frame(dt); G.quests.frame(dt); followers.update(dt); G.blinkTick && G.blinkTick(dt); G.snow.frame(dt); G.scenes.clock((now - lastReal) / 1000); }
+    if (!G.paused) { G.scenes.update(dt); G.treasure.frame(dt); G.quests.frame(dt); G.fireworks.frame(dt); G.daynight.frame(Math.min(1, (now - lastReal) / 1000)); followers.update(dt); G.blinkTick && G.blinkTick(dt); G.snow.frame(dt); G.scenes.clock((now - lastReal) / 1000); }
     lastReal = now; mate.frame(dt);
     world.render();
     requestAnimationFrame(frame);

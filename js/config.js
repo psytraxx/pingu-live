@@ -26,6 +26,7 @@ G.CONFIG = {
   WOOD_PICKUP: 40,           // walk this close to pick one up
   SHOP_X: 2170,              // the toy & clothes shop (seal)
   SHOP_PRICE: 5,
+  ROCKETS: [{ name: 'Kleine Rakete', price: 5 }, { name: 'Mittlere Rakete', price: 10 }, { name: 'Grosse Rakete', price: 15 }],   // New Year's rockets (fireworks.js), sold by the seal, as many as you like: items.rocket1 … rocket3
   DOCTOR_X: 300,             // the doctor's practice in the town
   HEART_SECONDS: 180,        // one heart is lost after this much play time
   CHICK_HUNGER_SECONDS: 300, // a chick must eat one fish within this much play time, otherwise it turns green ...
@@ -53,6 +54,7 @@ G.CONFIG = {
   FOREST_LENGTH: 3800, STATION_X: { ice: 340, city: 790, forest: 700, airport: 600, woodmtn: 1850 }, POND_X: 2000, POND_HW: 250, OBS_X: 2780, WOODMTN_X: 3150, WOODMTN_LENGTH: 2300, OBS_LENGTH: 1100,       // the northern forest (outing spot)
   AIRPORT_X: 4040,           // the "Flugplatz" signpost in the town (right end)
   AIRPORT_LENGTH: 2200,
+  DAY_SECONDS: 600, NIGHT_SECONDS: 300,   // day and night outdoors (daynight.js), seconds of play time
   SNOW_GAP_MIN: 60, SNOW_GAP_MAX: 180,   // seconds between two snowfalls (ice world and town only)
   SNOW_FIRST_MIN: 8, SNOW_FIRST_MAX: 20, // the first snowfall of a session starts this many seconds after arriving in the ice world / town
   SNOW_LEN_MIN: 20, SNOW_LEN_MAX: 40,    // how long one snowfall lasts, seconds

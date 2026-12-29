@@ -11,6 +11,13 @@ window.G = window.G || {};
     g.strokeStyle = d; g.lineWidth = 4; g.beginPath(); g.moveTo(18, 12); g.lineTo(18, 5); g.lineTo(32, 5); g.lineTo(32, 12); g.stroke();
     soft(g, [q => q.roundRect(3, 12, 44, 28, 6)], c, 2.5); g.fillStyle = '#e8b66d'; g.fillRect(10, 22, 6, 6); g.fillRect(34, 22, 6, 6);
   });
+  const rocket = (c, lit, shade, bands) => makeTexture(30, 72, g => {      // New Year's rocket: paper tube with golden bands and a pointed cap on a wooden stick; the bigger kinds have more bands
+    soft(g, [q => q.rect(13.6, 38, 2.8, 32)], P.wood, 1.8);
+    shaded(g, q => q.roundRect(8, 18, 14, 30, 2), c, lit, shade, 8, 22);
+    for (let i = 0; i < bands; i++) soft(g, [q => q.rect(7.6, 41 - i * 8, 14.8, 3.4)], P.gold, 1.4);
+    soft(g, [q => { q.moveTo(5, 20); q.lineTo(15, 3); q.lineTo(25, 20); q.closePath(); }], P.cream, 2.2);
+    g.fillStyle = 'rgba(90,70,54,.16)'; g.beginPath(); g.moveTo(5, 20); g.lineTo(15, 3); g.lineTo(13, 20); g.closePath(); g.fill();
+  });
   const A = {
     hat() { return makeTexture(64, 56, g => {                      // red beanie with a cream rim and pompom
       soft(g, [q => { q.moveTo(8, 46); q.bezierCurveTo(8, 12, 56, 12, 56, 46); q.closePath(); }], P.houseRed, 2.5);
@@ -37,6 +44,9 @@ window.G = window.G || {};
     case1() { return suitcase('#9a7050', '#7a5238'); },
     case2() { return suitcase('#5f86a0', '#43667d'); },
     camera() { return makeTexture(56, 44, g => { soft(g, [q => q.roundRect(18, 5, 18, 10, 3)], '#3a4753', 2.2); shaded(g, q => q.roundRect(5, 11, 46, 29, 6), '#4b5a69', '#6b7c8c', '#34404c', 5, 51); soft(g, [q => q.arc(28, 26, 11, 0, TAU)], P.gold, 2.2); soft(g, [q => q.arc(28, 26, 7.4, 0, TAU)], '#25323d', 1.4); g.fillStyle = 'rgba(195,221,228,.8)'; g.beginPath(); g.arc(31, 23, 2.4, 0, TAU); g.fill(); soft(g, [q => q.roundRect(41, 15, 6, 4, 1)], P.cream, 1.2); }); },      // for the photo hunt
+    rocket1() { return rocket(P.houseRed, '#cf8a78', '#8f5145', 1); },
+    rocket2() { return rocket('#6f93a8', '#93b4c4', '#4f7186', 2); },
+    rocket3() { return rocket('#8f86a8', '#b3abc8', '#675f82', 3); },
     ticket() { return makeTexture(64, 36, g => { soft(g, [q => q.roundRect(3, 4, 58, 28, 5)], P.gold, 2.5); g.strokeStyle = '#a07a3c'; g.lineWidth = 2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(44, 6); g.lineTo(44, 30); g.stroke(); g.setLineDash([]); g.fillStyle = '#5a4636'; g.fillRect(9, 12, 28, 3); g.fillRect(9, 19, 20, 3); }); },
     chick() { return makeTexture(56, 62, g => G.art.critters.chick(g)); },          // a tiny penguin like the hero (bag / pet shop icon)
     glasses() { return makeTexture(58, 26, g => {                  // round sunglasses for a chick

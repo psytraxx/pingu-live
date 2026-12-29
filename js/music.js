@@ -95,6 +95,8 @@ window.G = window.G || {};
     crack: t => [0, .09, .2].forEach(d => clap(t + d)), thud: t => kick(t), whale: t => { slide('sine', 180, 420, t, .9, .4); slide('sine', 420, 200, t + .9, .8, .3); }, gull: t => [0, .3].forEach(d => slide('triangle', 1500, 900, t + d, .2, .16)),
     drum: t => { kick(t); kick(t + .16); hat(t + .34, true); clap(t + .34); }, growl: t => slide('sawtooth', 90, 55, t, .7, .25), stretch: t => slide('triangle', 160, 520, t, 1.6, .22), sniff: t => [0, .5, 1].forEach(d => slide('sine', 300 + d * 200, 480 + d * 300, t + d, .3, .3)),
     sneeze: t => { rush(t, .5, 1.1, 2200); slide('sawtooth', 700, 160, t, .3, .25); }, scream: t => { slide('triangle', 700, 1250, t, .35, .3); slide('triangle', 1250, 900, t + .35, .7, .3); }, laugh: t => [0, .18, .36, .54, .8, .98, 1.16].forEach((d, i) => slide('triangle', 330 - i % 4 * 22, 220 - i % 4 * 14, t + d, .13, .4)),
+    whistle: t => { slide('sine', 500, 1500, t, 1, .14); rush(t, 1, .16, 3000, 'highpass'); }, boom: t => { slide('sine', 130, 40, t, .5, .9); rush(t, .9, .7, 420); }, boomBig: t => { slide('sine', 110, 32, t, .8, 1); rush(t, 1.8, .9, 320); rush(t + .5, 1.8, .1, 5000, 'highpass'); },      // New Year's rockets
+    crackle: t => { slide('sine', 160, 60, t, .25, .5); [.12, .2, .26, .35, .41, .52].forEach(d => rush(t + d, .05, .3, 3500, 'highpass')); },
     slurp: t => slide('sine', 300, 1000, t, .4, .3), party: t => bells(t, [72, 72, 76, 79, 84], .14, .4),
   };
   let styleIdx = 0; try { styleIdx = Math.max(0, Math.min(STYLES.length - 1, parseInt(localStorage.getItem('pingu-style') || '0', 10) || 0)); } catch (e) { /* ignore */ }

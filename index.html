@@ -55,6 +55,7 @@
     <span class="stat" id="statMoon" title="Mondsteine"><svg viewBox="0 0 24 22"><path d="M2 21 L1 13 L5 9 L9 13 L9 21 Z M15 21 L16 11 L20 7 L23 12 L22 21 Z" class="side"/><path d="M6 21 L6 7 L12 1 L18 7 L18 21 Z"/></svg><b id="moonN">0</b></span>
     <div class="feedRow"><button id="feedBtn" class="chip" type="button" aria-live="off" aria-label="Küken füttern (Taste F)" hidden><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M2 9 C8 1 20 1 24 9 C20 17 8 17 2 9 Z M24 9 L29 3 L29 15 Z"/></svg><span id="feedText">Küken füttern</span></button></div>
     <div class="feedRow" id="photoRow" hidden><button id="photoBtn" class="chip" type="button" aria-label="Foto machen (Taste C)"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M3 6 H9 L11 2 H17 L19 6 H25 V20 H3 Z"/><circle cx="14" cy="12.5" r="5"/></svg><span>Foto machen</span></button></div>
+    <div class="feedRow" id="rocketRow" aria-label="Rakete zünden" hidden></div>
   </div>
   <button id="settingsBtn" class="chip" type="button" aria-label="Einstellungen öffnen">Einstellungen</button>
   <button id="bagBtn" class="chip" type="button" aria-label="Rucksack öffnen (Taste I)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="14" rx="5"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/><rect x="8" y="14" width="8" height="5" rx="2" fill="none"/></svg> Rucksack</button>
@@ -94,7 +95,6 @@
 <div id="shop" class="modal" hidden role="dialog" aria-label="Laden">
   <div class="panel">
     <h2>Robbes Laden</h2>
-    <p>Alles kostet 5 Münzen</p>
     <p id="shopHave"></p>
     <div class="row wrap">
       <button type="button" data-i="hat">Mütze <small id="n-hat"></small></button>
@@ -104,6 +104,9 @@
       <button type="button" data-i="boat">Boot <small id="n-boat"></small></button>
       <button type="button" data-i="teddy">Kuscheltier <small id="n-teddy"></small></button>
     </div>
+    <h3>Silvester-Raketen</h3>
+    <div class="row" id="shopRockets"></div>
+    <p class="small">Zünden: Draussen auf die Rakete oben rechts tippen<span class="hint-keys"> oder Taste 1, 2, 3</span>.</p>
     <button type="button" id="shopClose" class="close">Fertig</button>
   </div>
 </div>
@@ -195,6 +198,7 @@
     <button id="pauseBtn" class="chip" type="button" aria-label="Spiel anhalten">Pause</button>
     <button id="xmasBtn" class="chip" type="button" aria-pressed="false">🎄 <span>Weihnachten aus</span></button>
     <button id="easterBtn" class="chip" type="button" aria-pressed="false">🐣 <span>Ostern aus</span></button>
+    <button id="newyearBtn" class="chip" type="button" aria-pressed="false">🎆 <span>Silvester aus</span></button>
     <button id="quitBtn" class="chip" type="button">Spiel beenden</button>
     <div class="row"><button type="button" id="settingsClose" class="close">Fertig</button></div>
     <section id="players" aria-label="Wer spielt mit"><h3>Wer spielt mit</h3><ul id="playerList"></ul></section>
@@ -379,8 +383,11 @@
 <script src="js/chat-ui.js"></script>
 <script src="js/home.js"></script>
 <script src="js/quests.js"></script>
+<script src="js/fireworks.js"></script>
+<script src="js/daynight.js"></script>
 <script src="js/xmas.js"></script>
 <script src="js/easter.js"></script>
+<script src="js/newyear.js"></script>
 <script src="js/chick-ui.js"></script>
 <script src="js/bag-ui.js"></script>
 <script src="js/chest-ui.js"></script>

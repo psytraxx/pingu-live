@@ -191,7 +191,7 @@ body::after { opacity: .2 !important; }
 #settingsBtn { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; }
 #settings #pauseBtn { position: static; justify-content: center; font-size: 1.1rem; padding: 12px 18px; }
 #settings .panel { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
-#settings #resetBtn, #settings #muteBtn, #settings #pauseBtn, #settings #xmasBtn, #settings #easterBtn, #settings #quitBtn { position: static; justify-content: center; font-size: 1.1rem; padding: 12px 18px; }
+#settings #resetBtn, #settings #muteBtn, #settings #pauseBtn, #settings #xmasBtn, #settings #easterBtn, #settings #newyearBtn, #settings #quitBtn { position: static; justify-content: center; font-size: 1.1rem; padding: 12px 18px; }
 #reset .row button { min-height: 56px; }
 #resetYes { background: #c9776b; color: #fff; }
 .chestRow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
@@ -248,7 +248,8 @@ body::after { opacity: .2 !important; }
 #iglu .formBtn.on { box-shadow: 0 0 0 3px #e8b563; }
 #settings #xmasBtn[aria-pressed="true"] { background: #c8312f; color: #fff; }
 #settings #easterBtn[aria-pressed="true"] { background: #e6b9c4; color: #1f2a2e; }
-body.xmas #hud, body.xmas .chip, body.xmas .pad, body.easter #hud, body.easter .chip, body.easter .pad { z-index: 8; }
+#settings #newyearBtn[aria-pressed="true"] { background: #e8b66d; color: #1f2a2e; }
+body.xmas #hud, body.xmas .chip, body.xmas .pad, body.easter #hud, body.newyear #hud, body.easter .chip, body.newyear .chip, body.easter .pad, body.newyear .pad { z-index: 8; }
 #iglu #igluArrange { position: static; display: block; width: 100%; margin: 8px 0; padding: 12px 18px; justify-content: center; font-size: 1.1rem; }
 
 /* two players: start-screen button, chip, window, name above the friend */
@@ -306,8 +307,8 @@ body.xmas #hud, body.xmas .chip, body.xmas .pad, body.easter #hud, body.easter .
 /* the igloo picture never fills the whole window on flat screens; the start hint is readable on every background; with the Christmas garland the title moves down */
 #igluView { max-height: 42vh; object-fit: contain; }
 #welcome .hint { background: rgba(24,36,42,.6); border-radius: 16px; padding: 4px 16px 3px; text-shadow: none; }
-body.xmas #welcome, body.easter #welcome { padding-top: max(64px, 7vh); }
-@media (max-height: 680px) and (min-aspect-ratio: 1/1) { body.xmas #welcome, body.easter #welcome { padding-top: 62px; gap: 8px; } body.xmas #welcome .title, body.easter #welcome .title { font-size: clamp(36px, 15vh, 90px); } }
+body.xmas #welcome, body.easter #welcome, body.newyear #welcome { padding-top: max(64px, 7vh); }
+@media (max-height: 680px) and (min-aspect-ratio: 1/1) { body.xmas #welcome, body.easter #welcome, body.newyear #welcome { padding-top: 62px; gap: 8px; } body.xmas #welcome .title, body.easter #welcome .title, body.newyear #welcome .title { font-size: clamp(36px, 15vh, 90px); } }
 /* phone held upright: strip for the touch buttons under the picture (see strip() in world.js) */
 body.padStrip { background: #1b2a33; }
 body.padStrip #stage { border: 0; background: #1b2a33; }
@@ -382,3 +383,12 @@ body.padStrip #prompt { bottom: 122px; }
 #photoFlash { position: fixed; inset: 0; z-index: 31; pointer-events: none; background: #f1e8d3; opacity: 0; transition: opacity .4s ease; } #photoFlash.on { opacity: .6; transition: none; }
 @media (max-width: 560px) { #finderText { font-size: 16px; } #finderBar button { padding: 4px 16px; font-size: 22px; letter-spacing: .04em; } }
 @media (max-height: 420px) { #quest .panel { padding: 8px 16px 12px; } #quest .panel h2 { font-size: 30px; margin-bottom: 4px; } #quest .riddleRow img:not(.photo) { width: 84px; } #questImg.photo { width: 170px; } .riddleRow #questText { font-size: 18px; } #quest .panel .close, #album .panel .close { min-height: 44px; margin-top: 8px; } #albumGrid { max-height: 46vh; } }
+
+/* New Year's rockets: shop row and the buttons under the counters */
+#shop h3 { margin: 14px 0 0; font: 400 26px/1 "Bebas Neue", sans-serif; letter-spacing: .1em; color: #e8b66d; }
+#shopRockets button { min-width: 0; padding: 8px 4px; font-size: 21px; } #shopRockets img { display: block; height: 62px; margin: 0 auto 4px; }
+#shop .small { font-size: 14px; opacity: .85; }
+#rocketRow { gap: 8px; } #rocketRow[hidden], #rocketRow .chip[hidden] { display: none; }
+#rocketRow .chip { position: static; display: flex; align-items: center; gap: 5px; padding: 3px 13px 3px 9px !important; pointer-events: auto; touch-action: manipulation; } #rocketRow img { height: 36px; }
+#shop .panel { touch-action: pan-y; }
+@media (max-height: 420px) and (min-width: 600px) { #shop .panel { width: min(740px, 100%); padding: 8px 14px 10px; } #shop .panel h2 { font-size: 28px; margin: 0; } #shop .panel p { margin-top: 4px; } #shop .panel .row { margin-top: 8px; gap: 8px; } #shop .panel .row.wrap { flex-wrap: nowrap; } #shop .panel .row.wrap button { flex: 1 1 auto; min-width: 0; padding: 4px; font-size: 19px; } #shop h3 { margin-top: 8px; } #shop .panel .close { min-height: 44px; margin-top: 8px; } #shopRockets img { height: 30px; margin: 0 auto 2px; } #shopRockets button { padding: 5px 4px; } }
