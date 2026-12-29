@@ -1,4 +1,4 @@
-// art-magic.js — the magic school in the snow: evening sky, the castle "Schloss Sternfrost", its hall, and our own characters:
+// art-magic.js — the magic school in the snow: evening sky, the castle "Schloss Sternfrost", lake and bridge, and our own characters:
 // Zwirbel (the talking hat), Zottel (the yeti who sells wands), Kessi (the little dragon at the cauldron) and Flitz (the golden winged ball). All names, shapes and emblems are our own inventions.
 window.G = window.G || {};
 (function (G) {
@@ -6,12 +6,12 @@ window.G = window.G || {};
   const TAU = Math.PI * 2, wrap = (W, fn) => [-W, 0, W].forEach(o => fn(o));
   const ST = ['#8c9fb2', '#b7c6d2', '#5f7389'], ROOF = ['#4b5f8a', '#7086b0', '#33476b'], ROOF2 = ['#776d98', '#9d94ba', '#544c74'];
   const S = {};
-  // the four houses (index 1 … 4 everywhere): name, what they are like, colour [base, lit, shade]
+  // the four houses (index 1 … 4 everywhere): name, what they stand for, their animal and its name, colour [base, lit, shade]
   S.HOUSES = [null,
-    { name: 'Morgenrot', like: 'fröhlich und voller Ideen', col: ['#c98b7b', '#e3b0a2', '#96594c'] },
-    { name: 'Nordlicht', like: 'neugierig und immer auf Entdeckungsreise', col: ['#7fae93', '#a8cdb6', '#527d66'] },
-    { name: 'Schneestern', like: 'hilfsbereit und ruhig', col: ['#7fb0c4', '#aed0dc', '#4f8099'] },
-    { name: 'Mondschein', like: 'verträumt und voller Fantasie', col: ['#8f86a8', '#b7afcb', '#675f82'] }];
+    { name: 'Morgenrot', virtue: 'Ehrgeiz und Schlauheit', like: 'schlau und gibst nie auf', animal: 'Fuchs', pet: 'Funkel', col: ['#c98b7b', '#e3b0a2', '#96594c'] },
+    { name: 'Nordlicht', virtue: 'Mut', like: 'mutig und stark', animal: 'Eisbär', pet: 'Brumm', col: ['#7fae93', '#a8cdb6', '#527d66'] },
+    { name: 'Schneestern', virtue: 'Treue und Fleiss', like: 'treu und fleissig', animal: 'Schneehase', pet: 'Hoppla', col: ['#7fb0c4', '#aed0dc', '#4f8099'] },
+    { name: 'Mondschein', virtue: 'Klugheit', like: 'klug und voller Fragen', animal: 'Narwal', pet: 'Blubb', col: ['#8f86a8', '#b7afcb', '#675f82'] }];
   const star = (x, y, r, n = 5, inner = .45, rot = -Math.PI / 2) => q => { for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, d = i % 2 ? r * inner : r; q[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * d, y + Math.sin(a) * d); } q.closePath(); };
   // emblems of the houses: rising sun, waving light, snow star, moon
   function emblem(g, i, x, y, r, col = P.cream) {
@@ -56,7 +56,7 @@ window.G = window.G || {};
   };
 
   // ---------- the castle ----------
-  const W = 900, H = 820; S.CASTLE = [W, H];
+  const W = 1500, H = 1000; S.CASTLE = [W, H];
   function tower(g, x, base, w, h, rh, roof, o = {}) {                                    // x = middle, base = lower edge
     const top = base - h;
     shaded(g, q => { q.moveTo(x - w / 2 - 3, base); q.lineTo(x - w / 2, top); q.lineTo(x + w / 2, top); q.lineTo(x + w / 2 + 3, base); q.closePath(); }, ...ST, x - w / 2, x + w / 2);
@@ -76,22 +76,52 @@ window.G = window.G || {};
     fillPath(g, q => q.roundRect(x - w / 2 - 4, y + h - 1, w + 8, 5, 2.5), P.snow);
   }
   const battle = (g, x0, x1, y) => { for (let x = x0; x < x1 - 6; x += 30) { soft(g, [q => q.rect(x, y - 16, 18, 18)], ST[0], 2.5); fillPath(g, q => q.roundRect(x - 2, y - 20, 22, 7, 3), P.snow); } };
-  S.castleTexture = () => makeTexture(W, H, (g, w, h) => {
+  function turret(g, x, y, w, h, rh, roof, o) {                                              // a small tower that grows out of a wall on a stone cone
+    shaded(g, q => { q.moveTo(x - w / 2 - 4, y - 2); q.quadraticCurveTo(x - w * .3, y + w * .5, x, y + w * .9); q.quadraticCurveTo(x + w * .3, y + w * .5, x + w / 2 + 4, y - 2); q.closePath(); }, ...ST, x - w / 2, x + w / 2); tower(g, x, y, w, h, rh, roof, o);
+  }
+  function wing(g, x0, x1, b, h, rh, roof) {                                               // a long house with a steep snowy roof
+    shaded(g, q => q.rect(x0, b - h, x1 - x0, h), ...ST, x0, x1); const r = rng(x0 + 3); g.fillStyle = 'rgba(66,82,104,.17)'; for (let i = 0; i < (x1 - x0) * h / 1700; i++) { g.beginPath(); g.roundRect(x0 + 8 + r() * (x1 - x0 - 40), b - h + 14 + r() * (h - 26), 14 + r() * 12, 6, 2); g.fill(); }
+    shaded(g, q => { q.moveTo(x0 - 14, b - h + 2); q.lineTo(x0 + 30, b - h - rh); q.lineTo(x1 - 30, b - h - rh); q.lineTo(x1 + 14, b - h + 2); q.closePath(); }, ...roof, x0, x1);
+    fillPath(g, q => { q.moveTo(x0 + 26, b - h - rh + 8); q.lineTo(x0 + 34, b - h - rh - 6); q.lineTo(x1 - 34, b - h - rh - 6); q.lineTo(x1 - 26, b - h - rh + 8); for (let x = x1 - 30, k = 0; x > x0 + 60; x -= 36, k++) q.quadraticCurveTo(x - 14, b - h - rh + (k % 2 ? 30 : 52), x - 36, b - h - rh + 16); q.closePath(); }, P.snow); fillPath(g, q => q.roundRect(x0 - 16, b - h - 4, x1 - x0 + 32, 9, 4), P.snow);
+  }
+  S.castleTexture = () => makeTexture(W, H, (g, w, h) => {                                 // the gate is in the middle (x = 750)
     const b = h - 14;
-    tower(g, 330, b, 92, 470, 130, ROOF2, { flag: 4, win: [[0, 50], [0, 130, .9]] });
-    tower(g, 590, b, 88, 420, 124, ROOF, { flag: 2, win: [[0, 46], [0, 124, .9]] });
-    tower(g, 455, b, 124, 540, 170, ROOF, { star: true, win: [[0, 54, 1.5], [-28, 160], [28, 160]] });
-    // main house
-    shaded(g, q => q.rect(196, b - 300, 508, 300), ...ST, 196, 704); battle(g, 198, 704, b - 300);
-    const r = rng(5); g.fillStyle = 'rgba(66,82,104,.17)'; for (let i = 0; i < 90; i++) { g.beginPath(); g.roundRect(206 + r() * 460, b - 284 + r() * 270, 14 + r() * 12, 6, 2); g.fill(); }
-    [270, 340, 560, 630].forEach(x => window_(g, x, b - 236, 28, 60)); [270, 630].forEach(x => window_(g, x, b - 118, 24, 48));
-    soft(g, [q => q.arc(450, b - 222, 34, 0, TAU)], ST[2], 3); soft(g, [q => q.arc(450, b - 222, 27, 0, TAU)], P.windowLit, 2.5); fillPath(g, star(450, b - 222, 22, 6, .5), 'rgba(90,70,54,.55)');
-    // side towers in front
-    tower(g, 160, b, 118, 330, 130, ROOF, { flag: 1, win: [[0, 50, 1.2], [0, 170, 1.1]] });
-    tower(g, 742, b, 118, 370, 136, ROOF2, { flag: 3, win: [[0, 54, 1.2], [0, 190, 1.1]] });
-    tower(g, 60, b, 74, 180, 84, ROOF2, { win: [[0, 44]] }); tower(g, 846, b, 74, 200, 88, ROOF, { win: [[0, 48]] });
-    [[110, 90, 22], [210, 60, 16], [330, 60, 14], [560, 64, 14], [690, 66, 18], [800, 80, 22]].forEach(([x, rx, ry]) => { fillPath(g, q => q.ellipse(x, h, rx, ry + 12, 0, Math.PI, 0), P.snowMid); fillPath(g, q => q.ellipse(x + rx * .2, h, rx * .76, ry + 7, 0, Math.PI, 0), P.snow); });
+    // far row: high towers behind the roofs, paler
+    tower(g, 236, b, 74, 590, 116, ROOF2, { win: [[0, 44], [0, 130]] }); tower(g, 400, b, 92, 690, 140, ROOF, { flag: 2, win: [[0, 50, 1.1], [0, 140]] }); tower(g, 600, b, 84, 640, 124, ROOF2, { win: [[0, 46], [0, 130]] });
+    tower(g, 1040, b, 86, 640, 130, ROOF, { win: [[0, 48], [0, 134]] }); tower(g, 1286, b, 76, 560, 112, ROOF2, { flag: 1, win: [[0, 44], [0, 126]] }); tower(g, 790, b, 128, 740, 176, ROOF, { star: true, win: [[0, 56, 1.5], [-30, 170], [30, 170], [0, 262, 1.1]] });
+    turret(g, 460, b - 520, 44, 76, 62, ROOF2, { win: [[0, 26, .8]] }); turret(g, 872, b - 560, 50, 84, 70, ROOF2, { win: [[0, 28, .8]] });
+    g.save(); g.globalCompositeOperation = 'source-atop'; const hz = g.createLinearGradient(0, 0, 0, h); hz.addColorStop(0, 'rgba(150,146,186,.16)'); hz.addColorStop(.6, 'rgba(150,146,186,.42)'); g.fillStyle = hz; g.fillRect(0, 0, w, h); g.restore();
+    // left: the great hall with five high windows between buttresses
+    wing(g, 96, 540, b, 300, 116, ROOF); [148, 232, 316, 400, 484].forEach(x => window_(g, x, b - 246, 42, 150)); [190, 274, 358, 442].forEach(x => { shaded(g, q => { q.moveTo(x - 10, b); q.lineTo(x - 8, b - 246); q.lineTo(x, b - 262); q.lineTo(x + 8, b - 246); q.lineTo(x + 10, b); q.closePath(); }, ...ST, x - 10, x + 10); fillPath(g, q => { q.moveTo(x - 10, b - 244); q.lineTo(x, b - 266); q.lineTo(x + 10, b - 244); q.closePath(); }, P.snow); });
+    // right: a covered bridge high up between two towers, a lower house under it
+    wing(g, 1000, 1400, b, 170, 74, ROOF2); [1050, 1230, 1300].forEach(x => window_(g, x, b - 118, 24, 48));
+    shaded(g, q => { q.moveTo(1196, b - 392); q.lineTo(1372, b - 392); q.lineTo(1372, b - 300); q.quadraticCurveTo(1284, b - 372, 1196, b - 300); q.closePath(); }, ...ST, 1196, 1372); shaded(g, q => { q.moveTo(1190, b - 390); q.lineTo(1206, b - 428); q.lineTo(1362, b - 428); q.lineTo(1378, b - 390); q.closePath(); }, ...ROOF, 1190, 1378); fillPath(g, q => q.roundRect(1202, b - 433, 164, 10, 5), P.snow); [1226, 1256, 1312, 1342].forEach(x => window_(g, x, b - 380, 15, 26));
+    // gatehouse in the middle
+    shaded(g, q => q.rect(560, b - 400, 380, 400), ...ST, 560, 940); battle(g, 562, 940, b - 400); const r = rng(5); g.fillStyle = 'rgba(66,82,104,.17)'; for (let i = 0; i < 86; i++) { g.beginPath(); g.roundRect(570 + r() * 330, b - 384 + r() * 370, 14 + r() * 12, 6, 2); g.fill(); }
+    soft(g, [q => q.arc(750, b - 288, 62, 0, TAU)], ST[1], 3); soft(g, [q => q.arc(750, b - 288, 51, 0, TAU)], P.windowLit, 2.5); g.strokeStyle = 'rgba(90,70,54,.55)'; g.lineWidth = 3; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; g.beginPath(); g.moveTo(750 + Math.cos(a) * 18, b - 288 + Math.sin(a) * 18); g.lineTo(750 + Math.cos(a) * 50, b - 288 + Math.sin(a) * 50); g.stroke(); } soft(g, [star(750, b - 288, 22, 8, .55)], P.gold, 2.4); [636, 864].forEach(x => window_(g, x, b - 306, 26, 62));
+    // front towers and turrets
+    tower(g, 552, b, 112, 480, 138, ROOF2, { flag: 4, win: [[0, 52, 1.2], [0, 178, 1.1], [0, 318]] }); tower(g, 948, b, 112, 520, 144, ROOF, { flag: 3, win: [[0, 54, 1.2], [0, 190, 1.1], [0, 336]] });
+    tower(g, 1160, b, 102, 500, 130, ROOF2, { win: [[0, 50, 1.1], [0, 220], [0, 330]] }); tower(g, 1408, b, 96, 450, 126, ROOF, { win: [[0, 50, 1.1], [0, 200], [0, 310]] }); tower(g, 78, b, 104, 400, 126, ROOF2, { win: [[0, 50, 1.1], [0, 180], [0, 290]] });
+    turret(g, 496, b - 330, 48, 86, 66, ROOF, { win: [[0, 28, .85]] }); turret(g, 1010, b - 300, 48, 86, 66, ROOF2, { win: [[0, 28, .85]] }); turret(g, 1452, b - 230, 46, 80, 62, ROOF2, { win: [[0, 26, .8]] }); turret(g, 128, b - 190, 44, 76, 60, ROOF, { win: [[0, 24, .8]] });
+    [[90, 90, 24], [230, 96, 18], [400, 100, 20], [548, 82, 20], [646, 40, 12], [856, 40, 12], [956, 84, 20], [1120, 110, 22], [1290, 90, 18], [1410, 84, 24]].forEach(([x, rx, ry]) => { fillPath(g, q => q.ellipse(x, h, rx, ry + 12, 0, Math.PI, 0), P.snowMid); fillPath(g, q => q.ellipse(x + rx * .2, h, rx * .76, ry + 7, 0, Math.PI, 0), P.snow); });
   });
+  // the frozen-edged lake (it lies in the ground) and the stone bridge over it; bridgeAt(s) = height of the road, s = 0 … 1
+  S.bridgeAt = s => (s <= 0 || s >= 1 ? 0 : 33 * (1 - Math.cos(TAU * s)));
+  S.lakeTexture = () => makeTexture(1040, 124, (g, w, h) => {
+    const shore = m => q => { q.moveTo(20 + m * 2, 8 + m * .6); q.lineTo(w - 20 - m * 2, 8 + m * .6); q.bezierCurveTo(w - 60 - m, 40, w - 6 - m * 2, 70, w - 70 - m * 2, h + 4); q.lineTo(70 + m * 2, h + 4); q.bezierCurveTo(6 + m * 2, 70, 60 + m, 40, 20 + m * 2, 8 + m * .6); q.closePath(); };
+    fillPath(g, shore(0), '#b9c7da'); g.save(); g.beginPath(); shore(9)(g); g.clip(); const s = g.createLinearGradient(0, 8, 0, h); s.addColorStop(0, '#a895b4'); s.addColorStop(.35, '#66709c'); s.addColorStop(1, '#33466f'); g.fillStyle = s; g.fillRect(0, 0, w, h);
+    const r = rng(27); [[140, 9], [240, 12], [420, 10], [560, 16], [690, 9], [830, 12], [930, 8]].forEach(([x, n]) => { for (let i = 0; i < n; i++) { fillPath(g, q => q.ellipse(x + (r() - .5) * 12, 16 + i * 8 + r() * 3, 5 + r() * 9, 1.7, 0, 0, TAU), `rgba(246,206,140,${.62 - i * .035})`); } });
+    g.strokeStyle = 'rgba(230,224,238,.35)'; g.lineWidth = 2; for (let i = 0; i < 34; i++) { const x = r() * w, y = 16 + r() * 104, l = 16 + r() * 46; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 3, x + l, y); g.stroke(); } [[330, 74, 40, 9], [742, 92, 48, 10], [170, 98, 30, 7]].forEach(([x, y, a, b]) => { fillPath(g, q => q.ellipse(x, y + 4, a, b, 0, 0, TAU), P.snowShade); fillPath(g, q => q.ellipse(x, y, a, b, 0, 0, TAU), P.snow); }); g.restore();
+  });
+  S.BRIDGE = [860, 236];                                                                    // 30 units of ground on both sides; the ground line is 146 below the top
+  S.bridgeTexture = () => makeTexture(860, 236, g => {
+    const X = 30, L = 800, Y = 146, top = x => Y - S.bridgeAt((x - X) / L), road = (q, d, back) => { for (let i = 0; i <= 80; i++) { const x = back ? X + L - i * 10 : X + i * 10; q.lineTo(x, top(x) + d); } }, lamp = (x, y) => { const f = g.createRadialGradient(x, y - 58, 2, x, y - 58, 40); f.addColorStop(0, 'rgba(255,208,130,.55)'); f.addColorStop(1, 'rgba(255,208,130,0)'); g.fillStyle = f; g.fillRect(x - 40, y - 98, 80, 80); shaded(g, q => q.rect(x - 10, y - 42, 20, 44), ...ST, x - 10, x + 10); soft(g, [q => q.roundRect(x - 8, y - 66, 16, 20, 3)], P.windowLit, 2.4); soft(g, [q => { q.moveTo(x - 13, y - 65); q.lineTo(x, y - 78); q.lineTo(x + 13, y - 65); q.closePath(); }, q => q.roundRect(x - 13, y - 47, 26, 7, 2)], ROOF[0], 2.4); fillPath(g, q => { q.moveTo(x - 9, y - 70); q.lineTo(x, y - 80); q.lineTo(x + 9, y - 70); q.quadraticCurveTo(x, y - 74, x - 9, y - 70); q.closePath(); }, P.snow); };
+    shaded(g, q => { q.moveTo(X, Y - 26); road(q, -26); road(q, 2, true); q.closePath(); }, ST[2], '#8ba0b3', '#4d6178', X, X + L); fillPath(g, q => { road(q, -31); road(q, -23, true); q.closePath(); }, P.snow); [40, 200, 360, 500, 660, 820].forEach(x => lamp(x, top(x)));
+    shaded(g, q => { road(q, -2); q.lineTo(X + L - 14, 232); q.lineTo(X + 14, 232); q.closePath(); }, ...ST, X, X + L); const r = rng(77); g.fillStyle = 'rgba(66,82,104,.2)'; for (let i = 0; i < 90; i++) { const x = X + 20 + r() * 740; g.beginPath(); g.roundRect(x, top(x) + 20 + r() * 80, 14 + r() * 10, 6, 2); g.fill(); }
+    [[150, 46], [290, 62], [430, 74], [570, 62], [710, 46]].forEach(([x, a]) => { const t = top(x) + 26, arch = m => q => { q.moveTo(x - a - m, 240); q.lineTo(x - a - m, t + a * .9); q.quadraticCurveTo(x - a - m, t - m, x, t - m); q.quadraticCurveTo(x + a + m, t - m, x + a + m, t + a * .9); q.lineTo(x + a + m, 240); q.closePath(); }; soft(g, [arch(7)], ST[1], 2.4); g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); arch(0)(g); g.fill(); g.restore(); });
+    fillPath(g, q => { road(q, -3); road(q, 13, true); q.closePath(); }, P.snowMid); fillPath(g, q => { road(q, -4); road(q, 5, true); q.closePath(); }, P.snow);
+  });
+  S.floatLampTexture = () => makeTexture(80, 70, g => { const f = g.createRadialGradient(40, 32, 2, 40, 32, 34); f.addColorStop(0, 'rgba(255,208,130,.6)'); f.addColorStop(1, 'rgba(255,208,130,0)'); g.fillStyle = f; g.fillRect(4, 0, 72, 66); soft(g, [q => { q.moveTo(28, 50); q.lineTo(26, 24); q.lineTo(54, 24); q.lineTo(52, 50); q.closePath(); }], P.windowLit, 2.4); soft(g, [q => q.ellipse(40, 51, 20, 5, 0, 0, TAU)], P.wood, 2.2); });
   S.gateTexture = () => makeTexture(150, 180, g => {                                       // the open gate in the middle of the castle
     const arch = (a, t) => q => { q.moveTo(75 - a, 176); q.lineTo(75 - a, t + a); q.quadraticCurveTo(75 - a, t + a * .3, 75, t); q.quadraticCurveTo(75 + a, t + a * .3, 75 + a, t + a); q.lineTo(75 + a, 176); q.closePath(); };
     shaded(g, arch(66, 6), ST[1], '#d2dce4', ST[0], 9, 141);
@@ -142,34 +172,8 @@ window.G = window.G || {};
     g.fillStyle = 'rgba(232,182,109,.75)'; [[44, 15, 4.5], [32, 20, 3], [30, 45, 3.4]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); });
   });
 
-  // ---------- the hall ----------
+  // ---------- things in the castle (rooms: art-school.js) ----------
   S.none = () => {};
-  S.hallSky = (g, w, h) => { g.fillStyle = '#4f6078'; g.fillRect(0, 0, w, h); };
-  S.hallWall = (g, w, h) => {
-    g.fillStyle = gradient(g, h, [[0, '#5a6c86'], [.6, '#7488a0'], [1, '#8b9db2']]); g.fillRect(0, 0, w, h);
-    const r = rng(33), bh = 36;
-    for (let y = 0, k = 0; y < h; y += bh, k++) for (let i = 0; i < 12; i++) { const x = i * 100 + (k % 2) * 50; wrap(w, o => { g.fillStyle = r() > .5 ? 'rgba(220,230,238,.05)' : 'rgba(40,54,74,.06)'; g.fillRect(o + x + 2, y + 2, 96, bh - 4); g.strokeStyle = 'rgba(48,62,84,.24)'; g.lineWidth = 1.6; g.strokeRect(o + x, y, 100, bh); }); }
-    [150, 450, 750, 1050].forEach((x, i) => {                                                 // tall windows with the evening sky
-      const f = (a, t, b) => q => { q.moveTo(x - a, b); q.lineTo(x - a, t + a); q.quadraticCurveTo(x - a, t + a * .25, x, t); q.quadraticCurveTo(x + a, t + a * .25, x + a, t + a); q.lineTo(x + a, b); q.closePath(); };
-      shaded(g, f(62, 24, 262), ST[1], '#ccd7e0', ST[0], x - 62, x + 62); soft(g, [f(48, 42, 254)], '#5c6494', 3);
-      g.save(); g.beginPath(); f(48, 42, 254)(g); g.clip(); const s = g.createLinearGradient(0, 42, 0, 254); s.addColorStop(0, '#3a4973'); s.addColorStop(.6, '#8f86ad'); s.addColorStop(1, '#dcbfb6'); g.fillStyle = s; g.fillRect(x - 60, 30, 120, 230);
-      for (let k = 0; k < 9; k++) fillPath(g, q => q.arc(x - 42 + r() * 84, 60 + r() * 90, 1 + r() * 1.4, 0, TAU), 'rgba(250,240,220,.8)');
-      fillPath(g, q => { q.moveTo(x - 60, 262); q.lineTo(x - 60, 220 - i % 2 * 10); q.lineTo(x - 20, 196 + i * 4); q.lineTo(x + 14, 222); q.lineTo(x + 40, 206); q.lineTo(x + 60, 224); q.lineTo(x + 60, 262); q.closePath(); }, '#aab2d0'); g.restore();
-      g.strokeStyle = ST[2]; g.lineWidth = 4; g.beginPath(); g.moveTo(x, 44); g.lineTo(x, 254); [116, 186].forEach(y => { g.moveTo(x - 48, y); g.lineTo(x + 48, y); }); g.stroke();
-      soft(g, [q => q.roundRect(x - 70, 256, 140, 12, 4)], ST[1], 2.5);
-    });
-    [300, 600, 900, 1200].forEach((X, i) => [X, X - w].forEach(x => {                         // a banner for every house
-      const c = S.HOUSES[i + 1].col; soft(g, [q => q.roundRect(x - 42, 34, 84, 8, 4)], P.wood, 2.5);
-      shaded(g, q => { q.moveTo(x - 34, 42); q.lineTo(x + 34, 42); q.lineTo(x + 34, 196); q.lineTo(x, 224); q.lineTo(x - 34, 196); q.closePath(); }, c[0], c[1], c[2], x - 34, x + 34);
-      g.strokeStyle = 'rgba(241,232,211,.6)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - 27, 44); g.lineTo(x - 27, 192); g.lineTo(x, 214); g.lineTo(x + 27, 192); g.lineTo(x + 27, 44); g.stroke(); emblem(g, i + 1, x, 118, 21);
-    }));
-    g.fillStyle = 'rgba(48,62,84,.3)'; g.fillRect(0, h - 26, w, 26); g.fillStyle = 'rgba(220,230,238,.2)'; g.fillRect(0, h - 29, w, 3);
-  };
-  S.hallFloor = (g, w, h) => {
-    g.fillStyle = gradient(g, h, [[0, '#a7b4c2'], [1, '#76879b']]); g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(60,76,98,.35)'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(0, 56); g.lineTo(w, 56); g.stroke(); for (let x = 0; x < w; x += 120) { g.beginPath(); g.moveTo(x + 60, 0); g.lineTo(x + 46, 56); g.moveTo(x, 56); g.lineTo(x - 22, h); g.stroke(); }
-    wrap(w, o => { g.beginPath(); g.moveTo(o, 56); g.lineTo(o - 22, h); g.stroke(); });
-  };
   S.pedestalTexture = () => makeTexture(150, 120, g => {
     shaded(g, q => { q.moveTo(36, 34); q.lineTo(114, 34); q.lineTo(108, 108); q.lineTo(42, 108); q.closePath(); }, ...ST, 36, 114); soft(g, [q => q.roundRect(22, 104, 106, 14, 4), q => q.roundRect(28, 24, 94, 13, 4)], ST[1], 2.5);
     shaded(g, q => q.roundRect(32, 9, 86, 18, 9), ...ROOF2, 32, 118); [32, 118].forEach(x => soft(g, [q => q.arc(x, 18, 4.5, 0, TAU)], P.gold, 2)); emblem(g, 3, 75, 72, 18);
@@ -236,5 +240,6 @@ window.G = window.G || {};
   // things the penguin wears: wand, neckerchief of a house (used by art-items.js via G.art.itemTexture)
   S.drawWand = g => { soft(g, [q => { q.moveTo(12.4, 60); q.lineTo(11.6, 18); q.lineTo(14.4, 18); q.lineTo(15.6, 60); q.closePath(); }], P.woodLit, 2.2); soft(g, [q => q.roundRect(11, 46, 6, 9, 2)], P.gold, 1.8); soft(g, [star(13, 13, 11)], P.gold, 2.4); };
   S.drawKerchief = (g, i) => { const c = S.HOUSES[i].col; shaded(g, q => { q.moveTo(6, 8); q.quadraticCurveTo(48, 20, 90, 8); q.quadraticCurveTo(80, 30, 58, 45); q.quadraticCurveTo(28, 34, 6, 8); q.closePath(); }, c[0], c[1], c[2], 6, 90); emblem(g, i, 56, 28, 9); };
+  S.kit = { star, window_, ST, ROOF, ROOF2, wrap };      // shared with art-school.js
   G.art.magic = S;
 })(window.G);

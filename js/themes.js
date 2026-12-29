@@ -160,18 +160,6 @@ window.G = window.G || {};
       ],
       front: { name: 'front', h: 90, bottom: 0, speed: 1.55, draw: L.front },
     },
-    school: {    // the hall of the castle
-      id: 'school', clear: '#4f6078',
-      sky: G.art.magic.hallSky, sun: { w: 8, h: 8, draw: G.art.magic.none, pos: () => [0, 0] },
-      layers: [
-        { name: 'clouds',    h: 8,   speed: 0, top: true, topGap: 0, draw: G.art.magic.none },
-        { name: 'mountains', h: 540, bottom: 100, speed: 1, draw: G.art.magic.hallWall },
-        { name: 'hills',     h: 8,   bottom: 100, speed: 0, draw: G.art.magic.none },
-        { name: 'trees',     h: 8,   bottom: 100, speed: 0, draw: G.art.magic.none },
-        { name: 'ground',    h: 120, bottom: 0,   speed: 1.0, draw: G.art.magic.hallFloor },
-      ],
-      front: { name: 'front', h: 8, bottom: 0, speed: 1, draw: G.art.magic.none },
-    },
     beach: {     // the South Sea: warm sky, turquoise water, palms and sand
       id: 'beach', clear: '#a6cfd8',
       sky: G.art.beach.sky, sun: { w: 520, h: 520, draw: G.art.beach.sun, pos: (vw, vh) => [vw / 2 + 120, vh * 0.66] },
@@ -197,4 +185,19 @@ window.G = window.G || {};
       front: { name: 'front', h: 90, bottom: 0, speed: 1.55, draw: S.front },
     },
   };
+  // rooms of the magic castle: one wall picture as wide as a background tile (it stands still with the room), one floor
+  const A = G.art.school, N = G.art.magic.none, room = (id, clear, wall, floor, h = 760) => ({
+    id, clear, free: true, sky: (g, w, hh) => { g.fillStyle = clear; g.fillRect(0, 0, w, hh); }, sun: { w: 8, h: 8, draw: N, pos: () => [0, 0] },
+    layers: [
+      { name: 'clouds',    h: 8, speed: 0, top: true, topGap: 0, draw: N },
+      { name: 'mountains', h, bottom: 100, speed: 1, follow: 0, draw: wall },
+      { name: 'hills',     h: 8, bottom: 100, speed: 0, draw: N },
+      { name: 'trees',     h: 8, bottom: 100, speed: 0, draw: N },
+      { name: 'ground',    h: 120, bottom: 0, speed: 1, draw: floor },
+    ],
+    front: { name: 'front', h: 8, bottom: 0, speed: 1, draw: N },
+  });
+  Object.assign(G.themes, { school: room('school', '#4a5876', A.hallWall, A.hallFloor), stairs: room('stairs', '#46536f', A.stairWall, A.hallFloor, 1000), library: room('library', '#4b4a5e', A.libraryWall, A.woodFloor),
+    classroom: room('classroom', '#54617c', A.classWall, A.woodFloor), cellar: room('cellar', '#3c4a58', A.cellarWall, A.hallFloor) });
+  G.themes.common = [1, 2, 3, 4].map(i => room('common' + i, A.commonClear(i), A.commonWall(i), A.woodFloor));
 })(window.G);

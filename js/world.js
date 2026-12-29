@@ -34,6 +34,7 @@ window.G = window.G || {};
 
     // Swap the whole background. Textures are cached per theme, so switching back is instant.
     function loadTheme(t) {
+      if (theme && theme !== t && theme.free) freeTheme(theme);
       theme = t;
       root.children.slice().forEach(c => { if (c !== heroSlot) root.remove(c); });
       layers = []; order = 0; camY = 0; camera.bottom = 0; camera.top = viewH; camera.updateProjectionMatrix();
@@ -47,11 +48,13 @@ window.G = window.G || {};
       layout();
     }
 
+    // rooms with big pictures (castle) give the memory of their background back when the penguin leaves
+    function freeTheme(t) { if (!t || !t._tex) return; Object.values(t._tex).forEach(x => x.dispose()); t._tex = null; }
     function layout() {
       if (!theme) return;
       sky.scale.set(viewW + 4, viewH + 4, 1); sky.position.set(0, viewH / 2 + camY, 0);
       const [sx, sy] = theme.sun.pos(viewW, viewH); sun.position.set(sx, sy + camY, 0);
-      layers.forEach(l => { l.mesh.position.set(0, (l.top ? viewH - l.h / 2 - (l.topGap ?? 20) : l.bottom + l.h / 2) + camY * (FOLLOW[l.name] || 0), 0); });
+      layers.forEach(l => { l.mesh.position.set(0, (l.top ? viewH - l.h / 2 - (l.topGap ?? 20) : l.bottom + l.h / 2) + camY * (l.follow ?? FOLLOW[l.name] ?? 0), 0); });
     }
     function resize() {
       const w = innerWidth, h = G.stageH(), aspect = w / h; renderer.domElement.style.height = h + 'px'; document.body.classList.toggle('padStrip', h < innerHeight);

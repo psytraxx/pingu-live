@@ -4,7 +4,7 @@
 window.G = window.G || {};
 (function (G) {
   const PLACES = { ice: 'Eiswelt', sea: 'Meer', city: 'Stadt', igloo: 'Haus', seahouse: 'Unterwasserhaus', foyer: 'Kino', saal: 'Kino', airport: 'Flugplatz', terminal: 'Flughafen', flight: 'Flugzeug', petshop: 'Haustierladen',
-    beach: 'Südsee', forest: 'Wald', observatory: 'Sternwarte', woodmtn: 'Waldberg', trainride: 'Zug', moon: 'Mond', magic: 'Zauberschule', school: 'Schloss', welcome: 'Startbild' };
+    beach: 'Südsee', forest: 'Wald', observatory: 'Sternwarte', woodmtn: 'Waldberg', trainride: 'Zug', moon: 'Mond', magic: 'Zauberschule', school: 'Grosse Halle', stairs: 'Treppenhaus', library: 'Bibliothek', classroom: 'Klassenzimmer', cellar: 'Tränkekeller', common: 'Gemeinschaftsraum', welcome: 'Startbild' };
   const CLOTHES = ['hat', 'scarf', 'boots', 'pack1', 'pack2', 'case1', 'case2', 'wand', 'tuch1', 'tuch2', 'tuch3', 'tuch4'];
   const SEND_MS = 66, DELAY = 130, AWAY_MS = 60000;
   const $ = id => document.getElementById(id), tag = $('mateTag'), chip = $('duoBtn'), chipText = $('duoText');

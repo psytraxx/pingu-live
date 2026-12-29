@@ -72,9 +72,9 @@ G.CONFIG = {
   MOONSTONE_MINUTES: 10,     // on the moon: never more than one moonstone, the next one appears this long after the last one was picked up (real time)
   TREASURE_BEAR_X: 697, TREASURE_PAUSE_SECONDS: 600,   // the polar bear with the riddle (between the train and the iceberg); pause after a treasure was found
   DEER_X: 852, OWL_X: 1002, PHOTO_COINS: 10, PARCEL_COINS: 10,   // photo hunt and parcel post (quests.js): the two animals between the polar bear and the iceberg, coins per job
-  // the magic school (scene-magic.js): places outside, places in the hall, how high the broom flies
-  MAGIC_LENGTH: 3300, MAGIC_BARREL_X: 960, MAGIC_CRYSTAL_X: 1165, CASTLE_X: 1760, BROOM_X: 2430, MAGIC_BALLS_X: 2860, FLY_TOP: 880, FLY_CAM: 680,
-  HALL2_LENGTH: 1950, HALL2: { door: 130, hat: 450, books: 790, shop: 1180, brew: 1620 },
+  // the magic school: places outside (scene-magic.js: lake with bridge, castle, flying field), how high the broom flies, rooms in the castle (scene-school.js)
+  MAGIC_LENGTH: 5500, MAGIC_BARREL_X: 960, MAGIC_CRYSTAL_X: 1165, LAKE_X: 1800, CASTLE_X: 3080, BROOM_X: 4080, FIELD_RINGS: [[4420, 330], [4700, 520], [4980, 380], [5200, 640], [4560, 740]], MAGIC_BALLS_X: 5200, FLY_TOP: 880, FLY_CAM: 680,
+  STAIR_WAIT: 11, STAIR_TURN: 2.4,      // stairwell: seconds until the stairs turn by themselves, seconds for one turn
   POTION_SECONDS: 120, FLITZ_COINS: 5, FLITZ_PAUSE: 12,   // how long a potion works (play time); coins for catching the winged ball, seconds until it is back
   WELCOME_SPEED: 90,         // gentle scroll on the welcome screen (loops)
 };

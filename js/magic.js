@@ -39,17 +39,17 @@ window.G = window.G || {};
   $('brewClose').addEventListener('click', closeBrew);
 
   // ---------- Zwirbel, the talking hat: three questions, then one of four houses ----------
-  const ASKS = [['Was machst du am liebsten?', [['Andere zum Lachen bringen', 1], ['Jemandem helfen', 3], ['Geschichten ausdenken', 4], ['Neue Orte entdecken', 2]]],
-    ['Welcher Moment ist der schönste?', [['Wenn alles still ist und schneit', 3], ['Wenn der Himmel bunt leuchtet', 2], ['Wenn die Sonne aufgeht', 1], ['Wenn der Mond scheint', 4]]],
-    ['Was nimmst du mit auf eine Reise?', [['Ein leeres Buch zum Malen', 4], ['Ein Fernrohr', 2], ['Eine warme Decke für alle', 3], ['Lustige Lieder', 1]]]];
-  let hatOpen = false, step = 0, votes = [];
+  const ASKS = [['Was ist dir am wichtigsten?', [['Mutig sein', 2], ['Ganz viel wissen', 4], ['Für andere da sein', 3], ['Meine Ziele erreichen', 1]]],
+    ['Eine Tür ist verschlossen. Was tust du?', [['Ich lese nach, wie sie aufgeht', 4], ['Ich finde einen schlauen Trick', 1], ['Ich klettere durchs Fenster', 2], ['Ich probiere geduldig alle Schlüssel', 3]]],
+    ['Ein Freund hat Angst im Dunkeln. Und du?', [['Ich bleibe immer bei ihm', 3], ['Ich gehe mutig voraus', 2], ['Ich mache einen guten Plan', 1], ['Ich erkläre die Geräusche', 4]]]];
+  let hatPic = '', hatOpen = false, step = 0, votes = [];
   function options(list) { const box = $('hatOpts'); box.textContent = ''; list.forEach(([t, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', () => { if (ready()) fn(); }); box.append(b); }); (box.firstChild || $('hatClose')).focus({ preventScroll: true }); }
-  function ask(n) { step = n; if (!n) votes = []; const [q, a] = ASKS[n]; $('hatText').textContent = (n ? 'Hmm, hmm! ' : 'Setz mich auf, und ich finde dein Haus. ') + q; options(a.map(([t, h]) => [t, () => { votes.push(h); G.music.fx('ding'); if (n < 2) ask(n + 1); else choose(); }])); }
+  function ask(n) { step = n; if (!n) { votes = []; $('hatImg').src = hatPic; } const [q, a] = ASKS[n]; $('hatText').textContent = (n ? 'Hmm, hmm! ' : 'Setz mich auf, und ich finde dein Haus. ') + q; options(a.map(([t, h]) => [t, () => { votes.push(h); G.music.fx('ding'); if (n < 2) ask(n + 1); else choose(); }])); }
   function choose() {
     const n = [0, 0, 0, 0, 0]; votes.forEach(v => n[v]++); const h = votes.reduce((b, v) => (n[v] > n[b] ? v : b), votes[0]);
-    G.state.setHouse4(h); G.music.fx('magic'); $('hatText').textContent = 'Jetzt weiss ich es! Du bist ' + HOUSES[h].like + '. Dein Haus ist ' + HOUSES[h].name + '! Das Halstuch ist für dich.'; options([]);
+    G.state.setHouse4(h); G.music.fx('magic'); $('hatText').textContent = 'Du bist ' + HOUSES[h].like + '! Dein Haus ist ' + HOUSES[h].name + ', das Haus für ' + HOUSES[h].virtue + '. Dein Wappentier: ' + HOUSES[h].animal + '. Das Halstuch ist für dich, und dein Gemeinschaftsraum ist oben im Turm.'; $('hatImg').src = G.art.school.crestTexture(h).image.toDataURL(); options([]);
   }
-  M.openHat = () => { if (G.ui.modal) return; hatOpen = true; win('hat', true); if (!$('hatImg').src) $('hatImg').src = A.hatTexture().image.toDataURL(); const h = G.state.house4;
+  M.openHat = () => { if (G.ui.modal) return; hatOpen = true; win('hat', true); $('hatImg').src = hatPic = hatPic || A.hatTexture().image.toDataURL(); const h = G.state.house4;
     if (h) { $('hatText').textContent = 'Willkommen zurück, Haus ' + HOUSES[h].name + '! Soll ich nochmals nachdenken?'; options([['Ja, frag mich nochmals', () => ask(0)], ['Nein, ich bleibe', closeHat]]); } else ask(0); };
   function closeHat() { if (!ready()) return; hatOpen = false; win('hat', false); }
   $('hatClose').addEventListener('click', closeHat);
@@ -63,7 +63,7 @@ window.G = window.G || {};
   });
 
   // ---------- wand ----------
-  M.canCast = () => { if (G.state.items.wand > 0) return true; G.scenes.toast('Kauf zuerst einen Zauberstab im Schloss', 3000); return false; };
+  M.canCast = () => { if (G.state.items.wand > 0) return true; G.scenes.toast('Kauf zuerst einen Zauberstab bei Zottel im Klassenzimmer', 3000); return false; };
   // little stars that rise and fade: M.sparkle(x, y, how many, spread) in world units
   const live = []; let tex = null;
   M.sparkle = (x, y, n = 12, r = 60) => { const w = G.debug.world; tex = tex || A.starTexture(); for (let i = 0; i < n && live.length < 90; i++) { const m = w.addProp(new THREE.Mesh(new THREE.PlaneGeometry(28, 28), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })), true); live.push({ m, x: x + (Math.random() - .5) * 2 * r, y: y + (Math.random() - .5) * r, v: 20 + Math.random() * 50, t: -Math.random() * .4, s: .5 + Math.random() * .8 }); } };
