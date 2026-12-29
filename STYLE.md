@@ -235,5 +235,5 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 - Knopf „Chat“ unter „Zu zweit“, nur wenn verbunden (Taste T, Esc schliesst). Höchstens 80 Zeichen, jede Nachricht mit dem Namen davor, nichts wird gespeichert. Neue Nachrichten erscheinen 6 s unter dem Knopf (`js/chat-ui.js`, Nachricht `{k:"chat", t}`).
 
 ## Häuser beim Zu zweit
-- Host wohnt bei `IGLOO_X`, der Gast ein Haus weiter (`js/home.js`); dafür wird nur die Eiswelt grösser (Berg und Holz rücken nach rechts). Über beiden Häusern steht der Name. Man kann das andere Haus besuchen: ansehen ja, Werkbank und Kiste nein. Die Mini-Häuser stehen zwischen den Häusern, jeder sieht seine eigenen.
+- Host wohnt bei `IGLOO_X`, der Gast ein Haus weiter (`js/home.js`); dafür wird nur die Eiswelt grösser (Berg und Holz rücken nach rechts). Über beiden Häusern steht der Name. Man kann das andere Haus besuchen: ansehen ja, Werkbank und Kiste nein. Zwischen den Häusern stehen die Mini-Häuser beider; die Küken des anderen folgen seinem Pinguin oder warten bei seinen Mini-Häusern (`G.Followers` mit eigener Quelle). Ändert sich, was die Geräte austauschen, `VERSION` in `js/home.js` erhöhen.
 - Neue Einrichtung oder Farben fürs Haus müssen über `G.state.furniture` / `G.state.colors` laufen, dann erscheinen sie auch beim Besuch.

@@ -13,7 +13,7 @@ window.G = window.G || {};
   G.Mate = function (world, hero) {
     const SC = G.CONFIG.HERO_SCALE;
     let h = null, g = null, look = null, buf = [], clockOff = null, place = null, away = false, paused = false;
-    let sentAt = 0, sentLook = '', awaySince = 0, wasAir = false, px = 0;
+    let shown = null, sentAt = 0, sentLook = '', awaySince = 0, wasAir = false, px = 0;
 
     // ---------- sending ----------
     const room = () => { const c = G.scenes.current; return c ? { s: c.id, b: c.sub ? c.sub() : 0 } : { s: 'welcome', b: 0 }; };
@@ -25,7 +25,7 @@ window.G = window.G || {};
       if (now - sentAt < SEND_MS) return; sentAt = now;
       const st = hero.state, r = room(), rd = v => Math.round(v * 100) / 100;
       G.net.send({ k: 'p', t: Math.round(now), s: r.s, b: r.b, x: rd(hero.rig.position.x * SC + world.camX), y: rd(hero.rig.position.y * SC), r: rd(hero.rig.rotation.z), f: hero.rig.scale.x >= 0 ? 1 : -1,
-        m: r.s === 'sea' ? 1 : st.slide != null ? 2 : 0, a: st.grounded ? 0 : 1, v: Math.round(st.vy), d: st.dance ? 1 : 0, z: G.paused ? 1 : 0 });
+        m: r.s === 'sea' ? 1 : st.slide != null ? 2 : 0, a: st.grounded ? 0 : 1, v: Math.round(st.vy), d: st.dance ? 1 : 0, z: G.paused ? 1 : 0, gr: Math.round(st.ground || 0), hy: Math.round(st.y) });
     }
     G.state.on(() => { if (G.net.status === 'on') sendLook(); });
 
@@ -38,7 +38,7 @@ window.G = window.G || {};
     }
     function takePose(d, now) {
       if (!Object.prototype.hasOwnProperty.call(PLACES, d.s)) return;
-      const p = { t: num(d.t, 0, 1e13), x: num(d.x, -2000, 20000), y: num(d.y, -500, 5000), r: num(d.r, -7, 7), f: d.f < 0 ? -1 : 1, m: num(d.m, 0, 2) | 0, a: !!d.a, v: num(d.v, -5000, 5000), d: !!d.d }, key = d.s + '/' + (num(d.b, 0, 99) | 0);
+      const p = { t: num(d.t, 0, 1e13), x: num(d.x, -2000, 20000), y: num(d.y, -500, 5000), r: num(d.r, -7, 7), f: d.f < 0 ? -1 : 1, m: num(d.m, 0, 2) | 0, a: !!d.a, v: num(d.v, -5000, 5000), d: !!d.d, gr: num(d.gr, -500, 1000), hy: num(d.hy, -2000, 3000) }, key = d.s + '/' + (num(d.b, 0, 99) | 0);
       paused = !!d.z;
       if (!place || place.key !== key) { place = { id: d.s, key }; buf = []; }          // they went somewhere else: no gliding from the old spot
       const o = now - p.t; clockOff = clockOff === null || o < clockOff ? o : clockOff + (o - clockOff) * 0.01;   // the two clocks differ: take the fastest message as the reference
@@ -84,7 +84,7 @@ window.G = window.G || {};
       // the water surface depends on the screen height: on a flat screen the friend may be higher than the picture, keep them visible
       const y = p.m === 1 ? Math.min(p.y, world.viewH - 110) : p.y;
       g.position.set(x / SC, y / SC, 0);
-      return { x, y };
+      return { x, y, p };
     }
     // the name stays on the screen: if the friend is outside the picture it waits at the edge and points to them
     function label(at) {
@@ -102,8 +102,23 @@ window.G = window.G || {};
       if (t !== chipNow) { chipNow = t; chipText.textContent = t; chip.setAttribute('aria-label', 'Zu zweit spielen (Taste G): ' + t); }
       chip.classList.toggle('live', s === 'on' && !!n && !away);
     }
+    // the friend's chicks follow the friend's penguin (same code as the own ones)
+    const rig = { position: { x: 0, y: 0 }, rotation: { z: 0 }, scale: { x: 1 } }, state = { y: 0, ground: 0, grounded: true, slide: null, dance: false };
+    const chicks = G.Followers(world, { rig, state }, {
+      get here() { return !!shown; },
+      get n() { const f = G.home.friend; return f ? f.chicks.length : 0; }, get list() { const f = G.home.friend; return f ? f.chicks : []; },
+      get stay() { const f = G.home.friend; return !!(f && f.stay); }, miniX: i => G.home.miniX(i, true),
+    });
     function frame(dt) {                                  // called every frame, also while a window is open or the game is paused
-      if (G.net.status !== 'on') return;
+      shown = null; update(dt);
+      if (shown) {
+        rig.position.x = g.position.x; rig.position.y = g.position.y; rig.rotation.z = h.rig.rotation.z; rig.scale.x = h.rig.scale.x;
+        Object.assign(state, { y: shown.hy, ground: shown.gr, grounded: !shown.a, slide: shown.m === 2 ? 0.5 : null, dance: shown.d });
+      }
+      if (!G.paused) chicks.update(dt);
+    }
+    function update(dt) {
+      if (G.net.status !== 'on') { if (g) g.visible = false; return; }
       const now = performance.now(); sendLook(); sendPose(now);
       if (!look || !place) return;
       away = G.net.silent;                                // tab hidden or device asleep: the line is still there but nothing arrives
@@ -112,7 +127,7 @@ window.G = window.G || {};
       if (here && !g) build();
       if (g) g.visible = !!here; tag.hidden = !here;
       where = look.name + ': ' + PLACES[place.id];
-      if (here) { const at = draw(dt, now); label(at); const x = at.x, edge = world.viewW / 2; where = x < -edge ? '← ' + look.name : x > edge ? look.name + ' →' : look.name + ' ist hier'; }
+      if (here) { const at = draw(dt, now); shown = at.p; label(at); const x = at.x, edge = world.viewW / 2; where = x < -edge ? '← ' + look.name : x > edge ? look.name + ' →' : look.name + ' ist hier'; }
       if (away || paused) where = look.name + ': Pause';
       showChip();
     }

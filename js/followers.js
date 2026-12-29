@@ -5,7 +5,9 @@
 window.G = window.G || {};
 (function (G) {
   const MAX = 5, MINI = 0.5, STEP = 56, GAP = 66, EDGE = 34, SWIM = 68, SWIM_HERO = 86, BIN = 4;     // world units: chick to chick, penguin to chick, world edge, the same under water, size of a trail cell
-  G.Followers = function (world, hero) {
+  // whose chicks: the own ones (saved game) or the friend's (home.js). here: that penguin is in the same place
+  const OWN = { get here() { return true; }, get n() { return G.state.activeChicks(); }, get list() { return G.state.chickList; }, get stay() { return G.state.chicksStay; }, miniX: i => G.home.miniX(i) };
+  G.Followers = function (world, hero, src = OWN) {
     const slot = world.heroSlot, SC = G.CONFIG.HERO_SCALE;
     const chicks = [];                                           // { sig, g, h (mini hero), x, y, init, face, mode }
     let hist = [], t = 0, lastX = 0, lastScene = null, row = null, idle = 0;     // row = world x of the left end of the row
@@ -51,33 +53,33 @@ window.G = window.G || {};
     function build(i, data) {
       const g = new THREE.Group(); g.scale.setScalar(MINI); g.visible = false; slot.add(g);
       // all chicks are drawn just behind the penguin (and in front of the scenery); the nearer chick in front
-      const h = G.Hero(g, { gender: data.g, acc: data.acc, base: slot.renderOrder - 0.25 - i * 0.04, zs: 0.004 });
+      const h = G.Hero(g, { gender: data.g, acc: data.acc, base: slot.renderOrder - (src === OWN ? 0.25 : 0.27) - i * 0.04, zs: 0.004 });
       h.state.phase = i * 1.3; h.state.t = i * 0.7;            // not all in step
       return { sig: data.g + data.acc, g, h, x: 0, y: 0, vx: 0, vy: 0, init: false, face: 1 };
     }
     function update(dt) {
       t += dt;
-      const cur = G.scenes.current, n = G.state.activeChicks(), list = G.state.chickList;
-      const on = n > 0 && cur && cur.hud;
+      const cur = G.scenes.current, n = src.n, list = src.list, waits = src.stay;
+      const on = n > 0 && cur && cur.hud && src.here;
       const st = hero.state, swim = !!cur && cur.id === 'sea', slide = st.slide != null, camX = world.camX;
       const X = hero.rig.position.x * SC + camX, Y = hero.rig.position.y * SC;      // the penguin in world units
       if (Math.abs(X - lastX) > 500 || (cur && cur.id) !== lastScene) { hist = []; trail = new Map(); lastG = null; row = null; idle = 0; chicks.forEach(c => { if (c) c.init = false; }); lastScene = cur && cur.id; }   // new place: start again next to the penguin
       const moving = Math.abs(X - lastX) > 20 * dt; lastX = X;
       hist.push({ t, y: st.y || 0 }); while (hist.length > 2 && hist[1].t < t - 2) hist.shift();
       if (!swim) { if (st.grounded || slide) note(X, st.ground || 0); else lastG = null; }
-      const stay = G.state.chicksStay && cur && cur.id === 'ice' && G.iceCam != null;
-      if (on && !G.state.chicksStay && !swim) moveRow(X, n, dt, moving);
+      const stay = waits && cur && cur.id === 'ice' && G.iceCam != null;
+      if (on && !waits && !swim) moveRow(X, n, dt, moving);
       const swimmers = [];
       for (let i = 0; i < MAX; i++) {
         let c = chicks[i]; const data = i < n ? list[i] : null;
         if (c && (!data || c.sig !== data.g + data.acc)) { slot.remove(c.g); chicks[i] = c = null; }
         if (!data) continue;
         if (!c) c = chicks[i] = build(i, data);
-        const show = on && (!G.state.chicksStay || stay);
-        c.g.visible = show; if (!show) { c.init = false; if (!G.state.chicksStay) row = null; continue; }
+        const show = waits ? n > 0 && !!stay : on;          // waiting chicks are there whether their penguin is or not
+        c.g.visible = show; if (!show) { c.init = false; if (!waits) row = null; continue; }
         const m = c.h.state, rig = c.h.rig;
-        if (G.state.chicksStay) {                                              // waiting in front of the mini igloo
-          const tx = (G.home.miniX(i) - G.iceCam) / SC, ty = G.groundTop / SC - 6;
+        if (waits) {                                                           // waiting in front of the mini igloo
+          const tx = (src.miniX(i) - G.iceCam) / SC, ty = G.groundTop / SC - 6;
           c.g.position.set(tx, ty, 0); c.h.setDance(false); c.h.update(dt, 0, false, 0); rig.position.set(0, -G.groundTop / SC + rig.position.y); rig.rotation.z = 0; c.init = false; row = null;
           continue;
         }

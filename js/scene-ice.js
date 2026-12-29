@@ -172,7 +172,7 @@ window.G = window.G || {};
 
   // ---------- ice world ----------
   // the friend's house and the two name signs (only while playing together)
-  let other = null, otherSig = '', signs = [], grown = 0;
+  let other = null, otherSig = '', otherMinis = [], signs = [], grown = 0;
   function signTexture(name) {
     return makeTexture(260, 56, g => {
       g.font = '34px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -184,7 +184,12 @@ window.G = window.G || {};
   function neighbours(world, camX) {
     const f = G.home.friend, names = f ? [G.state.name || 'Ich', G.home.who()] : [];
     const sig = f ? f.sig : '';
-    if (sig !== otherSig) { otherSig = sig; if (other) other.dispose(); other = f ? G.home.as(() => G.Igloo(world)) : null; }
+    if (sig !== otherSig) {
+      otherSig = sig; if (other) other.dispose(); otherMinis.forEach(m => world.removeProp(m));
+      other = f ? G.home.as(() => G.Igloo(world)) : null;
+      otherMinis = f ? G.home.as(() => Array.from({ length: Math.min(5, f.i.home) }, () => prop(world, 72, 54, G.art.itemTexture('home')))) : [];
+    }
+    otherMinis.forEach((m, i) => m.position.set(G.home.miniX(i, true) - camX, world.groundY - 8 + 27, 0));
     [0, 1].forEach(i => {
       let s = signs[i];
       if (s && s.name !== names[i]) { world.removeProp(s.m); s = signs[i] = null; }
@@ -193,7 +198,7 @@ window.G = window.G || {};
     });
     if (other) other.update(G.home.theirs(), camX);
   }
-  function dropNeighbours(world) { if (other) other.dispose(); signs.forEach(s => s && world.removeProp(s.m)); other = null; otherSig = ''; signs = []; }
+  function dropNeighbours(world) { if (other) other.dispose(); signs.forEach(s => s && world.removeProp(s.m)); otherMinis.forEach(m => world.removeProp(m)); other = null; otherMinis = []; otherSig = ''; signs = []; }
   let stationM = null, heroX = 0, sliding = false, slideKind = 'hole', slideProp = null, trampProp = null, homeProps = [], stayProps = [], slideV = 0, igloo = null, berg = null, mountain = null, hole = null, citySign = null, lastCam = 0, spots = [], logs = [], stoneProps = [], logTex = null, prevFloor = 0;
   const holeCx = C.POOL_X + C.POOL_W / 2;
   function enterHole(ctx) { ctx.hero.setSlide(null); sliding = false; G.scenes.prompt(''); ctx.transition('sea', { vx: 120 }); }
