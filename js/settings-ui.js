@@ -16,6 +16,8 @@ window.G = window.G || {};
   function resume() { G.paused = false; G.ui.modal = false; $('pause').hidden = true; G.input.useQueued = false; G.input.jumpQueued = false; if (G.music && G.music.resume) G.music.resume(); }
   $('pauseBtn').addEventListener('click', pause);
   $('pauseResume').addEventListener('click', resume);
+  // "Spiel beenden": back to the start screen. A two-player connection is closed; the saved game stays.
+  $('quitBtn').addEventListener('click', () => { if (G.scenes.busy) return; $('quitBtn').blur(); hide(); if (G.net && G.net.status !== 'off') G.net.leave(); G.scenes.prompt(''); G.scenes.go('welcome'); });
   addEventListener('keydown', e => { if (G.paused && (e.code === 'Escape' || e.code === 'KeyP' || e.code === 'Enter')) { e.preventDefault(); resume(); } else if (!G.paused && e.code === 'KeyP' && !G.ui.modal && G.scenes.current && G.scenes.current.hud) pause(); });
   G.settings = { open: show, close: hide };
 })(window.G);

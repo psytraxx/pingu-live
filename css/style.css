@@ -190,7 +190,7 @@ body::after { opacity: .2 !important; }
 #settingsBtn { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; }
 #settings #pauseBtn { position: static; justify-content: center; font-size: 1.1rem; padding: 12px 18px; }
 #settings .panel { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
-#settings #resetBtn, #settings #muteBtn, #settings #pauseBtn, #settings #xmasBtn { position: static; justify-content: center; font-size: 1.1rem; padding: 12px 18px; }
+#settings #resetBtn, #settings #muteBtn, #settings #pauseBtn, #settings #xmasBtn, #settings #quitBtn { position: static; justify-content: center; font-size: 1.1rem; padding: 12px 18px; }
 #reset .row button { min-height: 56px; }
 #resetYes { background: #c9776b; color: #fff; }
 .chestRow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
@@ -250,22 +250,38 @@ body.xmas #hud, body.xmas .chip, body.xmas .pad { z-index: 8; }
 #iglu #igluArrange { position: static; display: block; width: 100%; margin: 8px 0; padding: 12px 18px; justify-content: center; font-size: 1.1rem; }
 
 /* two players: start-screen button, chip, window, name above the friend */
-#startDuo { min-height: 48px; padding: .3em 1.4em .2em; border-radius: 999px; font: 400 clamp(20px, 3.4vw, 28px)/1 "Bebas Neue", "Baloo 2", sans-serif; letter-spacing: .1em; color: #f1e8d3; background: rgba(24,36,42,.6); border: 2px solid rgba(241,232,211,.6); cursor: pointer; touch-action: manipulation; }
+#startDuo { min-height: 48px; padding: .3em 1.4em .2em; border-radius: 999px; font: 400 clamp(20px, 3.4vw, 28px)/1 "Bebas Neue", "Baloo 2", sans-serif; letter-spacing: .1em; cursor: pointer; touch-action: manipulation; }
 #startDuo:hover { background: rgba(40,58,66,.85); }
 #startDuo:focus-visible { outline: 4px dashed #fff; outline-offset: 4px; }
 #duoBtn { top: max(108px, calc(env(safe-area-inset-top) + 96px)); display: flex; align-items: center; gap: 6px; max-width: 46vw; }
 #duoBtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
-#duoBtn svg { flex: none; width: 27px; height: 18px; fill: #4b5a69; stroke: #f1e8d3; stroke-width: 1; } #duoBtn svg .in { fill: #eef0ea; stroke: none; }
-#duoBtn.live { background: rgba(79,143,111,.88); }
 #mateTag { position: fixed; transform: translate(-50%, -100%); padding: 5px 12px 3px; border-radius: 999px; background: rgba(24,36,42,.72); border: 2px solid rgba(232,182,109,.85); color: #f1e8d3; font: 400 18px/1 "Bebas Neue", "Baloo 2", sans-serif; letter-spacing: .06em; white-space: nowrap; pointer-events: none; }
 #mateTag[hidden], #duo [hidden] { display: none; }
 #duo .panel button { width: 100%; margin-top: 12px; }
-#duo .joinRow { display: flex; gap: 10px; margin-top: 12px; }
-#duo .joinRow button { margin-top: 0; flex: 1 1 0; min-width: 0; }
-#duoCode { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 4px 8px; text-align: center; border-radius: 12px; border: 2px solid rgba(241,232,211,.5); background: rgba(24,36,42,.6); color: #f1e8d3; font: 400 28px/1 "Bebas Neue", "Baloo 2", sans-serif; letter-spacing: .16em; text-transform: uppercase; outline: none; }
+#duo .duoWays { display: flex; align-items: stretch; gap: 8px; margin-top: 6px; }
+#duo .duoWay { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 10px 12px 12px; border-radius: 14px; background: rgba(241,232,211,.07); border: 2px solid rgba(232,182,109,.4); }
+#duo .duoWay h3 { margin: 0; font: 400 26px/1.1 "Bebas Neue", "Baloo 2", sans-serif; letter-spacing: .08em; color: #e8b66d; }
+#duo .duoWay button { margin-top: auto; }
+#duo .duoWay p { margin: 6px 0 12px; }
+#duo .duoOr { align-self: center; margin: 0; font-size: 15px; opacity: .75; }
+@media (max-width: 480px) { #duo .duoWays { flex-direction: column; } }
+#duoCode { width: 100%; min-width: 0; min-height: 52px; margin-top: 8px; padding: 4px 8px; text-align: center; border-radius: 12px; border: 2px solid rgba(241,232,211,.5); background: rgba(24,36,42,.6); color: #f1e8d3; font: 400 28px/1 "Bebas Neue", "Baloo 2", sans-serif; letter-spacing: .16em; text-transform: uppercase; outline: none; }
 #duoCode:focus { border-color: #e8b66d; }
 #duoShow { font: 400 72px/1 "Bebas Neue", "Baloo 2", sans-serif !important; letter-spacing: .18em; padding-left: .18em; color: #e8b66d; user-select: text; -webkit-user-select: text; }
 #duoError { color: #f0b3a8; }
-#duoError:not([hidden]) ~ [data-view="menu"] > p { display: none; }
 .startRow { display: flex; flex-direction: column; align-items: center; gap: 2vh; }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { #welcome { padding-top: 10px; gap: 8px; } #welcome .title { font-size: clamp(48px, 22vh, 90px); } .startRow { flex-direction: row; gap: 18px; } #welcome .big-btn { font-size: 28px; min-height: 52px; } #startDuo { font-size: 22px; } }
+#duo .panel { width: min(600px, 100%); }
+#duo .duoWay #duoJoin { margin-top: 10px; }
+@media (max-height: 420px) { #duo .panel { padding: 10px 14px 12px; } #duo .panel h2 { font-size: 30px; margin-bottom: 4px; } #duo .duoWay { padding: 6px 10px 8px; } #duo .duoWay h3 { font-size: 22px; } #duo .duoWay p { margin: 2px 0 6px; font-size: 15px; } #duo .panel button { min-height: 44px; margin-top: 8px; } #duoCode { min-height: 44px; margin-top: 6px; } #duo .duoWay #duoJoin { margin-top: 6px; } }
+/* "Zu zweit" looks the same on the start screen and in the game: dark, gold border, same lettering */
+.duo-btn { display: flex; align-items: center; justify-content: center; gap: 8px; color: #f1e8d3; background: rgba(24,36,42,.72); border: 2px solid #e8b66d; border-radius: 999px; font-family: "Bebas Neue", "Baloo 2", sans-serif; font-weight: 400; letter-spacing: .1em; }
+#startDuo.duo-btn:hover { background: rgba(40,58,66,.85); }
+#duoBtn.duo-btn { font-size: 21px; }
+/* start screen: both buttons have the same dashed ring; keyboard focus is shown by a lighter fill */
+#welcome #startBtn, #welcome #startDuo { outline: 4px dashed #fff; outline-offset: 4px; }
+#welcome .startRow { gap: 26px; }
+#welcome #startBtn:focus-visible, #welcome #startDuo:focus-visible { background: rgba(70,98,112,.92); }
+/* start screen buttons: smaller */
+#welcome #startBtn { font-size: clamp(22px, 2.8vw, 30px); min-height: 46px; min-width: 150px; padding: .25em 1.2em .15em; }
+#welcome #startDuo { font-size: clamp(17px, 2vw, 22px); min-height: 44px; padding: .25em 1.1em .15em; }

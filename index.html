@@ -20,7 +20,7 @@
   <h1 class="title"><span>Pingu</span><span>Life</span></h1>
   <div class="startRow">
   <button id="startBtn" class="big-btn" type="button">Los geht's!</button>
-  <button id="startDuo" type="button">Zu zweit spielen</button>
+  <button id="startDuo" class="duo-btn" type="button">Zu zweit spielen</button>
   </div>
   <p class="hint">Tippen, klicken oder Enter drücken</p>
 </section>
@@ -55,7 +55,7 @@
   </div>
   <button id="settingsBtn" class="chip" type="button" aria-label="Einstellungen öffnen">Einstellungen</button>
   <button id="bagBtn" class="chip" type="button" aria-label="Rucksack öffnen (Taste I)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="14" rx="5"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/><rect x="8" y="14" width="8" height="5" rx="2" fill="none"/></svg> Rucksack</button>
-  <button id="duoBtn" class="chip" type="button" aria-label="Zu zweit spielen (Taste G)"><svg viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="10" cy="11" rx="7" ry="8"/><ellipse cx="10.8" cy="12.5" rx="4" ry="5.5" class="in"/><ellipse cx="21" cy="11" rx="7" ry="8"/><ellipse cx="21.8" cy="12.5" rx="4" ry="5.5" class="in"/></svg> <span id="duoText">Zu zweit</span></button>
+  <button id="duoBtn" class="chip duo-btn" type="button" aria-label="Zu zweit spielen (Taste G)"><span id="duoText">Zu zweit</span></button>
   <div class="pad left">
     <button class="ctl" data-act="left" type="button" aria-label="Nach links laufen">
       <svg viewBox="0 0 40 40"><path d="M26 8 L12 20 L26 32 Z"/></svg>
@@ -185,6 +185,7 @@
     <button id="resetBtn" class="chip" type="button" aria-label="Neustart">Neustart</button>
     <button id="pauseBtn" class="chip" type="button" aria-label="Spiel anhalten">Pause</button>
     <button id="xmasBtn" class="chip" type="button" aria-pressed="false">🎄 <span>Weihnachten aus</span></button>
+    <button id="quitBtn" class="chip" type="button">Spiel beenden</button>
     <div class="row"><button type="button" id="settingsClose" class="close">Fertig</button></div>
   </div>
 </div>
@@ -194,11 +195,18 @@
     <h2>Zu zweit</h2>
     <p id="duoError" role="alert" hidden></p>
     <div data-view="menu">
-      <p>Jeder spielt auf seinem Gerät. Einer öffnet das Spiel, der andere tippt den Code ein.</p>
-      <button type="button" id="duoOpen">Spiel öffnen</button>
-      <div class="joinRow">
-        <input id="duoCode" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Spiel-Code">
-        <button type="button" id="duoJoin">Mitspielen</button>
+      <div class="duoWays">
+        <div class="duoWay">
+          <h3>Du lädst ein</h3>
+          <p>Du bekommst einen Code.</p>
+          <button type="button" id="duoOpen">Spiel öffnen</button>
+        </div>
+        <p class="duoOr">oder</p>
+        <div class="duoWay">
+          <h3>Du hast einen Code</h3>
+          <input id="duoCode" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Spiel-Code">
+          <button type="button" id="duoJoin">Mitspielen</button>
+        </div>
       </div>
     </div>
     <div data-view="busy" hidden>
