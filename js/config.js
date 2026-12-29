@@ -1,20 +1,21 @@
 // config.js — game-wide constants. Change the world here.
 window.G = window.G || {};
 G.CONFIG = {
-  WORLD_LENGTH: 4900,        // world units from the start edge (0) to the end edge
-  IGLOO_X: 3000,             // x of the igloo entrance — the goal; the hero cannot walk past it
+  WORLD_LENGTH: 5230,        // world units from the start edge (0) to the end edge
+  IGLOO_X: 3330,             // x of the igloo entrance — the goal; the hero cannot walk past it
   HERO_START_X: 0,           // computed in main.js so the hero starts at the left edge of the world
   HERO_MARGIN: 60,           // how close to the start edge the hero may walk
   HERO_SCALE: 0.65,          // size of the penguin
   HERO_HOME: 0.18,           // when the camera is following, the hero sits this fraction of the screen width left of centre
   WALK_SPEED: 260,           // world units per second
-  ICEBERG_X: 750,            // left foot of the slidable iceberg
-  POOL_X: 1720, POOL_W: 130, // the hole in the ice at the bottom of the slide: the way into the sea
+  ICEBERG_X: 1080,            // left foot of the slidable iceberg
+  POOL_X: 2050, POOL_W: 130, // the hole in the ice at the bottom of the slide: the way into the sea
   SEA_LENGTH: 1800,
-  PLAY_X: 2220,              // the playground (trampoline at PLAY_X + 70, slide from PLAY_X + 200): between the Stadt sign and the igloo
-  CITY_SIGN_X: 2040,         // the "Stadt" signpost in the ice world (opposite side of the hole, towards the igloo)
-  MOUNTAIN_X: 3700,          // the high mountain behind the igloo: its top plateau is only reachable by hopping over stones
-  WOOD_X: [4466, 4538, 4610, 4682, 4754, 4826],             // 6 logs lying on the mountain plateau
+  SEAHOUSE_PRICE: 50, SEAHOUSE_X: 1330, SEAHOUSE_NEXT: 480,   // the underwater house; playing together the guest's house stands this much further on (the sea grows by the same)
+  PLAY_X: 2550,              // the playground (trampoline at PLAY_X + 70, slide from PLAY_X + 200): between the Stadt sign and the igloo
+  CITY_SIGN_X: 2370,         // the "Stadt" signpost in the ice world (opposite side of the hole, towards the igloo)
+  MOUNTAIN_X: 4030,          // the high mountain behind the igloo: its top plateau is only reachable by hopping over stones
+  WOOD_X: [4796, 4868, 4940, 5012, 5084, 5156],             // 6 logs lying on the mountain plateau
   HOUSE_FULL: 15,            // the house grows a little inside with every piece of furniture and is full-grown with this many
   INSIDE_GROW: 450, INSIDE_UP: 90,     // full-grown: the room is this much longer and its ceiling this much higher
   INSIDE_LENGTH: 1050,        // the igloo inside: entrance door on the left, workbench, then the room with the furniture
@@ -68,5 +69,6 @@ G.CONFIG = {
   MOON_LENGTH: 2500, MOON_START_X: 560, MOON_ROCKET_X: 330, MOON_GRAVITY: 0.2, MOON_JUMP: 900,   // gravity as a part of the normal one, speed of a jump
   MOONSTONE_MINUTES: 10,     // on the moon: never more than one moonstone, the next one appears this long after the last one was picked up (real time)
   TREASURE_BEAR_X: 697, TREASURE_PAUSE_SECONDS: 600,   // the polar bear with the riddle (between the train and the iceberg); pause after a treasure was found
+  DEER_X: 852, OWL_X: 1002, PHOTO_COINS: 10, PARCEL_COINS: 10,   // photo hunt and parcel post (quests.js): the two animals between the polar bear and the iceberg, coins per job
   WELCOME_SPEED: 90,         // gentle scroll on the welcome screen (loops)
 };

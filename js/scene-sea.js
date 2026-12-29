@@ -1,10 +1,30 @@
 // scene-sea.js — the underwater world. The penguin swims freely; the way back to the ice is the OBERWELT sign (the surface is only a border).
 window.G = window.G || {};
 (function (G) {
-  const C = G.CONFIG, L = C.SEA_LENGTH;
+  const C = G.CONFIG; let L = C.SEA_LENGTH;                 // longer while a friend's house stands there too
   let x = 0, y = 0, vx = 0, vy = 0;
   let fish = [], trash = [], bubbles = [], bubbleTex = null, fishTex = null, sign = null, signTex = null, lastCam = 0, prompt = null;
   const nearSign = () => Math.abs(x - C.SIGN_X) < C.HOLE_REACH && y < 112 + 280;
+  // ---- the underwater house (and the friend's when playing together): js/art-seahouse.js, inside: scene 'seahouse' ----
+  let homes = [], homeSig = null;                                                  // { m, sign, other }
+  const homeText = o => (!o.other && !G.state.sea.own ? 'Haus kaufen: ' + C.SEAHOUSE_PRICE + ' Münzen (E)' : o.other ? 'Haus von ' + G.home.who() + ' besuchen (E)' : G.state.inHouse('sea', () => G.paint.form().ins) + ' gehen (E)');
+  const homeX = o => G.home.seaX(o.other);
+  const nearHome = () => (y < 112 + 300 ? homes.find(o => Math.abs(x - homeX(o)) < 190) : null);
+  function goIn(ctx, o) {
+    if (G.state.sick) { G.scenes.toast('Du bist krank: erst zum Arzt in der Stadt'); return; }
+    if (!o.other && !G.state.sea.own) {
+      if (G.state.buySeaHouse()) G.scenes.toast('Das Unterwasserhaus gehört jetzt dir!', 3000); else G.scenes.toast('Du brauchst ' + C.SEAHOUSE_PRICE + ' Münzen', 2500);
+      return;
+    }
+    showPrompt(''); ctx.transition('seahouse', o.other ? { visit: true } : {});
+  }
+  function buildHomes(world) {
+    const f = G.home.friend, own = G.state.sea.own, sig = own + (f ? f.sig + G.home.who() + G.state.name + G.net.role : ''); if (sig === homeSig) return; dropHomes(world); homeSig = sig; L = C.SEA_LENGTH + (f ? C.SEAHOUSE_NEXT : 0);
+    const A = G.art.seahouse, tex = () => A.outsideTexture();
+    const add = (other, t) => { const o = { other, m: mesh(world, A.W, A.H, t, false), sign: f || !own ? mesh(world, 260, 56, G.art.nameSign(!other && !own ? 'ZU VERKAUFEN' : other ? G.home.who() : G.state.name || 'Ich'), false) : null }; o.m.renderOrder -= .1; if (o.sign) o.sign.renderOrder += .1; homes.push(o); };        // fish and bottles swim in front of the house, never in front of its name
+    G.state.inHouse('sea', () => { add(false, tex()); if (f && f.sea.own) add(true, G.home.as(tex)); });
+  }
+  function dropHomes(world) { homes.forEach(o => { world.removeProp(o.m); if (o.sign) world.removeProp(o.sign); }); homes = []; homeSig = null; }
   const PROMPT = 'Oberwelt antippen oder E drücken';
   function showPrompt(text) { prompt = prompt || document.getElementById('prompt'); prompt.textContent = text || ''; prompt.classList.toggle('on', !!text); }
   const goUp = ctx => { showPrompt(''); ctx.transition('ice', { spawn: 'pool' }); };
@@ -14,12 +34,12 @@ window.G = window.G || {};
     return world.addProp(m, front);
   }
 
-  const offSign = o => { if (Math.abs(o.x - C.SIGN_X) < 110) o.y = Math.max(o.y, 320); };      // a bottle never hides the signpost
+  const offSign = o => { if (Math.abs(o.x - C.SIGN_X) < 110) o.y = Math.max(o.y, 320); else if (homes.some(h => Math.abs(o.x - homeX(h)) < 210)) o.y = Math.max(o.y, 440); };      // a bottle never hides the signpost
   G.scenes.register({
     id: 'sea', theme: G.themes.sea, hud: true,
-    hint: 'Pfeiltasten oder WASD zum Schwimmen, Leertaste: nach oben, E am Schild',
+    hint: 'Pfeiltasten oder WASD, Leertaste: nach oben, E an Schild und Haus',
     enter(ctx, opts) {
-      const { world } = ctx, r = G.art.rng(77);
+      const { world } = ctx, r = G.art.rng(77); buildHomes(world);
       fishTex = fishTex || [['#c98b6b', '#f0e2c4'], ['#7fa6b2', '#e4eef0'], ['#d8c37a', '#f4eed8']].map(([a, b]) => G.art.fishTexture(a, b));
       bubbleTex = bubbleTex || G.art.bubbleTexture();
       fish = Array.from({ length: 9 }, (_, i) => {
@@ -34,17 +54,23 @@ window.G = window.G || {};
       sign = mesh(world, 152, 128, signTex, false);
       G.seaDebug = { setPos(a, b) { x = a; y = b; vx = vy = 0; }, fish: () => fish, trash: () => trash };
       x = C.SEA_START_X || 420; y = world.viewH - 150; vx = Math.min(opts.vx || 0, 160) * .4; vy = -140;
+      if (opts.spawn === 'house' || opts.spawn === 'friend') { x = G.home.seaX(opts.spawn === 'friend') - 215; y = world.groundY + 110; vx = vy = 0; }
     },
-    exit({ world }) { fish.concat(bubbles, trash).forEach(o => world.removeProp(o.m)); world.removeProp(sign); fish = []; trash = []; bubbles = []; sign = null; showPrompt(''); },
+    exit({ world }) { dropHomes(world); fish.concat(bubbles, trash).forEach(o => world.removeProp(o.m)); world.removeProp(sign); fish = []; trash = []; bubbles = []; sign = null; showPrompt(''); },
     // tap / click the signpost: go up if close, otherwise say so
     pointer(sx, sy, ctx) {
+      const h = homes.find(o => Math.abs(sx - (homeX(o) - lastCam)) < 170 && sy > ctx.world.groundY - 10 && sy < ctx.world.groundY + 225);
+      if (h) {
+        if (nearHome() === h) goIn(ctx, h); else { showPrompt('Schwimm näher ans Haus'); setTimeout(() => { if (G.scenes.current.id === 'sea') showPrompt(''); }, 1400); }
+        return true;
+      }
       const cx = C.SIGN_X - lastCam;
       if (Math.abs(sx - cx) > 90 || sy < ctx.world.groundY - 20 || sy > ctx.world.groundY + 150) return false;
       if (nearSign()) goUp(ctx); else { showPrompt('Schwimm näher ans Schild'); setTimeout(() => { if (G.scenes.current.id === 'sea') showPrompt(nearSign() ? PROMPT : ''); }, 1400); }
       return true;
     },
     update(dt, ctx) {
-      const { world, hero } = ctx, input = G.input;
+      const { world, hero } = ctx, input = G.input; buildHomes(world);
       const surfaceY = world.viewH - 120, floorY = world.groundY + 36;
       const ix = (input.right ? 1 : 0) - (input.left ? 1 : 0);
       const stroke = input.consumeJump();
@@ -58,8 +84,9 @@ window.G = window.G || {};
       if (y <= floorY) { y = floorY; vy = Math.max(vy, 0); vx *= 0.92; }
       const camX = G.cameraFor(x, L, world.viewW); lastCam = camX;
       sign.position.set(C.SIGN_X - camX, world.groundY - 8 + 64, 0);
-      const near = nearSign(); showPrompt(near ? PROMPT : ''); sign.scale.setScalar(near ? 1 + Math.sin(performance.now() / 220) * 0.03 : 1);
-      if (input.consumeUse() && near) { goUp(ctx); return; }
+      homes.forEach(o => { o.m.position.set(homeX(o) - camX, world.groundY - 20 + G.art.seahouse.H / 2, 0); if (o.sign) o.sign.position.set(homeX(o) - camX, world.groundY + 258, 0); });
+      const near = nearSign(), home = near ? null : nearHome(); showPrompt(near ? PROMPT : home ? homeText(home) : ''); sign.scale.setScalar(near ? 1 + Math.sin(performance.now() / 220) * 0.03 : 1);
+      if (input.consumeUse() && (near || home)) { if (near) { goUp(ctx); return; } goIn(ctx, home); }
       hero.updateSwim(dt, vx, vy, x - camX, y);
       world.setCamera(camX, dt);
       const t = performance.now() / 1000;

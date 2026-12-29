@@ -1,4 +1,4 @@
-// scene-igloo.js — inside the igloo: a small, cosy room: the one and only door on the left, a workbench (opens the build panel) and the built furniture close together on a rug.
+// scene-igloo.js — inside the houses (scene 'igloo', and 'seahouse' = the underwater house with its own furniture and with fish behind the windows): a small, cosy room: the one and only door on the left, a workbench (opens the build panel) and the built furniture close together on a rug.
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG;
@@ -6,19 +6,23 @@ window.G = window.G || {};
   const mesh = (world, w, h, tex, front) => world.addProp(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })), front);
   let visit = false, look = '';          // visit: in the friend's house (home.js): look, but do not touch
   const theirs = fn => (visit ? G.home.as(fn) : fn());
-  const goOut = ctx => { G.scenes.prompt(''); ctx.transition('ice', { spawn: visit ? 'friend' : 'igloo' }); };
+  const sea = () => G.state.house === 'sea', isHere = () => !!G.scenes.current && (G.scenes.current.id === 'igloo' || G.scenes.current.id === 'seahouse');
+  const ballCount = () => (sea() ? 0 : Math.min(3, G.state.items.ball));          // toys and the teddy chest are in the igloo
+  const goOut = ctx => { G.scenes.prompt(''); if (sea()) { ctx.transition('sea', { spawn: visit ? 'friend' : 'house' }); return; } ctx.transition('ice', { spawn: visit ? 'friend' : 'igloo' }); };
   const FK = ['bed', 'table', 'chair', 'sofa', 'shelf', 'lamp', 'plant', 'wardrobe', 'fireplace'];
   const signature = () => FK.map(k => G.state.furniture[k]).concat([G.state.colors.wood, G.state.colors.fabric]).concat(['boat'].map(k => Math.min(8, G.state.items[k])).concat([Math.min(3, G.state.items.teddy)])).join(',');
 
-  const LKEY = 'pingu-layout';
-  const layout = () => { if (G.home.layout) return G.home.layout; try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } };
-  const saveLayout = o => { const l = layout(); l[o.key] = Math.round(o.x); localStorage.setItem(LKEY, JSON.stringify(l)); };
+  const lkey = () => (sea() ? 'pingu-layout-meer' : 'pingu-layout');
+  const layout = () => { if (G.home.layout) return G.home.layout; try { return JSON.parse(localStorage.getItem(lkey()) || '{}'); } catch (e) { return {}; } };
+  const saveLayout = o => { const l = layout(); l[o.key] = Math.round(o.x); localStorage.setItem(lkey(), JSON.stringify(l)); };
   // place all built furniture in a row in the room (beds, tables, chairs); the world gets longer if there is a lot
   function furnish(world) {
     props.filter(p => p.furn).forEach(p => world.removeProp(p.m)); props = props.filter(p => !p.furn);
     if (chest) { world.removeProp(chest.m); props = props.filter(p => p !== chest); }
+    if (!sea()) {
     chest = { x: C.INSIDE_ROOM_X + 4, y: 28, m: mesh(world, 90, 80, G.art.inside.chestTexture(G.state.items.teddy)) }; props.push(chest);
     if (spots.length > 2) spots[2].mesh = chest.m; else if (spots.length) spots.push({ cx: chest.x, halfW: 50, yMax: 90, reach: 120, noPulse: true, text: 'Kiste öffnen (E)', farText: 'Geh näher an die Kiste', go: () => visit ? G.scenes.toast('Die Kiste gehört ' + G.home.who()) : G.chest.open(), mesh: chest.m });
+    }
     // layout: every piece gets a default place (nothing overlaps); the player can rearrange them ("Umstellen") and the places are saved
     let x = C.INSIDE_ROOM_X + 60;
     const cnt = k => G.state.furniture[k], sizes = k => G.art.furnSize(k), list = [];
@@ -41,7 +45,7 @@ window.G = window.G || {};
       if (t) { t.used = true; px = t.x + Math.max(-t.halfW + w / 2, Math.min(t.halfW - w / 2, px - t.x)); small.push({ key, k, w, h, kind: 'small', x: px, y: t.y + h / 2 - 4, onTop: true }); } else small.push({ key, k, w, h, kind: 'small', x: px, y: h / 2 - 12 }); } });
     list.push(...small);
     list.forEach(o => { o.m = mesh(world, o.w, o.h, G.art.furnitureTexture(o.k)); props.push(Object.assign(o, { furn: true })); x = Math.max(x, o.x + o.w / 2 + 24); });
-    ['boat'].forEach(k => {                  // toys (teddies live in the chest, balls roll around) from the shop: small, on the rug
+    if (!sea()) ['boat'].forEach(k => {                  // toys (teddies live in the chest, balls roll around) from the shop: small, on the rug
       for (let i = 0; i < Math.min(G.state.items[k], 8); i++) {
         const [w, h] = G.art.itemSize[k];
         props.push({ furn: true, x: x + w / 2, y: h / 2 - 6, m: mesh(world, w, h, G.art.itemTexture(k)) });
@@ -56,7 +60,7 @@ window.G = window.G || {};
   // ---- bought balls are real objects: gravity, bouncing on the floor and walls, rolling out. Kick them by walking into them, tapping them or pressing E next to them ----
   const BALL_R = 22, GRAV = 1500;
   function syncBalls(world) {
-    const n = Math.min(3, G.state.items.ball);
+    const n = ballCount();
     while (balls.length > n) world.removeProp(balls.pop().m);
     while (balls.length < n) balls.push({ x: C.INSIDE_ROOM_X + 80 + balls.length * 120, y: 200, vx: 0, vy: 0, rot: 0, m: mesh(world, 44, 44, G.art.itemTexture('ball')) });
   }
@@ -85,7 +89,7 @@ window.G = window.G || {};
     doneBtn.hidden = false; G.scenes.toast('Umstellen: Möbel antippen, dann auf den neuen Platz tippen'); G.ui.modal = false;
   }
   function arrangeOff() { arrange = false; sel = null; if (doneBtn) doneBtn.hidden = true; G.input.useQueued = false; props.forEach(p => p.m && p.m.scale.set(1, 1, 1)); }
-  G.iglooArrange = () => { if (G.scenes.current && G.scenes.current.id === 'igloo' && G.iglooWorld) arrangeOn(G.iglooWorld); };
+  G.iglooArrange = () => { if (isHere() && G.iglooWorld) arrangeOn(G.iglooWorld); };
   const movePiece = (o, nx, world) => { o.x = Math.max(60, Math.min(len - 60, nx)); };
   function settle(world) { const o = selPiece(); if (!o) return; saveLayout(o); const k = o.key; furnish(world); sel = k; dirty = 0; }
 
@@ -93,8 +97,8 @@ window.G = window.G || {};
     const A = G.art.inside;
     props = [];
     rug = null; size = G.home.size();
-    props.push({ x: C.INSIDE_ROOM_X + 170, y: 279 + C.INSIDE_UP * G.home.size(), m: mesh(world, 80, 150, A.lanternTexture()) });
-    props.push({ x: C.INSIDE_DOOR_X, y: 107, m: mesh(world, 190, 230, A.doorTexture(true)) });
+    props.push({ x: C.INSIDE_ROOM_X + (sea() ? 260 : 170), y: 279 + C.INSIDE_UP * G.home.size(), m: mesh(world, 80, 150, A.lanternTexture()) });
+    props.push({ x: C.INSIDE_DOOR_X, y: 107, m: mesh(world, 190, 230, sea() ? G.art.seahouse.doorTexture() : A.doorTexture(true)) });
     props.push({ x: C.INSIDE_BENCH_X, y: 47, m: mesh(world, 170, 110, A.benchTexture()) });
     const door = props[1].m, bench = props[2].m;
     spots = [
@@ -103,20 +107,38 @@ window.G = window.G || {};
     ];
     chest = null; balls = []; furnish(world); syncBalls(world);
   }
-  G.scenes.register({
+  // ---- the fish behind the windows of the underwater house: they are drawn between the view of the sea and the wall ----
+  let swim = [];
+  function makeFish(world) {
+    if (!sea()) return;
+    const FT = [['#c98b6b', '#f0e2c4'], ['#7fa6b2', '#e4eef0'], ['#d8c37a', '#f4eed8'], ['#8f86a8', '#e6e0ee']].map(([a, b]) => G.art.fishTexture(a, b)), bub = G.art.bubbleTexture();
+    const add = (w, h, tex, o) => { o.m = mesh(world, w, h, tex); o.m.renderOrder = 2.5 + swim.length * .001; swim.push(o); };         // 2 = the view (layer 'clouds'), 3 = the wall
+    for (let i = 0; i < 16; i++) { const s = .7 + Math.random() * .8; add(60 * s, 34 * s, FT[i % 4], { x: Math.random() * 5000, y: 262 + Math.random() * 128, v: (i % 2 ? 1 : -1) * (26 + Math.random() * 44), ph: Math.random() * 6 }); }
+    for (let i = 0; i < 14; i++) add(14, 14, bub, { x: Math.random() * 5000, y: 220 + Math.random() * 200, v: 0, up: 24 + Math.random() * 26, ph: Math.random() * 6 });
+  }
+  function dropFish(world) { swim.forEach(o => world.removeProp(o.m)); swim = []; }
+  function moveFish(dt, world, camX) {
+    const t = performance.now() / 1000, span = world.viewW + 240;
+    swim.forEach(o => {
+      o.x += o.v * dt; if (o.up) { o.y += o.up * dt; if (o.y > 430) o.y = 215; }
+      const x = (((o.x - camX * .5) % span) + span) % span - span / 2;
+      o.m.position.set(x + (o.up ? Math.sin(t * 2 + o.ph) * 6 : 0), o.y + (o.up ? 0 : Math.sin(t * 1.3 + o.ph) * 9), 0); if (!o.up) o.m.scale.x = o.v > 0 ? -1 : 1;
+    });
+  }
+  const def = {
     id: 'igloo', theme: G.themes.inside, hud: true,
     hint: 'Pfeiltasten oder A / D zum Laufen, E an Tür und Werkbank',
     sub: () => ((visit ? G.home.theirs() : G.home.mine()) === G.home.GUEST_X ? 1 : 0),      // whose house: the other penguin is only seen in the same one
     enter(ctx, opts) {
       const { world } = ctx;
       visit = !!(opts && opts.visit && G.home.friend); look = visit ? G.home.friend.sig : '';
-      const draw = () => theirs(() => { G.themes.inside._tex = null; world.loadTheme(G.themes.inside); setup(world); });
+      const draw = () => theirs(() => { const th = sea() ? G.themes.insea : G.themes.inside; dropFish(world); th._tex = null; world.loadTheme(th); setup(world); makeFish(world); });
       draw(); G.iglooWorld = world; arrange = false;
       G.iglooRefresh = draw; ctx.redraw = () => { props.forEach(p => world.removeProp(p.m)); balls.forEach(b => world.removeProp(b.m)); draw(); };
       heroX = C.INSIDE_DOOR_X + 40;   // just inside the door, away from the workbench (no panel opens by itself)
       G.igloDebug = { setX(x) { heroX = x; }, balls: () => balls };
     },
-    exit({ world }) { arrangeOff(); G.iglooRefresh = null; G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); balls.forEach(b => world.removeProp(b.m)); props = []; balls = []; spots = []; chest = null; },
+    exit({ world }) { arrangeOff(); dropFish(world); G.iglooRefresh = null; G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); balls.forEach(b => world.removeProp(b.m)); props = []; balls = []; spots = []; chest = null; },
     pointer(sx, sy, ctx) {
       if (arrange) {
         const gy = ctx.world.groundY, at = props.filter(p => p.furn && Math.abs(sx - (p.x - lastCam)) < p.w / 2 && Math.abs(sy - (gy + p.y)) < p.h / 2).pop();
@@ -129,7 +151,7 @@ window.G = window.G || {};
       const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY);
       if (!spot) return false;
       if (G.hotspots.active([spot], heroX)) spot.go(ctx);
-      else { G.scenes.prompt(spot.farText); setTimeout(() => { if (G.scenes.current.id === 'igloo') { const a = G.hotspots.active(spots, heroX); G.scenes.prompt(a ? G.scenes.label(a) : ''); } }, 1400); }
+      else { G.scenes.prompt(spot.farText); setTimeout(() => { if (isHere()) { const a = G.hotspots.active(spots, heroX); G.scenes.prompt(a ? G.scenes.label(a) : ''); } }, 1400); }
       return true;
     },
     update(dt, ctx) {
@@ -140,7 +162,7 @@ window.G = window.G || {};
       } else {
         if (G.home.size() !== size) ctx.redraw();              // the house has grown: longer room, higher ceiling
         else if (signature() !== sig) furnish(world);               // something was just built
-        if (balls.length !== Math.min(3, G.state.items.ball)) syncBalls(world);
+        if (balls.length !== ballCount()) syncBalls(world);
       }
       let jump = G.input.consumeJump(), input = (G.input.right ? 1 : 0) - (G.input.left ? 1 : 0);
       if (arrange) {
@@ -154,12 +176,15 @@ window.G = window.G || {};
       const camX = G.cameraFor(heroX, len, world.viewW), sx = (heroX - camX) / SC;
       hero.setX(hero.x + (sx - hero.x) * Math.min(1, dt * 14));
       hero.update(dt, move, jump, 0);
-      world.setCamera(camX, dt); lastCam = camX;
+      world.setCamera(camX, dt); lastCam = camX; moveFish(dt, world, camX);
       props.forEach(p => { p.m.position.set(p.x - camX, world.groundY + p.y, 0); if (p.furn) p.m.scale.setScalar(arrange && p.key === sel ? 1 + .05 * Math.sin(performance.now() / 120) : 1); });
       balls.forEach(b => { b.m.position.set(b.x - camX, world.groundY + b.y + BALL_R - 4, 0); b.m.rotation.z = b.rot; });
       const act = arrange ? null : G.hotspots.active(spots, heroX);
       G.scenes.prompt(arrange ? 'Umstellen: ←/→ bewegen, Leertaste nächstes Möbel, E fertig' : act ? G.scenes.label(act) : '');
       if (!arrange && G.input.consumeUse()) { const nb = balls.find(b => Math.abs(b.x - heroX) < 90); if (act) act.go(ctx); else if (nb) kick(nb, nb.x >= heroX ? 1 : -1, 1.1); }     // E: kick a ball next to you
     },
-  });
+  };
+  G.scenes.register(def);
+  G.scenes.register({ ...def, id: 'seahouse', theme: G.themes.insea,                      // the same rooms with the furniture and colours of the underwater house
+    enter(ctx, opts) { G.state.enterHouse('sea'); def.enter(ctx, opts); }, exit(ctx) { def.exit(ctx); G.state.enterHouse('ice'); } });
 })(window.G);

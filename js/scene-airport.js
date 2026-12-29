@@ -138,6 +138,7 @@ window.G = window.G || {};
         { cx: T.gate, halfW: 80, yMax: 240, reach: 130, text: () => G.state.items.ticket > 0 ? 'Einsteigen in die Südsee (E)' : 'Flugsteig: Ticket nötig', farText: 'Geh näher an die Tür', go: c => { if (!G.state.useTicket()) { G.scenes.toast('Du brauchst ein Ticket: kaufe es am Schalter'); return; } G.scenes.prompt(''); G.scenes.toast('Gute Reise!'); c.transition('flight', { to: 'beach' }); }, mesh: gate },
       ];
       heroX = opts && opts.spawn === 'gate' ? T.gate - 190 : T.exit + 190;
+      G.quests.place('terminal', spots);
       G.terminalDebug = { setX(x) { heroX = x; } };
     },
     exit({ world }) { G.scenes.prompt(''); items.forEach(i => world.removeProp(i.m)); items = []; spots = []; },
@@ -186,6 +187,7 @@ window.G = window.G || {};
       const counter = add(340, 170, G.art.airport.petCounterTexture(), PS.shop, 80);
       spots = [{ cx: PS.shop, halfW: 170, yMax: 200, reach: 200, noPulse: true, text: 'Haustierladen: Eier & Häuser (E)', farText: 'Geh näher zur Theke', go: () => G.pets.open(), mesh: counter },
         { sickOk: true, cx: PS.exit, halfW: 80, yMax: 240, reach: 130, text: 'Nach draussen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('city', { spawn: 'petshop' }); }, mesh: m }];
+      G.quests.place('petshop', spots);
       heroX = PS.exit + 190;
     },
     exit({ world }) { G.scenes.prompt(''); items.forEach(i => world.removeProp(i.m)); items = []; spots = []; },

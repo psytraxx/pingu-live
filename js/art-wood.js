@@ -86,13 +86,13 @@ window.G = window.G || {};
   // paint the inside of the igloo with the owned furniture lined up on the floor
   function interior(g, W, H, counts) {
     const cx = W / 2, R = W / 2 - 6, floor = H - 36;
-    const form = G.state.colors.form | 0, eave = [0, 120, 104, 170][form] || 0;       // the picture shows the room of the chosen house shape: dome, room with a gable roof, or tent
+    const sea = G.state.house === 'sea', form = sea ? 0 : G.state.colors.form | 0, eave = [0, 120, 104, 170][form] || 0;       // the picture shows the room of the chosen house shape: dome, room with a gable roof, or tent
     const dome = q => { q.moveTo(cx - R, H); if (form) { q.lineTo(cx - R, eave); q.lineTo(cx, 6); q.lineTo(cx + R, eave); } else { q.lineTo(cx - R, floor); q.arc(cx, floor, R, Math.PI, 2 * Math.PI); } q.lineTo(cx + R, H); q.closePath(); };
     const glow = g.createRadialGradient(cx, 90, 10, cx, 120, R); { const w = G.paint.wall(); glow.addColorStop(0, '#f6e2b6'); glow.addColorStop(.6, w[2]); glow.addColorStop(1, w[1]); }
     soft(g, [dome], '#d9d6c6', 3);
     g.save(); g.beginPath(); dome(g); g.clip(); g.fillStyle = glow; g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(105,135,160,.35)'; g.lineWidth = 2;
-    if (form) room(g, W, floor, form, eave);
+    if (sea) G.art.seahouse.room(g, W, floor); else if (form) room(g, W, floor, form, eave);
     else for (let r = 1; r < 6; r++) { const y = floor - r * 40; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); const bw = 70; for (let x = (r % 2) * bw / 2; x < W; x += bw) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 40); g.stroke(); } }
     fillPath(g, q => q.rect(0, floor, W, H - floor), form === 3 ? G.paint.first('floor')[1] : G.paint.floor()[0]);                                  // floor
     { const r = G.paint.rug(); fillPath(g, q => q.ellipse(cx, floor + 16, 190, 16, 0, 0, TAU), r[0]); fillPath(g, q => q.ellipse(cx, floor + 16, 150, 11, 0, 0, TAU), r[1]); }   // rug

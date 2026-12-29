@@ -276,3 +276,18 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 - Alles steht in `js/films.js`: Figuren mit Stimmungen (`penguin`, `bear`, `seal`: normal, happy, shock, sad, smug, angry, sleep), Orte, Szenen. Neuer Film = ein Objekt mit `hall`, `name`, `kind`, `still` (Szene und Sekunde fürs Plakat), `music`, `scenes` in die Liste `films` eintragen; `say` = Untertitel, `fx` = Geräusche mit Sekunde.
 - Untertitel stehen im dunklen Streifen unter dem Bild und sind immer nur eine Zeile (höchstens etwa 42 Buchstaben), damit sie niemanden verdecken. Kein schnelles Blinken oder Blitzen.
 - Filmmusik (`dream`, `brave`, `funny`) und Geräusche (`FX`) macht `js/music.js`; sie folgen Ton-Knopf und Lautstärke.
+
+- Einstellungen: ganz unten steht die Liste „Wer spielt mit“ (eigener Name mit „(du)“, beim Zu zweit auch der andere).
+
+## Unterwasserhaus (Meer)
+- Steht auf dem Meeresgrund (`SEAHOUSE_X`), kostet einmal 50 Münzen (`SEAHOUSE_PRICE`, `state.sea.own`, Schild „ZU VERKAUFEN“). Gleiches Konzept wie das Iglu: Tür, Werkbank, Möbel aus Holz, Umstellen, Farben, wächst innen mit den Möbeln. Möbel, Farben und Plätze sind eigene (`state.sea`, `pingu-layout-meer`); Kiste, Bälle und Boot bleiben im Iglu. Krank: geschlossen.
+- `G.state.furniture` / `G.state.colors` gehören immer zum Haus, in dem der Pinguin ist (`G.state.house` = `ice` oder `sea`). Etwas vom anderen Haus zeichnen: `G.state.inHouse('sea', () => …)`. Fest gemeint: `G.state.land` (Iglu) und `G.state.sea`.
+- Drei Hausarten: Glaskuppel (Koralle), Muschelhaus (Muschelrosa), U-Boot (Ocker). Wörter und erste Farben in `SEA_FORMS` / `SEA_DEFAULT` (`js/paint.js`), Bilder in `js/art-seahouse.js`.
+- Innen (Szene `seahouse` in `js/scene-igloo.js`, Theme `insea`): die Fenster sind echte Löcher in der Wand, dahinter Riff, schwimmende Fische und Luftblasen. Nichts hängt vor den Fenstern, die Lampe hängt dazwischen.
+- Zu zweit: das Haus des Gastes steht `SEAHOUSE_NEXT` weiter rechts (nur wenn gekauft), das Meer wird so viel länger; besuchen ja, Werkbank nein.
+
+## Fotojagd und Post (Eiswelt)
+- Neben dem Eisbären stehen das Rentier mit Kamera (`DEER_X`) und die Schneeeule mit Postmütze und Tasche (`OWL_X`), gezeichnet in `js/art-quests.js`. Alles andere steht in `js/quests.js`, gespeichert in `pingu-auftraege` (Neustart löscht es). Eisberg, Loch, Spielplatz, Haus und Berg stehen dafür 330 weiter rechts.
+- Fotojagd: Zuerst kauft man dem Rentier einmal die Kamera ab (5 Münzen, `items.camera`). Dann wünscht es sich ein Bild vom Pinguin an einem Ort (`PHOTOS`, nur Gratis-Welten). Dort öffnet der Knopf „Foto machen“ (Taste C) den Sucher: der Rahmen wandert hin und her, abdrücken, wenn der Pinguin in der Mitte ist (Rahmen wird golden). Zurück beim Rentier gibt es 10 Münzen (`PHOTO_COINS`), das Bild kommt ins Fotoalbum im Rucksack (pro Ort das neuste). `off` = so weit neben kleinen Dingen stehen, sonst verdeckt der Pinguin sie.
+- Post: Die Schneeeule gibt ein Paket für ein Tier in einer anderen Welt (`PARCELS`), der Pinguin trägt es sichtbar. Beim Tier E oder Antippen = abgeben, immer 10 Münzen (`PARCEL_COINS`). Danach gibt es sofort das nächste. Solange das Paket nicht abgegeben ist, geht das Abgeben vor dem Laden des Tieres.
+- Neue Welt mit Empfängern: in `enter()` nach den `spots` die Zeile `G.quests.place('<id>', spots)`. Wird in einer Welt etwas verschoben, die Orte in `PHOTOS` und `PARCELS` prüfen. Krank: keine Fotos und keine Post. Zu zweit hat jeder eigene Aufträge.

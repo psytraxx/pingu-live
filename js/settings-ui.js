@@ -4,7 +4,14 @@ window.G = window.G || {};
   const $ = id => document.getElementById(id);
   G.ui = G.ui || { modal: false };
   let open = false, openedAt = 0;
-  function show() { open = true; openedAt = performance.now(); G.ui.modal = true; G.scenes.prompt(''); $('settings').hidden = false; $('settings').focus({ preventScroll: true }); }
+  // at the very bottom of the panel: who is playing (the own name, and the friend while connected)
+  function players() {
+    const names = [(G.state.name || 'Pinguin') + ' (du)'];
+    if (G.net && G.net.status === 'on') names.push(G.mateName || 'Pinguin');
+    $('playerList').replaceChildren(...names.map(n => { const li = document.createElement('li'); li.textContent = n; return li; }));
+  }
+  setInterval(() => { if (open) players(); }, 500);        // somebody may join or leave while the panel is open
+  function show() { players(); open = true; openedAt = performance.now(); G.ui.modal = true; G.scenes.prompt(''); $('settings').hidden = false; $('settings').focus({ preventScroll: true }); }
   function hide() { open = false; G.ui.modal = false; $('settings').hidden = true; G.input.useQueued = false; G.input.jumpQueued = false; }
   $('settingsBtn').addEventListener('click', () => { $('settingsBtn').blur(); show(); });
   $('settingsClose').addEventListener('click', hide);

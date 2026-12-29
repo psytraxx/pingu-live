@@ -14,7 +14,7 @@ window.G = window.G || {};
   }
   function go(id, opts = {}) {                      // instant switch
     const next = defs[id];
-    if (G.treasure) G.treasure.leave();
+    if (G.treasure) G.treasure.leave(); if (G.quests) G.quests.leave();
     if (cur && cur.exit) cur.exit(ctx);
     if (G.state.popcorn && id !== 'foyer' && id !== 'saal') G.state.setPopcorn(false);        // popcorn stays in the cinema
     if (!ctx.world.theme || ctx.world.theme !== next.theme) ctx.world.loadTheme(next.theme);

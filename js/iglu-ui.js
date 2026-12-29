@@ -2,18 +2,18 @@
 window.G = window.G || {};
 (function (G) {
   const NAMES = { chair: 'Stuhl', table: 'Tisch', bed: 'Bett', sofa: 'Sofa', shelf: 'Regal', lamp: 'Lampe', plant: 'Pflanze', wardrobe: 'Schrank', fireplace: 'Kamin' };
-  const KINDS = Object.keys(NAMES), FORMS = G.paint.FORMS.map(f => f.name);
+  const KINDS = Object.keys(NAMES);
   const $ = id => document.getElementById(id);
   G.ui = G.ui || { modal: false };
-  let open = false, openedAt = 0, built = false;
+  let open = false, openedAt = 0, built = '';         // built = for which house the buttons are (igloo or underwater house)
   const fresh = () => performance.now() - openedAt < 500;   // the tap/click that opened the panel must not also press a button under the finger
 
   const make = k => { const s = G.home.size(); if (!G.state.build(k)) return; G.scenes.toast(NAMES[k] + (G.home.size() > s ? ' gebaut, dein Haus wächst!' : ' gebaut')); render(); };
 
   function build() {
-    if (built) return; built = true;
+    if (built === G.state.house) return; built = G.state.house;
     $('igluBuild').innerHTML = KINDS.map(k => `<button type="button" data-k="${k}">${NAMES[k]} <small></small></button>`).join('');
-    $('igluPaint').innerHTML = `<div class="paintRow"><span>Haus</span><div class="forms">${FORMS.map((f, i) => `<button type="button" class="formBtn" data-f="${i}">${f}</button>`).join('')}</div></div>` + Object.keys(G.paint.PARTS).map(part => `<div class="paintRow" data-part="${part}"><span>${G.paint.PARTS[part][0]}</span><div class="sw">${G.paint.list(part).map((c, i) => `<button type="button" class="swatch" data-i="${i}" title="${c[0]}" aria-label="${G.paint.PARTS[part][0]}: ${c[0]}" style="background:${c[1]}"></button>`).join('')}</div></div>`).join('');
+    $('igluPaint').innerHTML = `<div class="paintRow"><span>Haus</span><div class="forms">${G.paint.FORMS.map(({ name: f }, i) => `<button type="button" class="formBtn" data-f="${i}">${f}</button>`).join('')}</div></div>` + Object.keys(G.paint.PARTS).map(part => `<div class="paintRow" data-part="${part}"><span>${G.paint.PARTS[part][0]}</span><div class="sw">${G.paint.list(part).map((c, i) => `<button type="button" class="swatch" data-i="${i}" title="${c[0]}" aria-label="${G.paint.PARTS[part][0]}: ${c[0]}" style="background:${c[1]}"></button>`).join('')}</div></div>`).join('');
     document.querySelectorAll('#iglu [data-k]').forEach(b => b.addEventListener('click', () => { if (!fresh()) make(b.dataset.k); }));
     document.querySelectorAll('#iglu .formBtn').forEach(b => b.addEventListener('click', () => { if (fresh()) return; G.state.setColor('form', +b.dataset.f); b.blur(); if (G.iglooRefresh) G.iglooRefresh(); render(); }));
     document.querySelectorAll('#iglu .swatch').forEach(b => b.addEventListener('click', () => {

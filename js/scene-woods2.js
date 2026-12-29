@@ -78,7 +78,7 @@ window.G = window.G || {};
       W.spots = [G.station.spot(stationM, 'woodmtn'), { cx: CX - 40, halfW: 130, yMax: 1250, reach: 170, noPulse: true, text: 'Andenken-Stand (E)', farText: 'Geh näher zum Stand', go: () => G.souvenir.open(), mesh: stand },
         { sickOk: true, cx: 150, halfW: 90, reach: C.HOLE_REACH, text: '', farText: '', go: c => { G.scenes.prompt(''); c.transition('forest', { spawn: 'mtn' }); }, mesh: back }];
       const ramp = (x, i) => { const [x0, y0, x1, y1] = LEDGES[i * 2]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); };        // height of zigzag piece i at x
-      G.treasure.place(world, 'woodmtn', W.spots, { floor: () => W.floor, path: ramp });
+      G.treasure.place(world, 'woodmtn', W.spots, { floor: () => W.floor, path: ramp }); G.quests.place('woodmtn', W.spots);
       W.x = stationSpawn ? G.station.spawnX('woodmtn') : 150 + 190; G.woodDebug = { setX(x) { W.x = x; }, floor: () => W.floor, x: () => W.x, camY: () => W.camY };
     },
     exit({ world }) { G.scenes.prompt(''); world.setCamY(0); W.items.forEach(i => world.removeProp(i.m)); W.items = []; W.spots = []; },

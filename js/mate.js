@@ -3,7 +3,7 @@
 // Everything that arrives is checked here before it is used (numbers, lengths, known places) and only ever shown as text.
 window.G = window.G || {};
 (function (G) {
-  const PLACES = { ice: 'Eiswelt', sea: 'Meer', city: 'Stadt', igloo: 'Haus', foyer: 'Kino', saal: 'Kino', airport: 'Flugplatz', terminal: 'Flughafen', flight: 'Flugzeug', petshop: 'Haustierladen',
+  const PLACES = { ice: 'Eiswelt', sea: 'Meer', city: 'Stadt', igloo: 'Haus', seahouse: 'Unterwasserhaus', foyer: 'Kino', saal: 'Kino', airport: 'Flugplatz', terminal: 'Flughafen', flight: 'Flugzeug', petshop: 'Haustierladen',
     beach: 'Südsee', forest: 'Wald', observatory: 'Sternwarte', woodmtn: 'Waldberg', trainride: 'Zug', moon: 'Mond', welcome: 'Startbild' };
   const CLOTHES = ['hat', 'scarf', 'boots', 'pack1', 'pack2', 'case1', 'case2'];
   const SEND_MS = 66, DELAY = 130, AWAY_MS = 60000;

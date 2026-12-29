@@ -189,6 +189,7 @@ window.G = window.G || {};
       g.fillStyle = '#f1e8d3'; g.fillText(name, 130, 30, w - 20);
     });
   }
+  G.art.nameSign = signTexture;                           // also used at the underwater houses
   function neighbours(world, camX) {
     const f = G.home.friend, names = f ? [G.state.name || 'Ich', G.home.who()] : [];
     const sig = f ? f.sig : '';
@@ -237,7 +238,7 @@ window.G = window.G || {};
       spots.push({ get cx() { return G.home.mine(); }, halfW: 180, yMax: 230, reach: 240, noPulse: true, text: () => G.paint.form().ins + ' gehen (E)', farText: 'Geh näher ans Haus', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', {}); }, mesh: igloo.mesh });
       spots.push({ sickOk: false, get cx() { return G.home.friend ? G.home.theirs() : -1e6; }, halfW: 180, yMax: 230, get reach() { return G.home.friend ? 240 : 0; }, noPulse: true,
         text: () => 'Haus von ' + G.home.who() + ' besuchen (E)', farText: 'Geh näher ans Haus', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', { visit: true }); } });
-      spots.push(G.station.spot(stationM, 'ice')); G.treasure.place(world, 'ice', spots, { ground: terrain, floor: () => prevFloor });
+      spots.push(G.station.spot(stationM, 'ice')); G.treasure.place(world, 'ice', spots, { ground: terrain, floor: () => prevFloor }); G.quests.place('ice', spots);
       logTex = logTex || G.art.logTexture();
       logs = C.WOOD_X.map((x, i) => ({ x, back: 0, rot: ((i * 37) % 11 - 5) * 0.012, m: prop(world, 76, 34, logTex) }));
       sliding = false; slideV = 0; prevFloor = 0; grown = G.home.grow();

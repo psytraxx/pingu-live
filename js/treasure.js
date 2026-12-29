@@ -6,10 +6,10 @@ window.G = window.G || {};
   const $ = id => document.getElementById(id), KEY = 'pingu-schatz', PAUSE = G.CONFIG.TREASURE_PAUSE_SECONDS * 1000, BEAR_X = G.CONFIG.TREASURE_BEAR_X;
   // s = scene, x = place, h = height above the ground (only for places on the mountain path), r = tilt there
   const PLACES = {
-    hole: { s: 'ice', x: 1925, t: 'Was ist rund und nass und mitten im Eis? Such in der Eiswelt rechts davon!' },
-    berg: { s: 'ice', x: 1290, t: 'Welcher Berg würde in der Sonne schmelzen? Such in der Eiswelt fast ganz oben auf ihm!' },
-    tramp: { s: 'ice', x: 2172, t: 'Worauf hüpfst du immer höher und höher? Such in der Eiswelt links davon!' },
-    slide: { s: 'ice', x: 2762, t: 'Wo kletterst du über eine Leiter hoch, nur um gleich wieder hinunterzurutschen? Such in der Eiswelt dort, wo du unten ankommst!' },
+    hole: { s: 'ice', x: 2255, t: 'Was ist rund und nass und mitten im Eis? Such in der Eiswelt rechts davon!' },
+    berg: { s: 'ice', x: 1620, t: 'Welcher Berg würde in der Sonne schmelzen? Such in der Eiswelt fast ganz oben auf ihm!' },
+    tramp: { s: 'ice', x: 2502, t: 'Worauf hüpfst du immer höher und höher? Such in der Eiswelt links davon!' },
+    slide: { s: 'ice', x: 3092, t: 'Wo kletterst du über eine Leiter hoch, nur um gleich wieder hinunterzurutschen? Such in der Eiswelt dort, wo du unten ankommst!' },
     doctor: { s: 'city', x: 108, t: 'Wohin gehst du, wenn du keine Herzen mehr hast? Such in der Stadt links von diesem Haus!' },
     seal: { s: 'city', x: 1980, t: 'Wo kaufst du Mützen, Schals und Stiefel? Such in der Stadt links von diesem Laden!' },
     cinema: { s: 'city', x: 2858, t: 'Wo ist es dunkel, und alle essen Popcorn? Such in der Stadt rechts davon!' },
@@ -30,7 +30,7 @@ window.G = window.G || {};
 
   // ---------- the bear's window ----------
   G.ui = G.ui || { modal: false };
-  let open = false, face = '', openedAt = 0;
+  let open = false, face = '', openedAt = 0, touched = false;
   function talk() {
     let text, info, btn = 'Fertig';
     if (!st.id && wait() > 0) { text = 'Gut gemacht! Ich muss zuerst ein neues Versteck suchen.'; info = 'Komm in ' + mins() + ' wieder.'; }
@@ -42,10 +42,11 @@ window.G = window.G || {};
     }
     face = face || bearTex().image.toDataURL();
     $('treasureBear').src = face; $('treasureText').textContent = text; $('treasureInfo').textContent = info; $('treasureClose').textContent = btn;
-    open = true; openedAt = performance.now(); G.ui.modal = true; G.scenes.prompt(''); $('treasure').hidden = false; $('treasureClose').focus({ preventScroll: true });
+    open = true; touched = false; openedAt = performance.now(); G.ui.modal = true; G.scenes.prompt(''); $('treasure').hidden = false; $('treasureClose').focus({ preventScroll: true });
   }
   function hide() { open = false; G.ui.modal = false; $('treasure').hidden = true; G.input.useQueued = false; G.input.jumpQueued = false; }
-  $('treasureClose').addEventListener('click', () => { if (performance.now() - openedAt > 400) hide(); });      // the tap on the bear must not close the window that opens under the finger
+  $('treasure').addEventListener('pointerdown', () => { touched = true; });
+  $('treasureClose').addEventListener('click', e => { if (performance.now() - openedAt > 400 && (touched || e.detail === 0)) hide(); });      // the tap on the bear must not close the window that opens under the finger
   addEventListener('keydown', e => { if (open && !e.repeat && (e.code === 'Escape' || e.code === 'KeyE')) { e.preventDefault(); hide(); } });
 
   // ---------- in the worlds ----------

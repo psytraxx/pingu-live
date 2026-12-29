@@ -40,6 +40,18 @@ window.G = window.G || {};
       ],
       front: { name: 'front', h: 8, bottom: 0, speed: 1, draw: G.art.inside.none },
     },
+    insea: {     // inside the underwater house: the sea and its fish are seen through the windows, which are holes in the wall
+      id: 'insea', clear: '#3f6f89',
+      sky: G.art.seahouse.ceiling, sun: { w: 8, h: 8, draw: G.art.seahouse.none, pos: () => [0, 0] },
+      layers: [
+        { name: 'clouds',    h: 540, bottom: 100, speed: 0.35, draw: G.art.seahouse.view },
+        { name: 'mountains', h: 540, bottom: 100, speed: 1, draw: G.art.seahouse.wall },
+        { name: 'hills',     h: 8,   bottom: 100, speed: 0, draw: G.art.seahouse.none },
+        { name: 'trees',     h: 8,   bottom: 100, speed: 0, draw: G.art.seahouse.none },
+        { name: 'ground',    h: 120, bottom: 0,   speed: 1.0, draw: G.art.seahouse.floor },
+      ],
+      front: { name: 'front', h: 8, bottom: 0, speed: 1, draw: G.art.seahouse.none },
+    },
     cinema: {    // foyer and halls of the cinema
       id: 'cinema', clear: '#6e3a42',
       sky: G.art.cinema.sky, sun: { w: 1100, h: 700, draw: G.art.cinema.glow, pos: (vw, vh) => [0, vh * 0.55] },

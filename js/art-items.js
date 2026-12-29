@@ -36,6 +36,7 @@ window.G = window.G || {};
     pack2() { return pack('#5f86a0', '#43667d'); },
     case1() { return suitcase('#9a7050', '#7a5238'); },
     case2() { return suitcase('#5f86a0', '#43667d'); },
+    camera() { return makeTexture(56, 44, g => { soft(g, [q => q.roundRect(18, 5, 18, 10, 3)], '#3a4753', 2.2); shaded(g, q => q.roundRect(5, 11, 46, 29, 6), '#4b5a69', '#6b7c8c', '#34404c', 5, 51); soft(g, [q => q.arc(28, 26, 11, 0, TAU)], P.gold, 2.2); soft(g, [q => q.arc(28, 26, 7.4, 0, TAU)], '#25323d', 1.4); g.fillStyle = 'rgba(195,221,228,.8)'; g.beginPath(); g.arc(31, 23, 2.4, 0, TAU); g.fill(); soft(g, [q => q.roundRect(41, 15, 6, 4, 1)], P.cream, 1.2); }); },      // for the photo hunt
     ticket() { return makeTexture(64, 36, g => { soft(g, [q => q.roundRect(3, 4, 58, 28, 5)], P.gold, 2.5); g.strokeStyle = '#a07a3c'; g.lineWidth = 2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(44, 6); g.lineTo(44, 30); g.stroke(); g.setLineDash([]); g.fillStyle = '#5a4636'; g.fillRect(9, 12, 28, 3); g.fillRect(9, 19, 20, 3); }); },
     chick() { return makeTexture(56, 62, g => G.art.critters.chick(g)); },          // a tiny penguin like the hero (bag / pet shop icon)
     glasses() { return makeTexture(58, 26, g => {                  // round sunglasses for a chick

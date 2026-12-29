@@ -61,7 +61,7 @@ window.G = window.G || {};
         { cx: C.AIRPORT_X, halfW: 90, reach: C.HOLE_REACH, text: '', farText: '', go: ctx => { G.scenes.prompt(''); ctx.transition('airport', {}); }, mesh: airSign },
         { cx: C.FOREST_X, halfW: 90, reach: C.HOLE_REACH, text: '', farText: '', go: ctx => { G.scenes.prompt(''); ctx.transition('forest', {}); }, mesh: forestSign }];
       heroX = opts && opts.spawn === 'station' ? G.station.spawnX('city') : opts && opts.spawn === 'petshop' ? C.PETSHOP_X - 190 : opts && opts.spawn === 'forest' ? C.FOREST_X - 190 : opts && opts.spawn === 'airport' ? C.AIRPORT_X - 190 : opts && opts.spawn === 'cinema' ? C.CINEMA_X - 190 : Math.max(C.HERO_MARGIN, G.cameraFor(0, L, world.viewW) - C.HERO_HOME * world.viewW);
-      G.treasure.place(world, 'city', spots);
+      G.treasure.place(world, 'city', spots); G.quests.place('city', spots);
       G.cityDebug = { setX(x) { heroX = x; } };
     },
     exit({ world }) { G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); [stationM, sign, airSign, forestSign, petShop, bear, stall, fox, moonShop, seal, shop, practice, cinema, restaurant].forEach(m => world.removeProp(m)); props = []; stationM = sign = airSign = petShop = bear = stall = fox = moonShop = seal = shop = practice = cinema = restaurant = null; },

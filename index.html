@@ -54,6 +54,7 @@
     <span class="stat" id="statCoins" title="Münzen"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="10" r="5" class="in"/></svg><b id="coinN">0</b></span>
     <span class="stat" id="statMoon" title="Mondsteine"><svg viewBox="0 0 24 22"><path d="M2 21 L1 13 L5 9 L9 13 L9 21 Z M15 21 L16 11 L20 7 L23 12 L22 21 Z" class="side"/><path d="M6 21 L6 7 L12 1 L18 7 L18 21 Z"/></svg><b id="moonN">0</b></span>
     <div class="feedRow"><button id="feedBtn" class="chip" type="button" aria-live="off" aria-label="Küken füttern (Taste F)" hidden><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M2 9 C8 1 20 1 24 9 C20 17 8 17 2 9 Z M24 9 L29 3 L29 15 Z"/></svg><span id="feedText">Küken füttern</span></button></div>
+    <div class="feedRow" id="photoRow" hidden><button id="photoBtn" class="chip" type="button" aria-label="Foto machen (Taste C)"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M3 6 H9 L11 2 H17 L19 6 H25 V20 H3 Z"/><circle cx="14" cy="12.5" r="5"/></svg><span>Foto machen</span></button></div>
   </div>
   <button id="settingsBtn" class="chip" type="button" aria-label="Einstellungen öffnen">Einstellungen</button>
   <button id="bagBtn" class="chip" type="button" aria-label="Rucksack öffnen (Taste I)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="14" rx="5"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/><rect x="8" y="14" width="8" height="5" rx="2" fill="none"/></svg> Rucksack</button>
@@ -177,6 +178,9 @@
   <div class="panel">
     <h2>Dein Rucksack</h2>
     <p id="bagRiddle" hidden></p>
+    <p id="bagPhoto" class="bagNote" hidden></p>
+    <p id="bagParcel" class="bagNote" hidden></p>
+    <button type="button" id="albumBtn" class="chip" hidden>Fotoalbum</button>
     <div id="bagGrid" class="bagGrid"></div>
     <p id="bagEmpty" hidden>Noch nichts gekauft. Im Robbenladen und im Flughafen-Laden gibt es etwas.</p>
     <button type="button" id="bagClose" class="close">Fertig</button>
@@ -193,6 +197,7 @@
     <button id="easterBtn" class="chip" type="button" aria-pressed="false">🐣 <span>Ostern aus</span></button>
     <button id="quitBtn" class="chip" type="button">Spiel beenden</button>
     <div class="row"><button type="button" id="settingsClose" class="close">Fertig</button></div>
+    <section id="players" aria-label="Wer spielt mit"><h3>Wer spielt mit</h3><ul id="playerList"></ul></section>
   </div>
 </div>
 
@@ -277,6 +282,32 @@
     <button type="button" id="treasureClose" class="close">Fertig</button>
   </div>
 </div>
+<div id="quest" class="modal" hidden role="dialog" aria-labelledby="questTitle">
+  <div class="panel">
+    <h2 id="questTitle"></h2>
+    <div class="riddleRow"><img id="questImg" alt=""><p id="questText"></p></div>
+    <p id="questInfo"></p>
+    <button type="button" id="questBuy" hidden></button>
+    <button type="button" id="questClose" class="close">Fertig</button>
+  </div>
+</div>
+<div id="album" class="modal" hidden role="dialog" aria-label="Fotoalbum">
+  <div class="panel">
+    <h2>Fotoalbum</h2>
+    <p id="albumInfo"></p>
+    <div id="albumGrid"></div>
+    <button type="button" id="albumClose" class="close">Fertig</button>
+  </div>
+</div>
+<div id="finder" hidden role="dialog" aria-label="Foto machen">
+  <div id="finderFrame"></div>
+  <div id="finderBar">
+    <p id="finderText" role="status"></p>
+    <button type="button" id="finderShoot">Abdrücken</button>
+    <button type="button" id="finderCancel">Abbrechen</button>
+  </div>
+</div>
+<div id="photoFlash" aria-hidden="true"></div>
 <div id="films" class="modal" hidden role="dialog" aria-label="Film wählen">
   <div class="panel">
     <h2 id="filmsTitle"></h2>
@@ -299,6 +330,7 @@
 <script src="js/art-city.js"></script>
 <script src="js/art-wood.js"></script>
 <script src="js/art-inside.js"></script>
+<script src="js/art-seahouse.js"></script>
 <script src="js/art-items.js"></script>
 <script src="js/art-trash.js"></script>
 <script src="js/art-cinema.js"></script>
@@ -310,6 +342,7 @@
 <script src="js/art-wagon.js"></script>
 <script src="js/art-critters.js"></script>
 <script src="js/art-treasure.js"></script>
+<script src="js/art-quests.js"></script>
 <script src="js/themes.js"></script>
 <script src="js/input.js"></script>
 <script src="js/world.js"></script>
@@ -345,6 +378,7 @@
 <script src="js/duo-ui.js"></script>
 <script src="js/chat-ui.js"></script>
 <script src="js/home.js"></script>
+<script src="js/quests.js"></script>
 <script src="js/xmas.js"></script>
 <script src="js/easter.js"></script>
 <script src="js/chick-ui.js"></script>

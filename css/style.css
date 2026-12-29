@@ -357,3 +357,28 @@ body.padStrip #prompt { bottom: 122px; }
 #films .panel canvas { margin-bottom: 8px; border-radius: 8px; }
 @media (max-height: 420px) { #films .panel { padding: 8px 16px 12px; width: min(480px, 100%); } #films .panel h2 { font-size: 30px; margin-bottom: 2px; } #films .panel .close { min-height: 44px; margin-top: 8px; } }
 .keys:empty { display: none; }
+/* settings, at the very bottom: who is playing */
+#players { border-top: 2px solid rgba(232,182,109,.5); padding-top: 8px; flex: 0 0 auto; }
+#players h3 { margin: 0 0 4px; font: 400 26px/1 "Bebas Neue", sans-serif; letter-spacing: .1em; color: #e8b66d; }
+#players ul { list-style: none; margin: 0; padding: 0; font: 800 17px/1.5 "Baloo 2", sans-serif; }
+
+/* photo hunt and parcel post */
+#photoRow[hidden] { display: none; }
+#photoBtn { position: static; display: flex; align-items: center; gap: 8px; pointer-events: auto; font-weight: 700; touch-action: manipulation; }
+#photoBtn svg { width: 24px; height: 19px; fill: #e8b66d; stroke: #5a4636; stroke-width: 1.4; } #photoBtn circle { fill: #243849; }
+.bagNote { margin: 0 0 10px; padding: 8px 12px; border: 2px solid #e8b66d; border-radius: 12px; text-align: left; line-height: 1.3; } .bagNote[hidden], #albumBtn[hidden] { display: none; }
+#albumBtn { position: static; } #quest .panel #questBuy { display: block; width: 100%; margin: 14px 0 0; } #quest .panel #questBuy[hidden] { display: none; }
+.riddleRow #questText { margin: 0; text-align: left; font-size: 20px; line-height: 1.3; } #questInfo { opacity: .85; }
+#questImg.photo { width: min(240px, 50vw); border: 6px solid #f1e8d3; border-radius: 4px; }
+#albumGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 10px 0 14px; max-height: 58vh; overflow: auto; touch-action: pan-y; }
+#albumGrid figure { margin: 0; padding: 6px 6px 4px; background: #f1e8d3; border-radius: 4px; } #albumGrid img { display: block; width: 100%; aspect-ratio: 4 / 3; } #albumGrid figcaption { padding-top: 3px; text-align: center; color: #3a2f26; font: 800 15px/1.3 "Baloo 2", sans-serif; }
+#finder { position: fixed; inset: 0; z-index: 30; overflow: hidden; touch-action: none; cursor: pointer; } #finder[hidden] { display: none; }
+#finderFrame { position: absolute; box-sizing: border-box; border: 4px solid #f1e8d3; border-radius: 10px; box-shadow: 0 0 0 200vmax rgba(14,24,30,.5); }
+#finderFrame::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border: 2px solid currentColor; border-radius: 50%; color: #f1e8d3; }
+#finderFrame.hit { border-color: #e8b66d; } #finderFrame.hit::after { color: #e8b66d; }
+#finderBar { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto auto; justify-content: center; gap: 8px; padding: 0 8px; }
+#finderText { grid-column: 1 / -1; justify-self: center; margin: 0; padding: 3px 16px; border-radius: 16px; background: rgba(24,36,42,.86); text-align: center; color: #f1e8d3; font: 800 19px/1.2 "Baloo 2", sans-serif; }
+#finderBar button { min-height: 50px; padding: 4px 24px; border-radius: 999px; border: 2px solid #e8b66d; background: rgba(24,36,42,.86); color: #f1e8d3; font: 400 25px/1 "Bebas Neue", sans-serif; letter-spacing: .08em; cursor: pointer; } #finderBar #finderShoot { background: #e8b66d; color: #1f2a2e; }
+#photoFlash { position: fixed; inset: 0; z-index: 31; pointer-events: none; background: #f1e8d3; opacity: 0; transition: opacity .4s ease; } #photoFlash.on { opacity: .6; transition: none; }
+@media (max-width: 560px) { #finderText { font-size: 16px; } #finderBar button { padding: 4px 16px; font-size: 22px; letter-spacing: .04em; } }
+@media (max-height: 420px) { #quest .panel { padding: 8px 16px 12px; } #quest .panel h2 { font-size: 30px; margin-bottom: 4px; } #quest .riddleRow img:not(.photo) { width: 84px; } #questImg.photo { width: 170px; } .riddleRow #questText { font-size: 18px; } #quest .panel .close, #album .panel .close { min-height: 44px; margin-top: 8px; } #albumGrid { max-height: 46vh; } }

@@ -4,7 +4,7 @@ window.G = window.G || {};
   const $ = id => document.getElementById(id);
   G.ui = G.ui || { modal: false };
   let open = false;
-  const ITEMS = [['hat', 'Mütze'], ['scarf', 'Schal'], ['boots', 'Stiefel'], ['ball', 'Ball'], ['boat', 'Boot'], ['teddy', 'Kuscheltier'], ['pack1', 'Roter Rucksack'], ['pack2', 'Blauer Rucksack'], ['case1', 'Brauner Koffer'], ['case2', 'Blauer Koffer'], ['ticket', 'Flugticket'], ['egg', 'Ei'], ['home', 'Mini-Haus'], ['snowglobe', 'Schneekugel'], ['pennant', 'Berg-Wimpel'], ['pin', 'Anstecker'], ['moonstone', 'Mondstein']];
+  const ITEMS = [['hat', 'Mütze'], ['scarf', 'Schal'], ['boots', 'Stiefel'], ['ball', 'Ball'], ['boat', 'Boot'], ['teddy', 'Kuscheltier'], ['pack1', 'Roter Rucksack'], ['pack2', 'Blauer Rucksack'], ['case1', 'Brauner Koffer'], ['case2', 'Blauer Koffer'], ['ticket', 'Flugticket'], ['egg', 'Ei'], ['home', 'Mini-Haus'], ['snowglobe', 'Schneekugel'], ['pennant', 'Berg-Wimpel'], ['pin', 'Anstecker'], ['moonstone', 'Mondstein'], ['camera', 'Kamera']];
   const WEAR = ['hat', 'scarf', 'boots', 'pack1', 'pack2', 'case1', 'case2'];     // can be put on / taken off
   const FURN = [['chair', 'Stuhl'], ['table', 'Tisch'], ['bed', 'Bett'], ['sofa', 'Sofa'], ['shelf', 'Regal'], ['lamp', 'Lampe'], ['plant', 'Pflanze'], ['wardrobe', 'Schrank'], ['fireplace', 'Kamin']];
   const src = (kind, k) => { try { return (kind === 'furn' ? G.art.furnitureTexture(k) : G.art.itemTexture(k)).image.toDataURL(); } catch (e) { return ''; } };
@@ -14,7 +14,7 @@ window.G = window.G || {};
     const live = G.state.activeChicks(), homeless = G.state.chicks - live;
     G.state.chickList.slice(0, live).forEach((c, i) => cells.push([src('item', 'chick'), 'Küken ' + ({ hat: 'mit Mütze', scarf: 'mit Schal', glasses: 'mit Brille', crown: 'mit Krone', flower: 'mit Blume' }[c.acc] || ''), 1, null, null, G.chickUI.mood(c), i, G.state.chickGreen(c)]));       // every chick has its own hunger
     if (homeless > 0) cells.push([src('item', 'chick'), 'Küken', homeless, null, null, 'braucht ein Mini-Haus']);
-    FURN.forEach(([k, name]) => { const n = G.state.furniture[k]; if (n > 0) cells.push([src('furn', k), name, n]); });
+    FURN.forEach(([k, name]) => { const n = G.state.land.furniture[k] + G.state.sea.furniture[k]; if (n > 0) cells.push([src('furn', k), name, n]); });
     $('bagGrid').innerHTML = cells.map(([img, name, n, w, egg, note, chick, green]) => {
       const inner = `<img alt="" src="${img}">${name}${n > 1 ? ' <b>×' + n + '</b>' : ''}` + (w ? `<small>${G.state.wears(w) ? 'Ausziehen' : 'Anziehen'}</small>` : '') + (egg ? `<small>Füttern (1 Fisch) · ${G.state.eggFeed} von 5</small>` : '') + (note ? `<small>${note}</small>` : '');
       if (chick !== undefined) return `<button type="button" class="bagItem wear chick${green ? ' green' : ''}" data-chick="${chick}">${inner}${note === 'satt' ? '' : '<small>Füttern (1 Fisch)</small>'}</button>`;

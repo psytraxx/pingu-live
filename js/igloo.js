@@ -63,7 +63,7 @@ window.G = window.G || {};
     soft(g, [q => q.ellipse(cx, base + 3, R * .8, 9, 0, 0, 7)], P.snow, 2.5);
   }
 
-  G.houseImage = () => makeTexture(W, H, draw).image;     // the current house drawn small (the animals' mini houses look the same)
+  G.houseImage = () => G.state.inHouse('ice', () => makeTexture(W, H, draw).image);     // the current house drawn small (the animals' mini houses look the same)
   G.Igloo = function (world) {
     const tex = makeTexture(W, H, draw);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));

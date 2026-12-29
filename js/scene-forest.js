@@ -30,7 +30,7 @@ window.G = window.G || {};
       spots = [{ sickOk: true, cx: BACK_X, halfW: 90, reach: C.HOLE_REACH, text: '', farText: '', go: c => { G.scenes.prompt(''); c.transition('city', { spawn: 'forest' }); }, mesh: sign },
         { cx: C.OBS_X, halfW: 150, yMax: 320, reach: 230, text: 'Sternwarte (E)', farText: 'Geh näher zur Sternwarte', go: c => { G.scenes.prompt(''); c.transition('observatory', {}); }, mesh: obs },
         { cx: C.WOODMTN_X, halfW: 90, reach: C.HOLE_REACH, text: '', farText: '', go: c => { G.scenes.prompt(''); c.transition('woodmtn', {}); }, mesh: mtnSign }];
-      spots.push(G.station.spot(station, 'forest')); G.treasure.place(world, 'forest', spots);
+      spots.push(G.station.spot(station, 'forest')); G.treasure.place(world, 'forest', spots); G.quests.place('forest', spots);
       heroX = opts && opts.spawn === 'station' ? G.station.spawnX('forest') : opts && opts.spawn === 'obs' ? C.OBS_X - 200 : opts && opts.spawn === 'mtn' ? C.WOODMTN_X - 190 : Math.max(C.HERO_MARGIN, BACK_X + 190); iceV = 0; onIce = false;
       G.forestDebug = { setX(x) { heroX = x; } };
     },
