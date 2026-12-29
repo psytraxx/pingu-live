@@ -6,14 +6,14 @@ window.G = window.G || {};
   const PLACES = { ice: 'Eiswelt', sea: 'Meer', city: 'Stadt', igloo: 'Iglu', foyer: 'Kino', saal: 'Kino', airport: 'Flugplatz', terminal: 'Flughafen', flight: 'Flugzeug', petshop: 'Haustierladen',
     beach: 'Südsee', forest: 'Wald', observatory: 'Sternwarte', woodmtn: 'Waldberg', trainride: 'Zug', welcome: 'Startbild' };
   const CLOTHES = ['hat', 'scarf', 'boots', 'pack1', 'pack2', 'case1', 'case2'];
-  const SEND_MS = 66, DELAY = 130, STEP_ASIDE = 52;
+  const SEND_MS = 66, DELAY = 130, GAP = 62, AWAY_MS = 60000;      // GAP: the friend is never drawn closer than this, or one penguin hides the other
   const $ = id => document.getElementById(id), tag = $('mateTag'), chip = $('duoBtn'), chipText = $('duoText');
   const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
 
   G.Mate = function (world, hero) {
     const SC = G.CONFIG.HERO_SCALE;
     let h = null, g = null, look = null, buf = [], clockOff = null, place = null, away = false, paused = false;
-    let sentAt = 0, sentLook = '', aside = 0, still = 0, lastMe = 0, wasAir = false, px = 0;
+    let sentAt = 0, sentLook = '', aside = 0, side = 0, awaySince = 0, wasAir = false, px = 0;
 
     // ---------- sending ----------
     const room = () => { const c = G.scenes.current; return c ? { s: c.id, b: c.sub ? c.sub() : 0 } : { s: 'welcome', b: 0 }; };
@@ -68,7 +68,8 @@ window.G = window.G || {};
       return { ...a, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, r: Math.abs(b.r - a.r) < 1.2 ? a.r + (b.r - a.r) * k : a.r };
     }
     function draw(dt, now) {
-      const p = sample(now - clockOff - DELAY), st = h.state, v = (p.x - px) / Math.max(dt, 1e-3); px = p.x;
+      let p = sample(now - clockOff - DELAY); if (away) p = { ...p, a: false, d: false };          // nothing new arrives: stand still where they were
+      const st = h.state, v = (p.x - px) / Math.max(dt, 1e-3); px = p.x;
       const moving = Math.abs(v) > 25 && Math.abs(v) < 4000;
       if (p.m === 1) { h.setSlide(null); h.updateSwim(dt, v, 0, 0, 0); }
       else if (p.m === 2) { h.setSlide(0.5); h.update(dt, 0.04, false, 0); }
@@ -78,16 +79,25 @@ window.G = window.G || {};
         wasAir = p.a; h.update(dt, moving && !p.a ? p.f : 0, false, 0);
       }
       h.rig.position.set(0, 0, 0); h.rig.rotation.z = p.r; h.rig.scale.x = Math.abs(h.rig.scale.x) * p.f;
-      // both standing on the same spot: show the friend one step aside, otherwise one penguin hides the other
+      // on the same spot (standing or walking together): show the friend one step aside, on a side that stays the same while you overlap
       const me = hero.rig.position.x * SC + world.camX, dx = p.x - me;
-      still = Math.abs(me - lastMe) < 0.5 && !moving && p.m === 0 && !p.a ? still + dt : 0; lastMe = me;
-      const want = still > 0.3 && Math.abs(dx) < 40 && Math.abs(p.y - hero.rig.position.y * SC) < 12 ? (me < 160 ? STEP_ASIDE : -STEP_ASIDE) - dx : 0;
-      aside += (want - aside) * Math.min(1, dt * 6);
+      const close = Math.abs(dx) < GAP && Math.abs(p.y - hero.rig.position.y * SC) < 60;
+      if (!close) side = Math.sign(dx); else if (!side) side = me < 160 ? 1 : -1;
+      aside += ((close ? side * GAP - dx : 0) - aside) * Math.min(1, dt * 6);
       const x = p.x + aside - world.camX;
-      g.position.set(x / SC, p.y / SC, 0);
-      tag.style.left = (x / world.viewW + 0.5) * innerWidth + 'px';
-      tag.style.top = (1 - (p.y - world.camY + (p.m === 0 ? 108 : 70)) / world.viewH) * innerHeight + 'px';
-      return x;
+      // the water surface depends on the screen height: on a flat screen the friend may be higher than the picture, keep them visible
+      const y = p.m === 1 ? Math.min(p.y, world.viewH - 110) : p.y;
+      g.position.set(x / SC, y / SC, 0);
+      return { x, y };
+    }
+    // the name stays on the screen: if the friend is outside the picture it waits at the edge and points to them
+    function label(at) {
+      const half = world.viewW / 2, left = at.x < -half, right = at.x > half;
+      const text = (left ? '← ' : '') + look.name + (away || paused ? ' · Pause' : '') + (right ? ' →' : '');
+      if (tag.textContent !== text) tag.textContent = text;
+      const w = tag.offsetWidth / 2 + 8, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      tag.style.left = clamp((at.x / world.viewW + 0.5) * innerWidth, w, innerWidth - w) + 'px';
+      tag.style.top = clamp((1 - (at.y - world.camY + 108) / world.viewH) * innerHeight, 180, innerHeight - 130) + 'px';
     }
     let chipNow = '', where = '';
     function showChip() {
@@ -101,11 +111,12 @@ window.G = window.G || {};
       const now = performance.now(); sendLook(); sendPose(now);
       if (!look || !place) return;
       away = G.net.silent;                                // tab hidden or device asleep: the line is still there but nothing arrives
-      const r = room(), cur = G.scenes.current, here = !away && cur && cur.hud && place.key === r.s + '/' + r.b && buf.length > 0;
+      awaySince = away ? awaySince || now : 0; const longAway = away && now - awaySince > AWAY_MS;     // after a minute they are no longer shown standing around
+      const r = room(), cur = G.scenes.current, here = !longAway && cur && cur.hud && place.key === r.s + '/' + r.b && buf.length > 0;
       if (here && !g) build();
       if (g) g.visible = !!here; tag.hidden = !here;
       where = look.name + ': ' + PLACES[place.id];
-      if (here) { const x = draw(dt, now), edge = world.viewW / 2; where = x < -edge ? '← ' + look.name : x > edge ? look.name + ' →' : look.name + ' ist hier'; }
+      if (here) { const at = draw(dt, now); label(at); const x = at.x, edge = world.viewW / 2; where = x < -edge ? '← ' + look.name : x > edge ? look.name + ' →' : look.name + ' ist hier'; }
       if (away || paused) where = look.name + ': Pause';
       showChip();
     }

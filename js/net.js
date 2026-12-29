@@ -139,6 +139,6 @@ window.G = window.G || {};
   net.send = msg => { if (conn && conn.open) try { conn.send(msg); } catch (e) { /* the close event follows */ } };
   net.on = f => listeners.push(f);
   Object.defineProperty(net, 'silent', { get: () => performance.now() - heard > SILENT_MS });
-  addEventListener('pagehide', () => { if (peer) try { peer.destroy(); } catch (e) { /* gone */ } });
+  addEventListener('pagehide', () => { if (net.status !== 'off') net.leave(); });      // also covers coming back with the browser's back button
   G.net = net;
 })(window.G);
