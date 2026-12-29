@@ -14,6 +14,7 @@ window.G = window.G || {};
   }
   function go(id, opts = {}) {                      // instant switch
     const next = defs[id];
+    if (G.treasure) G.treasure.leave();
     if (cur && cur.exit) cur.exit(ctx);
     if (G.state.popcorn && id !== 'foyer' && id !== 'saal') G.state.setPopcorn(false);        // popcorn stays in the cinema
     if (!ctx.world.theme || ctx.world.theme !== next.theme) ctx.world.loadTheme(next.theme);
@@ -41,8 +42,8 @@ window.G = window.G || {};
   function showStats(kind) {
     showHearts(); { const nt = $('nameTag'); if (nt) nt.textContent = G.state.name || ''; }
     $('fishN').textContent = G.state.fish; $('coinN').textContent = G.state.coins;
-    $('woodN').textContent = G.state.wood; $('shellN').textContent = G.state.shells; $('trashN').textContent = G.state.trash; $('statTrash').classList.toggle('warn', G.state.sick);
-    if (kind && kind !== 'furniture' && kind !== 'items' && kind !== 'gender' && kind !== 'name' && kind !== 'wear') { const el = $({ fish: 'statFish', coins: 'statCoins', wood: 'statWood', shells: 'statShells', trash: 'statTrash' }[kind]); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
+    $('woodN').textContent = G.state.wood; $('shellN').textContent = G.state.shells; $('trashN').textContent = G.state.trash; $('moonN').textContent = G.state.items.moonstone; $('statTrash').classList.toggle('warn', G.state.sick);
+    if (kind && kind !== 'furniture' && kind !== 'items' && kind !== 'gender' && kind !== 'name' && kind !== 'wear') { const el = $({ fish: 'statFish', coins: 'statCoins', wood: 'statWood', shells: 'statShells', trash: 'statTrash', moonstone: 'statMoon' }[kind]); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
   }
   G.state.on(showStats); showStats();
   G.scenes = {

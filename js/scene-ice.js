@@ -39,6 +39,14 @@ window.G = window.G || {};
     return 0;
   }
   const trampTop = wx => Math.abs(wx - TR_X) < TR_HW ? TR_TOP : -1;
+  // the way to the moon: every bounce with "up" (held, or pressed in the air) is higher than the last one; the third one flies into space
+  const T = { n: 0, press: false, fly: -1, h: 0, camY: 0, space: null, moon: null };
+  function flyUp(world) {
+    const m = (w, h, tex) => { const q = prop(world, w, h, tex); q.material.opacity = 0; return q; };
+    T.spaceTex = T.spaceTex || G.art.moon.spaceTexture(); T.moonTex = T.moonTex || G.art.moon.moonTexture();
+    T.fly = 0; T.space = m(1200, 900, T.spaceTex); T.moon = m(420, 420, T.moonTex); G.scenes.prompt(''); G.scenes.toast('Ab ins Weltall!', 2200);
+  }
+  function endFly(world) { [T.space, T.moon].forEach(q => q && world.removeProp(q)); T.space = T.moon = null; T.fly = -1; T.n = 0; T.press = false; T.camY = 0; world.setCamY(0); }
   const terrain = wx => Math.max(heightAtU(wx - C.ICEBERG_X), mountAt(wx - mountX()), playAt(wx));
   const slopeDown = wx => Math.atan2(-(terrain(wx + 4) - terrain(wx - 4)), 8);   // > 0 when descending to the right
 
@@ -229,18 +237,21 @@ window.G = window.G || {};
       spots.push({ get cx() { return G.home.mine(); }, halfW: 180, yMax: 230, reach: 240, noPulse: true, text: () => G.paint.form().ins + ' gehen (E)', farText: 'Geh näher ans Haus', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', {}); }, mesh: igloo.mesh });
       spots.push({ sickOk: false, get cx() { return G.home.friend ? G.home.theirs() : -1e6; }, halfW: 180, yMax: 230, get reach() { return G.home.friend ? 240 : 0; }, noPulse: true,
         text: () => 'Haus von ' + G.home.who() + ' besuchen (E)', farText: 'Geh näher ans Haus', go: ctx => { G.scenes.prompt(''); ctx.transition('igloo', { visit: true }); } });
-      spots.push(G.station.spot(stationM, 'ice'));
+      spots.push(G.station.spot(stationM, 'ice')); G.treasure.place(world, 'ice', spots, { ground: terrain, floor: () => prevFloor });
       logTex = logTex || G.art.logTexture();
       logs = C.WOOD_X.map((x, i) => ({ x, back: 0, rot: ((i * 37) % 11 - 5) * 0.012, m: prop(world, 76, 34, logTex) }));
       sliding = false; slideV = 0; prevFloor = 0; grown = G.home.grow();
       const start = Math.max(C.HERO_MARGIN, cameraFor(0, L, world.viewW) - C.HERO_HOME * world.viewW);
-      heroX = opts.spawn === 'station' ? G.station.spawnX('ice') : opts.spawn === 'pool' ? C.POOL_X + C.POOL_W + 90 : opts.spawn === 'city' ? C.CITY_SIGN_X - 170 : opts.spawn === 'igloo' ? G.home.mine() - 260 : opts.spawn === 'friend' ? (G.home.theirs() || G.home.mine()) - 260 : start;
-      G.iceDebug = { setX(x) { heroX = x; }, x: () => heroX, floor: () => prevFloor, ahead: dx => Math.max(terrain(heroX + dx), stoneTop(heroX + dx)) };
+      heroX = opts.spawn === 'station' ? G.station.spawnX('ice') : opts.spawn === 'space' ? TR_X : opts.spawn === 'pool' ? C.POOL_X + C.POOL_W + 90 : opts.spawn === 'city' ? C.CITY_SIGN_X - 170 : opts.spawn === 'igloo' ? G.home.mine() - 260 : opts.spawn === 'friend' ? (G.home.theirs() || G.home.mine()) - 260 : start;
+      T.n = 0; T.press = false; T.fly = -1; T.camY = 0;
+      if (opts.spawn === 'space') { const st = ctx.hero.state; st.grounded = false; st.y = 900; st.vy = 0; ctx.hero.setX((heroX - cameraFor(heroX, L + grown, world.viewW)) / C.HERO_SCALE); }      // back from the moon: falls onto the trampoline
+      G.iceDebug = { tramp: T, setX(x) { heroX = x; }, x: () => heroX, floor: () => prevFloor, ahead: dx => Math.max(terrain(heroX + dx), stoneTop(heroX + dx)) };
     },
-    exit({ world }) { G.scenes.prompt(''); dropNeighbours(world); igloo && igloo.dispose(); G.iceCam = null; [berg, mountain, hole, citySign, slideProp, trampProp, stationM].concat(homeProps, stayProps).forEach(m => m && world.removeProp(m)); logs.forEach(l => world.removeProp(l.m)); stoneProps.forEach(p => world.removeProp(p.m)); logs = []; stoneProps = []; igloo = berg = mountain = hole = citySign = null; },
+    exit({ world }) { G.scenes.prompt(''); endFly(world); dropNeighbours(world); igloo && igloo.dispose(); G.iceCam = null; [berg, mountain, hole, citySign, slideProp, trampProp, stationM].concat(homeProps, stayProps).forEach(m => m && world.removeProp(m)); logs.forEach(l => world.removeProp(l.m)); stoneProps.forEach(p => world.removeProp(p.m)); logs = []; stoneProps = []; igloo = berg = mountain = hole = citySign = null; },
     // tap / click on the hole or the signpost: use it if the penguin is close, otherwise say so
     pointer(sx, sy, ctx) {
-      const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY);
+      if (T.fly >= 0) return true;
+      const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY - ctx.world.camY);
       if (!spot) return false;
       if (sliding) return true;
       if (G.hotspots.active([spot], heroX)) spot.go(ctx);
@@ -252,7 +263,8 @@ window.G = window.G || {};
       let move = 0, jump = G.input.consumeHop();
       const grow = G.home.grow(), len = L + grow;
       if (grow !== grown) { if (heroX > C.MOUNTAIN_X + grown - 60) heroX += grow - grown; grown = grow; }     // the mountain moves: whoever stands on it moves with it
-      if (sliding) {                                            // weeee: no steering, just gravity down the chute
+      if (T.fly >= 0) jump = false;                             // on the way to the moon: no steering
+      else if (sliding) {                                       // weeee: no steering, just gravity down the chute
         const phi = slopeDown(heroX);
         if (phi > 0.12) slideV += (560 * Math.sin(phi) + 80) * dt; else slideV -= 500 * dt;
         heroX += slideV * dt;
@@ -281,8 +293,23 @@ window.G = window.G || {};
         else st.y = (absH - floor) / SC;                                                                                  // keep the height while the floor changes
       }
       prevFloor = floor;
+      if (T.fly >= 0) { T.fly += dt; st.grounded = false; st.vy = 1500 + 1100 * T.fly; }     // faster and faster
+      else if (!st.grounded && jump) T.press = true;            // "up" in the air (held, or tapped again) gives the next bounce more speed
       hero.update(dt, move, jump, floor);
-      if (!sliding && onTramp && st.grounded) { st.grounded = false; st.vy = G.input.jumpHeld ? 2000 : 1500; st.squash = -0.25; }   // boing! (hold jump for a higher bounce)
+      if (!sliding && onTramp && st.grounded) {                 // boing!
+        T.n = T.press || G.input.jumpHeld ? T.n + 1 : 0; T.press = false;
+        if (T.n >= C.TRAMP_V.length && G.state.sick) { T.n = C.TRAMP_V.length - 1; G.scenes.toast('Du bist krank: erst zum Arzt'); }
+        st.grounded = false; st.coyote = st.jumpBuf = 0; st.squash = -0.25;
+        if (T.n >= C.TRAMP_V.length) flyUp(world); else { st.vy = C.TRAMP_V[T.n]; if (T.n) G.scenes.toast(T.n === 1 ? 'Höher!' : 'Noch höher!', 900); }
+      } else if (st.grounded) { T.n = 0; T.press = false; }
+      const high = floor + st.y * SC;                           // high up the camera goes along
+      T.camY += (Math.max(0, high - (T.fly >= 0 ? 130 : 290)) - T.camY) * Math.min(1, dt * (T.fly >= 0 ? 9 + 14 * Math.min(1, T.fly) : 9)); if (T.camY < 0.5) T.camY = 0; world.setCamY(T.camY);
+      if (T.fly >= 0) {
+        const k = T.fly / C.LAUNCH_SECONDS, s = Math.max(world.viewW / 1200, world.viewH / 900) * 1.35;
+        T.space.scale.set(s, s, 1); T.space.position.set(0, T.camY + world.viewH / 2 + (0.5 - k) * 900 * s * 0.24, 0); T.space.material.opacity = Math.max(0, Math.min(1, (k - 0.12) / 0.4));
+        T.moon.material.opacity = Math.max(0, Math.min(1, (k - 0.4) / 0.2)); T.moon.scale.setScalar(0.5 + k * 0.7); T.moon.position.set(0, T.camY + world.viewH * (1.35 - 0.5 * k), 0);
+        if (k >= 1) ctx.transition('moon', {});
+      }
       world.setCamera(camX, dt);
       lastCam = camX; igloo.update(G.home.mine(), camX); neighbours(world, camX);
       G.iceCam = camX; stationM.position.set(C.STATION_X.ice - camX, world.groundY - 8 + 161, 0);
@@ -302,8 +329,8 @@ window.G = window.G || {};
         if (here && !G.state.sick && Math.abs(heroX - (lx - 26)) < C.WOOD_PICKUP && hero.state.y < 40) { l.back = now + C.WOOD_RESPAWN_SEC * 1000; G.state.add('wood', 1); G.scenes.toast('+1 Holz'); }
       });
       // the nearest hotspot: prompt, pulse and keyboard use (E)
-      const act = sliding ? null : G.hotspots.active(spots, heroX);
-      G.scenes.prompt(act ? G.scenes.label(act) : '');
+      const act = sliding || T.fly >= 0 ? null : G.hotspots.active(spots, heroX);
+      G.scenes.prompt((act && G.scenes.label(act)) || (T.fly < 0 && trampTop(heroX) >= 0 ? 'Pfeil nach oben halten: immer höher!' : ''));
       spots.forEach(sp => !sp.noPulse && sp.mesh.scale.setScalar(sp === act ? 1 + Math.sin(performance.now() / 220) * 0.04 : 1));
       if (G.input.consumeUse() && act) act.go(ctx);
     },

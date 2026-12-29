@@ -38,7 +38,7 @@ window.G = window.G || {};
       root.children.slice().forEach(c => { if (c !== heroSlot) root.remove(c); });
       layers = []; order = 0; camY = 0; camera.bottom = 0; camera.top = viewH; camera.updateProjectionMatrix();
       renderer.setClearColor(t.clear);
-      sky = addMesh(plane(1, 1, cached('sky', () => G.art.makeTexture(8, 512, t.sky))));
+      sky = addMesh(plane(1, 1, cached('sky', () => G.art.makeTexture(t.skyW || 8, 512, t.sky))));
       sun = addMesh(plane(t.sun.w, t.sun.h, cached('sun', () => G.art.makeTexture(t.sun.w, t.sun.h, t.sun.draw))));
       t.layers.forEach(addLayer);
       heroSlot.renderOrder = order++;   // the hero sits between the ground and the front layer

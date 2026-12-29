@@ -52,6 +52,7 @@
     <span class="stat" id="statShells" title="Muscheln"><svg viewBox="0 0 24 20"><path d="M12 18 C2 16 1 6 5 3 C8 1 10 4 12 2 C14 4 16 1 19 3 C23 6 22 16 12 18 Z"/><path d="M12 17 L12 5 M12 17 L6 6 M12 17 L18 6" class="in"/></svg><b id="shellN">0</b></span>
     <span class="stat" id="statTrash" title="Müll"><svg viewBox="0 0 20 22"><path d="M3 5h14l-1.5 15h-11z"/><rect x="2" y="2" width="16" height="3" rx="1.5" class="in"/></svg><b id="trashN">0</b></span>
     <span class="stat" id="statCoins" title="Münzen"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="10" r="5" class="in"/></svg><b id="coinN">0</b></span>
+    <span class="stat" id="statMoon" title="Mondsteine"><svg viewBox="0 0 24 22"><path d="M2 21 L1 13 L5 9 L9 13 L9 21 Z M15 21 L16 11 L20 7 L23 12 L22 21 Z" class="side"/><path d="M6 21 L6 7 L12 1 L18 7 L18 21 Z"/></svg><b id="moonN">0</b></span>
     <div class="feedRow"><button id="feedBtn" class="chip" type="button" aria-live="off" aria-label="Küken füttern (Taste F)" hidden><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M2 9 C8 1 20 1 24 9 C20 17 8 17 2 9 Z M24 9 L29 3 L29 15 Z"/></svg><span id="feedText">Küken füttern</span></button></div>
   </div>
   <button id="settingsBtn" class="chip" type="button" aria-label="Einstellungen öffnen">Einstellungen</button>
@@ -175,6 +176,7 @@
 <div id="bag" class="modal" hidden role="dialog" aria-label="Rucksack">
   <div class="panel">
     <h2>Dein Rucksack</h2>
+    <p id="bagRiddle" hidden></p>
     <div id="bagGrid" class="bagGrid"></div>
     <p id="bagEmpty" hidden>Noch nichts gekauft. Im Robbenladen und im Flughafen-Laden gibt es etwas.</p>
     <button type="button" id="bagClose" class="close">Fertig</button>
@@ -267,6 +269,14 @@
     <button type="button" id="chestClose" class="close">Fertig</button>
   </div>
 </div>
+<div id="treasure" class="modal" hidden role="dialog" aria-label="Schatz-Rätsel">
+  <div class="panel">
+    <h2>Schatz-Rätsel</h2>
+    <div class="riddleRow"><img id="treasureBear" alt=""><p id="treasureText"></p></div>
+    <p id="treasureInfo"></p>
+    <button type="button" id="treasureClose" class="close">Fertig</button>
+  </div>
+</div>
 <div id="fade"></div>
 <div id="prompt" role="status"></div>
 <div id="toast" role="status"></div>
@@ -287,9 +297,11 @@
 <script src="js/art-airport.js"></script>
 <script src="js/art-beach.js"></script>
 <script src="js/art-forest.js"></script>
+<script src="js/art-moon.js"></script>
 <script src="js/art-train.js"></script>
 <script src="js/art-wagon.js"></script>
 <script src="js/art-critters.js"></script>
+<script src="js/art-treasure.js"></script>
 <script src="js/themes.js"></script>
 <script src="js/input.js"></script>
 <script src="js/world.js"></script>
@@ -306,7 +318,9 @@
 <script src="js/scene-beach.js"></script>
 <script src="js/scene-forest.js"></script>
 <script src="js/scene-woods2.js"></script>
+<script src="js/scene-moon.js"></script>
 <script src="js/scene-train.js"></script>
+<script src="js/treasure.js"></script>
 <script src="js/iglu-ui.js"></script>
 <script src="js/shop-ui.js"></script>
 <script src="js/goods-ui.js"></script>

@@ -51,6 +51,13 @@ window.G = window.G || {};
       for (let i = 0; i < 5; i++) { const a = i * TAU / 5; soft(g, [q => q.arc(17 + Math.cos(a) * 8, 17 + Math.sin(a) * 8, 6, 0, TAU)], '#f4a9b8', 2); }
       soft(g, [q => q.arc(17, 17, 5, 0, TAU)], P.gold, 2);
     }); },
+    moonstone() { return makeTexture(54, 48, g => {               // moonstone: a small cluster of pale blue and violet crystals
+      const c = (pts, a, b, d) => G.art.shaded(g, G.art.poly(pts), a, b, d, Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0])));
+      c([[6, 45], [3, 28], [11, 19], [20, 27], [21, 45]], '#8f86a8', '#c3bcd6', '#675f82');
+      c([[33, 45], [35, 24], [44, 15], [51, 25], [48, 45]], '#8f86a8', '#c3bcd6', '#675f82');
+      c([[14, 46], [14, 14], [26, 3], [38, 14], [39, 46]], '#7fb0c4', '#d3e8ec', '#4f8099');
+      G.art.fillPath(g, G.art.poly([[26, 5], [29, 17], [28, 44], [37, 44], [36, 15]]), 'rgba(241,245,246,.35)');
+    }); },
     snowglobe() { return makeTexture(40, 46, g => {                // snow globe: glass ball with a tiny mountain and snowflakes on a wooden base
       soft(g, [q => q.roundRect(8, 34, 24, 10, 3)], P.wood, 2.2);
       g.fillStyle = 'rgba(190,225,240,.75)'; g.beginPath(); g.arc(20, 20, 16, 0, TAU); g.fill(); g.strokeStyle = '#5a4636'; g.lineWidth = 1.5; g.beginPath(); g.arc(20, 20, 16, 0, TAU); g.stroke();

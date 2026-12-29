@@ -61,5 +61,10 @@ G.CONFIG = {
   SIGN_X: 720,               // the "Oberwelt" signpost on the sea floor (way back to the ice world)          // length of the underwater world
   HOLE_REACH: 260,           // how close the penguin must be to the hole to use it
   PEER_SERVER: null,         // two players: null = the free public PeerJS service; or { host, port, path, secure } of another one
+  TRAMP_V: [1500, 2000, 2500],   // trampoline: speed of a normal bounce, then of the 1st and 2nd bounce with "up" held; the next one flies into space
+  LAUNCH_SECONDS: 2.4,       // the flight up to the moon
+  MOON_LENGTH: 2500, MOON_START_X: 560, MOON_ROCKET_X: 330, MOON_GRAVITY: 0.2, MOON_JUMP: 900,   // gravity as a part of the normal one, speed of a jump
+  MOONSTONE_MINUTES: 10,     // on the moon: never more than one moonstone, the next one appears this long after the last one was picked up (real time)
+  TREASURE_BEAR_X: 697, TREASURE_PAUSE_SECONDS: 600,   // the polar bear with the riddle (between the train and the iceberg); pause after a treasure was found
   WELCOME_SPEED: 90,         // gentle scroll on the welcome screen (loops)
 };

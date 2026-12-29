@@ -110,6 +110,7 @@ window.G = window.G || {};
         { cx: X.terminal, halfW: 240, yMax: 310, reach: 240, noPulse: true, text: 'Flughafen betreten (E)', farText: 'Geh näher zum Flughafen', go: c => { G.scenes.prompt(''); c.transition('terminal', {}); }, mesh: term },
       ];
       heroX = opts && opts.spawn === 'station' ? G.station.spawnX('airport') : opts && opts.spawn === 'terminal' ? X.terminal : X.back + 190;
+      G.treasure.place(world, 'airport', spots);
       G.airDebug = { setX(x) { heroX = x; } };
     },
     exit({ world }) { G.scenes.prompt(''); items.forEach(i => world.removeProp(i.m)); items = []; spots = []; },

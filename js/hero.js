@@ -111,9 +111,9 @@ window.G = window.G || {};
       // jump buffer (a press just before landing still counts) + coyote time (a press just after leaving an edge still counts)
       st.jumpBuf = wantJump ? 0.16 : Math.max(0, st.jumpBuf - dt);
       st.coyote = st.grounded ? 0.12 : Math.max(0, st.coyote - dt);
-      if (st.jumpBuf > 0 && (st.grounded || st.coyote > 0)) { st.vy = 1180; st.grounded = false; st.coyote = 0; st.jumpBuf = 0; st.squash = -0.18; if (st.y < 0) st.y = 0; }
+      if (st.jumpBuf > 0 && (st.grounded || st.coyote > 0)) { st.vy = st.jumpV || 1180; st.grounded = false; st.coyote = 0; st.jumpBuf = 0; st.squash = -0.18; if (st.y < 0) st.y = 0; }
       if (!st.grounded) {
-        st.vy -= 4200 * dt; st.y += st.vy * dt;
+        st.vy -= 4200 * (st.grav || 1) * dt; st.y += st.vy * dt;
         if (st.y <= 0) { st.y = 0; st.vy = 0; st.grounded = true; st.squash = 0.22; }
       }
       st.squash *= Math.pow(0.0005, dt);
@@ -182,7 +182,8 @@ window.G = window.G || {};
       eyes.forEach(e => e.pupil.position.set(e.cx + Math.sin(st.t * 1.3 + e.ph) * e.r, e.cy + Math.cos(st.t * 1.9 + e.ph * 1.7) * e.r * .7, 0));
     }
     function reset() {
-      st.y = 0; st.vy = 0; st.grounded = true; st.slide = null; st.squash = 0;
+      st.y = 0; st.vy = 0; st.grounded = true; st.slide = null; st.squash = 0; st.grav = st.jumpV = 0;     // grav / jumpV: only the moon sets its own (0 = normal)
+     
       rig.rotation.z = 0; rig.scale.set(st.face >= 0 ? 1 : -1, 1, 1);
     }
     function setSlide(phi) { st.slide = phi; }

@@ -4,7 +4,7 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG, GUEST_X = C.IGLOO_X + 1240, GROW = 880;    // between the houses: room for both rows of mini houses
-  const VERSION = 4, ACCS = ['hat', 'scarf', 'glasses', 'crown', 'flower'];     // raise VERSION when both devices need the same game
+  const VERSION = 5, ACCS = ['hat', 'scarf', 'glasses', 'crown', 'flower'];     // raise VERSION when both devices need the same game
   const num = (v, hi) => Math.max(0, Math.min(hi, v | 0));
   let sent = '', sentAt = 0, friend = null, linkedAt = 0, warnedAt = 0;
 

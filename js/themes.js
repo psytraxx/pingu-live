@@ -124,6 +124,18 @@ window.G = window.G || {};
       ],
       front: { name: 'front', h: 8, bottom: 0, speed: 1, draw: G.art.inside.none },
     },
+    moon: {      // on the moon: stars, the earth in the sky, grey dust and craters
+      id: 'moon', clear: '#1f2e50', skyW: 900,      // wide sky texture: on the dark sky the stretched grain would show as stripes
+      sky: G.art.moon.sky, sun: { w: 260, h: 260, draw: G.art.moon.earth, pos: (vw, vh) => [vw * 0.16, vh * 0.6] },
+      layers: [
+        { name: 'clouds',    h: 1100, bottom: 100, speed: 0.03, draw: G.art.moon.stars },
+        { name: 'mountains', h: 300, bottom: 100, speed: 0.15, draw: G.art.moon.mountains },
+        { name: 'hills',     h: 200, bottom: 100, speed: 0.32, draw: G.art.moon.hills },
+        { name: 'trees',     h: 200, bottom: 96,  speed: 0.62, draw: G.art.moon.trees },
+        { name: 'ground',    h: 120, bottom: 0,   speed: 1.0,  draw: G.art.moon.ground },
+      ],
+      front: { name: 'front', h: 90, bottom: 0, speed: 1.55, draw: G.art.moon.front },
+    },
     beach: {     // the South Sea: warm sky, turquoise water, palms and sand
       id: 'beach', clear: '#a6cfd8',
       sky: G.art.beach.sky, sun: { w: 520, h: 520, draw: G.art.beach.sun, pos: (vw, vh) => [vw / 2 + 120, vh * 0.66] },

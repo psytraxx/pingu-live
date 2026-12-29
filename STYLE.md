@@ -256,3 +256,14 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 
 ## Knöpfe zum Anpassen des Hauses
 - Titel, Namen der Knöpfe, erste Farbe und das kleine Bild im Haus-Fenster passen zur gewählten Hausart (Iglu, Holzhütte, Stadthaus, Zelt). Alle Wörter stehen in `FORMS` in `js/paint.js` (`G.paint.form()`, `label()`, `first()`): neue Hausart oder neue Texte nur dort eintragen, nie „Iglu“ fest hinschreiben.
+
+## Vom Trampolin zum Mond
+- Wer auf dem Trampolin „nach oben“ hält (Pfeil, W, Leertaste, Sprungknopf) oder in der Luft nochmals drückt, springt jedes Mal höher (`TRAMP_V`); beim dritten Mal fliegt der Pinguin ins Weltall (`T` / `flyUp` in `scene-ice.js`, `LAUNCH_SECONDS`), dann Szene `moon`. Krank: kein Flug.
+- Mond (`js/scene-moon.js`, `js/art-moon.js`, Theme `moon`): nachtblauer Himmel mit matten Sternen, Erde am Himmel, grauer Staub mit Kratern und Felsen. Wenig Schwerkraft (`MOON_GRAVITY`, `MOON_JUMP`, über `hero.state.grav` / `jumpV`; `hero.reset()` stellt sie zurück). Die Rakete bringt einen zurück, man fällt aufs Trampolin.
+- Mondfarben: hell `#d6d8d6`, mittel `#b3b9be`, Schatten `#828d99`, dunkel `#56616f`, vorne `#39434f`; Himmel `#111b33` → `#33476b`. Dunkle Himmel brauchen `skyW` im Theme, sonst sieht man Streifen.
+- Mondsteine: es liegt höchstens einer da, der nächste kommt 10 Minuten nach dem Einsammeln (`MOONSTONE_MINUTES`, echte Zeit, `state.moonstoneAt`). Einsammeln durch Drüberlaufen oder Antippen, gezählt im Rucksack und oben rechts im Zähler `#statMoon` (`items.moonstone`). Hellblaue und violette Kristalle mit weichem Schein.
+
+## Schatzsuche
+- Eisbär mit Karte in der Eiswelt rechts neben dem Zug (`TREASURE_BEAR_X`): Antippen oder E → er versteckt eine Truhe und gibt ein Rätsel, das das Versteck beschreibt (`js/treasure.js`, Bilder in `js/art-treasure.js`). Das Rätsel steht bis zum Fund auch oben im Rucksack.
+- Verstecke nur in Gratis-Welten (Eiswelt, Stadt, Wald, Berg, Flugplatz), nie zweimal nacheinander am selben Ort. Neues Versteck: eine Zeile in `PLACES` mit Ort und Rätsel (mittelschwer, muss genau eine Stelle beschreiben). Wird in einer Welt etwas verschoben, die Verstecke dort prüfen.
+- Truhe öffnen = alle Herzen voll und die Herz-Uhr beginnt neu. Danach 10 Minuten Pause (`TREASURE_PAUSE_SECONDS`, echte Zeit). Krank: Eisbär und Truhe sind zu. Zu zweit sucht jeder seinen eigenen Schatz. Gespeichert in `pingu-schatz`, Neustart löscht es.
