@@ -21,7 +21,7 @@
   G.input.onStart = start;                              // Enter / Space on the welcome screen
   document.getElementById('stage').addEventListener('pointerdown', e => {                  // tap the scene: hit a hotspot (hole) or hop / swim up
     const cur = G.scenes.current;
-    const sx = (e.clientX / innerWidth - 0.5) * world.viewW, sy = (1 - e.clientY / innerHeight) * world.viewH;
+    const sx = (e.clientX / innerWidth - 0.5) * world.viewW, sy = (1 - e.clientY / G.stageH()) * world.viewH;
     if (cur && cur.pointer && cur.pointer(sx, sy, G.scenes.ctx)) return;
     G.input.jumpQueued = true;
   });

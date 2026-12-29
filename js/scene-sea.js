@@ -14,6 +14,7 @@ window.G = window.G || {};
     return world.addProp(m, front);
   }
 
+  const offSign = o => { if (Math.abs(o.x - C.SIGN_X) < 110) o.y = Math.max(o.y, 320); };      // a bottle never hides the signpost
   G.scenes.register({
     id: 'sea', theme: G.themes.sea, hud: true,
     hint: 'Pfeiltasten oder WASD zum Schwimmen, Leertaste: nach oben, E am Schild',
@@ -26,7 +27,8 @@ window.G = window.G || {};
         return { m: mesh(world, 60 * s, 34 * s, fishTex[i % 3], false), x: r() * L, y: 220 + r() * 260, v: (r() > .5 ? 1 : -1) * (40 + r() * 70), ph: r() * 6, par: .9 };
       });
       const tints = ['#9fc9b8', '#c9a27a', '#8fb4d4'];       // glass bottles only
-      trash = Array.from({ length: C.TRASH_COUNT }, (_, i) => { const [w, h] = G.art.trashSize.bottle; return { m: mesh(world, w, h, G.art.trashTexture('bottle', tints[i % 3]), false), x: 250 + r() * (L - 400), y: 170 + r() * 300, ph: r() * 6, rot: (r() - .5) * .8 }; });
+      trash = Array.from({ length: C.TRASH_COUNT }, (_, i) => { const [w, h] = G.art.trashSize.bottle; return { m: mesh(world, w, h, G.art.trashTexture('bottle', tints[i % 3]), false), x: 250 + (i + .1 + r() * .6) * (L - 400) / C.TRASH_COUNT, y: 170 + r() * 300, ph: r() * 6, rot: (r() - .5) * .8 }; });
+      trash.forEach(offSign);
       bubbles = Array.from({ length: 22 }, () => ({ m: mesh(world, 14, 14, bubbleTex, true), x: r() * 2000, y: r() * 600, v: 30 + r() * 40, ph: r() * 6, s: .5 + r() * 1.2 }));
       signTex = signTex || G.art.signTexture('OBERWELT');
       sign = mesh(world, 152, 128, signTex, false);
@@ -74,7 +76,7 @@ window.G = window.G || {};
         const oy = o.y + Math.sin(t * 1.1 + o.ph) * 10;
         if (!G.state.sick && Math.hypot(o.x - x, oy - y) < C.CATCH_RADIUS) {
           G.state.add('trash', 1); G.scenes.toast(G.state.sick ? 'Dir ist schlecht! Geh zum Arzt in der Stadt' : '+1 Flasche');
-          o.x = (x + (Math.random() > .5 ? 1 : -1) * (500 + Math.random() * 300) + L) % L; o.y = 170 + Math.random() * 300;
+          o.x = (x + (Math.random() > .5 ? 1 : -1) * (500 + Math.random() * 300) + L) % L; o.y = 170 + Math.random() * 300; offSign(o);
         }
         o.m.visible = !G.state.sick; o.m.position.set(o.x - camX, oy, 0); o.m.rotation.z = o.rot + Math.sin(t * .8 + o.ph) * .15;
       });

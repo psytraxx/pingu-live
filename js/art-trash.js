@@ -42,7 +42,7 @@ window.G = window.G || {};
       // door
       soft(g, [q => q.roundRect(176, 130, 64, 112, [28, 28, 0, 0])], P.wood, 2.5);
       g.fillStyle = P.gold; g.beginPath(); g.arc(194, 192, 3.4, 0, TAU); g.fill();
-      soft(g, [q => q.roundRect(170, 114, 76, 12, 5)], P.snow, 2.2);
+      soft(g, [q => q.roundRect(166, 126, 84, 8, 3)], P.roof, 2.2); soft(g, [q => q.roundRect(163, 119, 90, 9, 4)], P.snow, 2.2);      // little snowy porch roof, resting on the door frame
     });
   };
 })(window.G);

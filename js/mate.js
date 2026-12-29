@@ -93,7 +93,7 @@ window.G = window.G || {};
       if (tag.textContent !== text) tag.textContent = text;
       const w = tag.offsetWidth / 2 + 8, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       tag.style.left = clamp((at.x / world.viewW + 0.5) * innerWidth, w, innerWidth - w) + 'px';
-      tag.style.top = clamp((1 - (at.y - world.camY + 108) / world.viewH) * innerHeight, 180, innerHeight - 130) + 'px';
+      tag.style.top = clamp((1 - (at.y - world.camY + 108) / world.viewH) * G.stageH(), 180, innerHeight - 130) + 'px';
     }
     let chipNow = '', where = '';
     function showChip() {

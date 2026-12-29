@@ -61,7 +61,7 @@ window.G = window.G || {};
       shaded(g, q => q.ellipse(236, 122, 20, 11, 0, 0, 7), P.cream, '#fffaf0', '#cdbf9f', 216, 256); shaded(g, q => q.ellipse(236, 112, 18, 9, 0, 0, 7), P.coral, '#e8b8ac', '#a96e60', 218, 254);   // cake
       shaded(g, q => q.rect(0, 124, W, 42), P.wood, P.woodLit, P.woodShade, 0, W);
       shaded(g, q => q.rect(-4, 118, W + 8, 14), P.woodLit, '#c5a283', P.woodShade, 0, W);
-      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '24px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; g.fillText('FLUGHAFEN-LADEN', W / 2, 148);
+      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '24px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; G.art.fitText(g, 'FLUGHAFEN-LADEN', W / 2, 148, 300);
     });
   };
   // ---- inside the plane: cabin wall with round windows (the sky and fast clouds show through them), carpet aisle, seats ----
@@ -75,9 +75,9 @@ window.G = window.G || {};
     g.fillStyle = 'rgba(80,100,120,.25)'; g.fillRect(0, h - 60, w, 60);                                                       // darker lower panel
     const n = Math.max(1, Math.round(w / 300)), pw = w / n;
     g.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < n; i++) { const cx = (i + .5) * pw; g.beginPath(); g.roundRect ? g.roundRect(cx - 52, 110, 104, 150, 46) : g.rect(cx - 52, 110, 104, 150); g.fill(); }
+    for (let i = 0; i < n; i++) { const cx = (i + .5) * pw; g.beginPath(); g.roundRect ? g.roundRect(cx - 52, 175, 104, 150, 46) : g.rect(cx - 52, 175, 104, 150); g.fill(); }
     g.globalCompositeOperation = 'source-over';
-    g.strokeStyle = '#9fb0bc'; g.lineWidth = 8; for (let i = 0; i < n; i++) { const cx = (i + .5) * pw; g.beginPath(); g.roundRect ? g.roundRect(cx - 52, 110, 104, 150, 46) : g.rect(cx - 52, 110, 104, 150); g.stroke(); }
+    g.strokeStyle = '#9fb0bc'; g.lineWidth = 8; for (let i = 0; i < n; i++) { const cx = (i + .5) * pw; g.beginPath(); g.roundRect ? g.roundRect(cx - 52, 175, 104, 150, 46) : g.rect(cx - 52, 175, 104, 150); g.stroke(); }
     g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, 40, w, 4);
   };
   T.cabinFloor = (g, w, h) => {
@@ -85,12 +85,14 @@ window.G = window.G || {};
     g.fillStyle = 'rgba(232,182,109,.5)'; g.fillRect(0, 22, w, 4); g.fillRect(0, h - 30, w, 4);
     g.fillStyle = 'rgba(255,255,255,.08)'; for (let x = 0; x < w; x += 60) g.fillRect(x, 0, 30, h);
   };
-  T.seatTexture = () => makeTexture(110, 150, g => {
+  T.seatTexture = () => makeTexture(110, 150, g => {        // aeroplane seat: back rest with a cream head cloth, cushion, arm rests, metal legs on the floor
     g.lineCap = g.lineJoin = 'round';
-    shaded(g, q => q.roundRect ? q.roundRect(18, 10, 74, 100, 18) : q.rect(18, 10, 74, 100), '#4f7fa3', '#7aa5c4', '#37607f', 18, 92);
-    shaded(g, q => q.roundRect ? q.roundRect(6, 70, 98, 60, 14) : q.rect(6, 70, 98, 60), '#5a8bb0', '#86b0cf', '#3e6a89', 6, 104);
-    g.fillStyle = P.cream; g.fillRect(34, 28, 42, 22);
-    g.fillStyle = '#37607f'; g.fillRect(40, 128, 10, 20); g.fillRect(60, 128, 10, 20);
+    const C = ['#4f7fa3', '#7aa5c4', '#37607f'], box = (x, y, w, h, r, c) => shaded(g, q => q.roundRect(x, y, w, h, r), c[0], c[1], c[2], x, x + w), M = ['#8d9aa3', '#b9c4ca', '#66737e'];
+    box(30, 122, 8, 22, 2, M); box(72, 122, 8, 22, 2, M); box(20, 141, 70, 7, 3, M);
+    box(20, 6, 70, 100, 18, C); soft(g, [q => q.roundRect(29, 6, 52, 28, 12)], P.cream, 2.2);
+    g.strokeStyle = 'rgba(30,55,75,.35)'; g.lineWidth = 2; [52, 70].forEach(y => { g.beginPath(); g.moveTo(30, y); g.lineTo(80, y); g.stroke(); });
+    box(16, 88, 78, 24, 9, ['#5a8bb0', '#86b0cf', '#3e6a89']); box(18, 108, 74, 18, 6, C);
+    box(6, 72, 15, 46, 6, C); box(89, 72, 15, 46, 6, C);
   });
   // ---- the pet shop: outside (house with awning and sign) and the empty room inside ----
   T.petShopTexture = () => makeTexture(310, 260, g => {
@@ -98,7 +100,7 @@ window.G = window.G || {};
     shaded(g, q => q.rect(14, 70, 282, 184), '#8fbdb4', '#b4d8d0', '#6b9a91', 14, 296);                                    // teal walls
     shaded(g, q => { q.moveTo(4, 74); q.lineTo(30, 30); q.lineTo(280, 30); q.lineTo(306, 74); q.closePath(); }, P.roof, '#f4f8fa', '#a9bac2', 4, 306);   // snowy roof
     shaded(g, q => q.roundRect ? q.roundRect(40, 38, 230, 44, 8) : q.rect(40, 38, 230, 44), P.wood, P.woodLit, P.woodShade, 40, 270);                // sign board
-    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '34px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '4px'; g.fillText('HAUSTIERE', 155, 61);
+    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '34px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '4px'; G.art.fitText(g, 'HAUSTIERE', 155, 61, 160);
     const paw = (x, y, k) => { g.fillStyle = P.gold; g.beginPath(); g.ellipse(x, y + 4 * k, 6 * k, 5 * k, 0, 0, 7); [[-6, -4], [-2, -8], [2, -8], [6, -4]].forEach(([dx, dy]) => g.ellipse(x + dx * k, y + dy * k, 2.4 * k, 3 * k, 0, 0, 7)); g.fill(); };
     paw(58, 62, 1.3); paw(252, 62, 1.3);
     // striped awning
@@ -138,7 +140,7 @@ window.G = window.G || {};
     const house = (x, y, w) => { shaded(g, q => q.rect(x, y + w * .42, w, w * .5), P.wood, P.woodLit, P.woodShade, x, x + w); shaded(g, q => { q.moveTo(x - 4, y + w * .5); q.lineTo(x + w / 2, y); q.lineTo(x + w + 4, y + w * .5); q.closePath(); }, P.coral, '#e3b0a3', '#a96e60', x, x + w); g.fillStyle = '#3a2c22'; g.beginPath(); g.arc(x + w / 2, y + w * .8, w * .14, Math.PI, 0); g.rect(x + w / 2 - w * .14, y + w * .8, w * .28, w * .12); g.fill(); };
     house(222, 84, 40); house(272, 90, 34);
     shaded(g, q => q.rect(0, 124, 340, 42), P.wood, P.woodLit, P.woodShade, 0, 340); shaded(g, q => q.rect(-4, 118, 348, 14), P.woodLit, '#c5a283', P.woodShade, 0, 344);
-    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '24px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; g.fillText('EIER & HÄUSER', 170, 148);
+    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '24px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; G.art.fitText(g, 'EIER & HÄUSER', 170, 148, 300);
   });
   G.art.airport = T;
 })(window.G);

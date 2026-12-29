@@ -36,7 +36,7 @@ window.G = window.G || {};
           c.g.position.set(tx, ty, 0); c.h.setDance(false); c.h.update(dt, 0, false, 0); rig.position.set(0, -G.groundTop / SC + rig.position.y); rig.rotation.z = 0;
           continue;
         }
-        const s = sample(0.32 * (i + 1)), off = s.mode === 'walk' ? (40 + i * 24) * -face : 0, tx = s.x + off, ty = s.y;
+        const s = sample(0.32 * (i + 1)), off = s.mode === 'walk' ? (62 + i * 50) / SC * -face : 0, tx = s.x + off, ty = s.y;
         if (!c.init) { c.x = tx; c.y = ty; c.init = true; }
         const ox = c.x, oy = c.y; c.x += (tx - c.x) * Math.min(1, dt * 7); c.y += (ty - c.y) * Math.min(1, dt * 10);
         const vx = (c.x - ox) / Math.max(dt, 1e-3), vy = (c.y - oy) / Math.max(dt, 1e-3);

@@ -6,6 +6,10 @@ window.G = window.G || {};
   const REPEATS = 3;         // how many tiles each plane shows
   const GROUND_TOP = 112;    // y of the walking surface
 
+  // phone held upright: the touch buttons and the prompt get their own strip under the picture, so they never cover the penguin
+  const strip = () => innerWidth <= 700 && innerWidth / innerHeight < 0.8 && document.getElementById('welcome').classList.contains('hidden') ? 178 : 0;
+  G.stageH = () => innerHeight - strip();
+
   function World(container) {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     container.appendChild(renderer.domElement);
@@ -50,7 +54,7 @@ window.G = window.G || {};
       layers.forEach(l => { l.mesh.position.set(0, (l.top ? viewH - l.h / 2 - (l.topGap ?? 20) : l.bottom + l.h / 2) + camY * (FOLLOW[l.name] || 0), 0); });
     }
     function resize() {
-      const w = innerWidth, h = innerHeight, aspect = w / h;
+      const w = innerWidth, h = G.stageH(), aspect = w / h; renderer.domElement.style.height = h + 'px'; document.body.classList.toggle('padStrip', h < innerHeight);
       if (aspect >= 1.17) { viewH = 600; viewW = 600 * aspect; } else { viewW = 700; viewH = 700 / aspect; }
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       renderer.setSize(w, h, false);
@@ -58,7 +62,7 @@ window.G = window.G || {};
       camera.updateProjectionMatrix();
       layout();
     }
-    addEventListener('resize', resize); resize();
+    addEventListener('resize', resize); resize(); new MutationObserver(resize).observe(document.getElementById('welcome'), { attributes: true, attributeFilter: ['class'] });
 
     // The camera sits at world x = camX (screen centre). Each layer scrolls at its own fraction of it,
     // so when the camera stops at the edges of the world, every layer stops with it.

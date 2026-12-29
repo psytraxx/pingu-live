@@ -21,7 +21,9 @@ window.G = window.G || {};
     let x = C.INSIDE_ROOM_X + 60;
     const cnt = k => G.state.furniture[k], sizes = k => G.art.furnSize(k), startX = x, list = [];
     const piece = (k, i, kind, px, py) => { const [w, h] = sizes(k); const o = { key: k + '#' + i, k, w, h, kind, x: px, y: py }; list.push(o); return o; };
-    for (let i = 0; i < cnt('shelf'); i++) { const [w, h] = sizes('shelf'); piece('shelf', i, 'wall', startX + 200 + (i % 4) * (w + 50) + (i >= 4 ? 40 : 0), 175 + (i >= 4 ? 90 : 0) + h / 2); }
+    // shelves hang on the free wall: in the cabin and the town house never in front of a window (windows are 400 apart, centres at 355, 755, 1155 ...)
+    const windows = [1, 2].includes(G.state.colors.form | 0); let sx = startX + 200;
+    for (let i = 0; i < cnt('shelf'); i++) { const [w, h] = sizes('shelf'); if (windows) while (Math.abs(((sx - 355) % 400 + 600) % 400 - 200) < 72 + w / 2) sx += 5; piece('shelf', i, 'wall', sx, 150 + h / 2); sx += w + 50; }
     ['wardrobe', 'fireplace', 'bed', 'sofa'].forEach(k => { for (let i = 0; i < cnt(k); i++) { const [w, h] = sizes(k); piece(k, i, 'floor', x + w / 2, h / 2 - 12); x += w + 24; } });
     let chairs = cnt('chair'), ci = 0;
     const seat = () => { const [w, h] = sizes('chair'); piece('chair', ci++, 'floor', x + w / 2, h / 2 - 16); x += w + 14; chairs--; };
@@ -30,9 +32,10 @@ window.G = window.G || {};
     const lay = layout();
     list.forEach(o => { if (lay[o.key] != null) o.x = lay[o.key]; });
     // free surfaces from the pieces as they stand now
-    const topsOf = () => list.filter(o => o.k === 'wardrobe' || o.k === 'fireplace' || o.k === 'table' || o.k === 'shelf').map(o => ({ o, x: o.x, halfW: o.w / 2 - 6, y: o.k === 'shelf' ? o.y + o.h * .25 : o.k === 'table' ? o.h - 12 - 8 : o.h - 12 - 2 }));
-    const tops = topsOf(), small = [];
-    ['lamp', 'plant'].forEach(k => { for (let i = 0; i < cnt(k); i++) { const [w, h] = sizes(k), key = k + '#' + i; let px, t; if (lay[key] != null) { px = lay[key]; t = tops.find(q => Math.abs(q.x - px) < q.halfW); } else { t = tops.find(q => !q.used); if (t) px = t.x; else { px = x + w / 2; x += w + 12; } }
+    const topsOf = () => list.filter(o => o.k === 'wardrobe' || o.k === 'fireplace' || o.k === 'table' || o.k === 'shelf').map(o => ({ o, x: o.x, halfW: o.w / 2 - 6, y: o.k === 'shelf' ? o.y + o.h / 2 - 22 : o.k === 'table' ? o.h - 44 : o.h - 30 }));
+    // a lamp is a tall floor lamp: by default it stands on the floor, and never on a shelf (it would hit the ceiling)
+    const tops = topsOf(), small = [], fits = (q, k) => k !== 'lamp' || q.o.k !== 'shelf';
+    ['lamp', 'plant'].forEach(k => { for (let i = 0; i < cnt(k); i++) { const [w, h] = sizes(k), key = k + '#' + i; let px, t; if (lay[key] != null) { px = lay[key]; t = tops.find(q => Math.abs(q.x - px) < q.halfW && fits(q, k)); } else { t = k === 'lamp' ? null : tops.find(q => !q.used && q.o.k !== 'shelf'); if (t) px = t.x - (t.o.k === 'table' ? 26 : 0); else { px = x + w / 2; x += w + 12; } }
       if (t) { t.used = true; px = t.x + Math.max(-t.halfW + w / 2, Math.min(t.halfW - w / 2, px - t.x)); small.push({ key, k, w, h, kind: 'small', x: px, y: t.y + h / 2 - 4, onTop: true }); } else small.push({ key, k, w, h, kind: 'small', x: px, y: h / 2 - 12 }); } });
     list.push(...small);
     list.forEach(o => { o.m = mesh(world, o.w, o.h, G.art.furnitureTexture(o.k)); props.push(Object.assign(o, { furn: true })); x = Math.max(x, o.x + o.w / 2 + 24); });
@@ -88,7 +91,7 @@ window.G = window.G || {};
     const A = G.art.inside;
     props = [];
     rug = null;
-    props.push({ x: C.INSIDE_ROOM_X + 170, y: 255, m: mesh(world, 80, 150, A.lanternTexture()) });
+    props.push({ x: C.INSIDE_ROOM_X + 170, y: 279, m: mesh(world, 80, 150, A.lanternTexture()) });
     props.push({ x: C.INSIDE_DOOR_X, y: 107, m: mesh(world, 190, 230, A.doorTexture(true)) });
     props.push({ x: C.INSIDE_BENCH_X, y: 47, m: mesh(world, 170, 110, A.benchTexture()) });
     const door = props[1].m, bench = props[2].m;

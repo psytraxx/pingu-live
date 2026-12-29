@@ -72,11 +72,11 @@ window.G = window.G || {};
     fillPath(g, q => { q.moveTo(20, 40); q.quadraticCurveTo(70, 8, 110, 38); q.quadraticCurveTo(80, 28, 20, 40); }, '#7fa271');
     soft(g, [q => { q.moveTo(34, 24); q.quadraticCurveTo(70, 6, 98, 26); q.quadraticCurveTo(70, 22, 34, 24); }], '#f4f8f7', 1.5);
   });
-  F.benchTexture = () => makeTexture(150, 80, g => {
+  F.benchTexture = (snow = true) => makeTexture(150, 80, g => {
     shaded(g, q => q.rect(14, 28, 122, 10), P.wood, P.woodLit, P.woodShade, 14, 136); shaded(g, q => q.rect(10, 8, 130, 8), P.wood, P.woodLit, P.woodShade, 10, 140);
     shaded(g, q => q.rect(24, 36, 10, 38), P.woodShade, P.wood, P.woodShade, 24, 34); shaded(g, q => q.rect(116, 36, 10, 38), P.woodShade, P.wood, P.woodShade, 116, 126);
     shaded(g, q => q.rect(26, 8, 8, 24), P.woodShade, P.wood, P.woodShade, 26, 34); shaded(g, q => q.rect(116, 8, 8, 24), P.woodShade, P.wood, P.woodShade, 116, 124);
-    soft(g, [q => q.ellipse(75, 27, 52, 5, 0, 0, TAU)], '#f4f8f7', 1.4);
+    if (snow) soft(g, [q => q.ellipse(75, 27, 52, 5, 0, 0, TAU)], '#f4f8f7', 1.4);
   });
   F.fireTexture = () => makeTexture(90, 80, g => {
     shaded(g, q => q.roundRect ? q.roundRect(8, 62, 74, 12, 6) : q.rect(8, 62, 74, 12), P.woodShade, P.wood, '#3a2a20', 8, 82);
@@ -160,9 +160,9 @@ window.G = window.G || {};
     soft(g, [q => q.roundRect(40, 150, 220, 14, 5)], '#e3dccb', 2.5);
     soft(g, [q => q.roundRect(116, 220, 68, 106, [34, 34, 0, 0])], P.wood, 2.5);
     g.fillStyle = P.gold; g.beginPath(); g.arc(170, 276, 3.4, 0, TAU); g.fill();
-    [[72, 190], [214, 190]].forEach(([x, y]) => { soft(g, [q => q.roundRect(x, y, 26, 34, 12)], '#f3d79a', 2); });
-    shaded(g, q => q.roundRect(88, 292, 124, 22, 6), P.wood, P.woodLit, P.woodShade, 88, 212);
-    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '17px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px'; g.fillText('STERNWARTE', 150, 303);
+    [[70, 236], [204, 236]].forEach(([x, y]) => { soft(g, [q => q.roundRect(x, y, 26, 34, 12)], '#f3d79a', 2); });
+    shaded(g, q => q.roundRect(80, 184, 140, 26, 6), P.wood, P.woodLit, P.woodShade, 80, 220);
+    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '17px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px'; G.art.fitText(g, 'STERNWARTE', 150, 198, 122);
     soft(g, [q => q.ellipse(150, 326, 120, 5, 0, 0, TAU)], '#f4f8f7', 1.5);
   });
   // ---------- inside the observatory: night paneling, floor, round dome window, telescope ----------
@@ -195,16 +195,18 @@ window.G = window.G || {};
     g.save(); g.translate(100, 124); g.rotate(-.72);
     shaded(g, q => q.roundRect(-20, -100, 40, 150, 8), '#d9d2c0', '#fffaf0', '#a79e86', -20, 20);
     shaded(g, q => q.roundRect(-26, -112, 52, 26, 8), '#c9a85c', '#e8cf8c', '#8d7236', -26, 26);
-    soft(g, [q => q.arc(0, -112, 20, 0, TAU)], '#8fb4d4', 2);
+    soft(g, [q => q.ellipse(0, -111, 21, 6, 0, 0, TAU)], '#8fb4d4', 2);                      // lens
+    shaded(g, q => q.roundRect(-9, 48, 18, 16, 3), '#c9a85c', '#e8cf8c', '#8d7236', -9, 9);      // eyepiece
     g.restore();
     soft(g, [q => q.ellipse(100, 130, 16, 16, 0, 0, TAU)], '#c9a85c', 2.5);
   });
-  F.ledgeTexture = len => makeTexture(len, 46, g => {
+  F.ledgeTexture = (len, slope) => makeTexture(len, 46, g => {
     const path = q => { q.moveTo(0, 8); q.lineTo(len, 8); q.lineTo(len, 30); q.quadraticCurveTo(len * .5, 52, 0, 30); q.closePath(); };
     shaded(g, path, '#8a8a84', '#b3b3aa', '#5f605d', 0, len);
     g.save(); g.beginPath(); path(g); g.clip(); g.strokeStyle = 'rgba(60,60,60,.3)'; g.lineWidth = 2; for (let x = 30; x < len; x += 70) { g.beginPath(); g.moveTo(x, 16); g.lineTo(x - 10, 46); g.stroke(); } g.restore();
     fillPath(g, q => { q.moveTo(0, 9); q.lineTo(len, 9); q.lineTo(len, 4); q.quadraticCurveTo(len * .5, -2, 0, 4); q.closePath(); }, '#f4f8f7');
     fillPath(g, q => { q.moveTo(0, 12); for (let x = 0; x <= len; x += 24) q.lineTo(x, 12 + (x / 24 % 2 ? 7 : 2)); q.lineTo(len, 9); q.lineTo(0, 9); q.closePath(); }, '#f4f8f7');
+    if (slope) { g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.moveTo(-1, 12); g.lineTo(len + 1, 12 + len * slope); g.lineTo(len + 1, 80 + len); g.lineTo(-1, 80 + len); g.closePath(); g.fill(); }      // the lowest path starts at the ground: cut off what would lie below it
   });
   F.flagTexture = () => makeTexture(80, 130, g => {
     shaded(g, q => q.rect(10, 6, 7, 122), P.wood, P.woodLit, P.woodShade, 10, 17);
@@ -235,6 +237,7 @@ window.G = window.G || {};
     g.fillStyle = gradient(g, W, [[0, 'rgba(255,255,255,0)'], [1, 'rgba(150,175,205,.35)']]); g.fillRect(0, 0, W, H - 700);
     g.restore();
     g.strokeStyle = INK_; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); path(g); g.stroke();
+    G.art.fadeFoot(g, W, H, 10);
   });
   // ---------- souvenir stand on the summit: wooden stall, striped awning, a marmot behind the counter ----------
   F.souvenirTexture = () => G.art.critters.pair(260, 230, (g, closed) => {
@@ -247,7 +250,7 @@ window.G = window.G || {};
     const it = G.art.itemTexture;
     [['snowglobe', 30, 100, 40, 46], ['pennant', 120, 100, 44, 50], ['pin', 206, 112, 32, 32]].forEach(([k, x, y, w, h]) => g.drawImage(it(k).image, x, y, w, h));
     soft(g, [q => q.roundRect(64, 160, 132, 28, 6)], '#2f3a40', 2.5);
-    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '19px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px'; g.fillText('ANDENKEN', 130, 175);
+    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '19px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px'; G.art.fitText(g, 'ANDENKEN', 130, 175, 112);
     const n = 8, sw = 260 / n;
     for (let i = 0; i < n; i++) { const x = i * sw; soft(g, [q => { q.moveTo(x, 6); q.lineTo(x + sw, 6); q.lineTo(x + sw, 36); q.arc(x + sw / 2, 36, sw / 2, 0, Math.PI); q.closePath(); }], i % 2 ? P.cream : P.houseRed, 2.2); }
     soft(g, [q => q.roundRect(-2, 0, 264, 12, 6)], '#f4f8f7', 2.2);

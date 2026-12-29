@@ -60,13 +60,13 @@ window.G = window.G || {};
     g.fillStyle = '#7a5a3e'; [[-5, 6], [6, 8]].forEach(([dx, dy]) => { g.beginPath(); g.arc(cx + dx, cy + dy, 6 * scale, 0, TAU); g.fill(); });     // coconuts
   }
   B.palmTexture = () => makeTexture(280, 300, g => palm(g, 100, 296, 220, 40, 1.15));
-  B.hammockTexture = () => makeTexture(520, 250, g => {
-    g.save(); g.translate(50, 0);
+  B.hammockTexture = () => makeTexture(520, 300, g => {
+    g.save(); g.translate(50, 50);
     palm(g, 60, 246, 190, 26, 1); palm(g, 360, 246, 180, -26, 1);
     g.lineCap = 'round';
     g.strokeStyle = '#5a4636'; g.lineWidth = 3; g.beginPath(); g.moveTo(76, 100); g.quadraticCurveTo(210, 190, 344, 98); g.stroke();
     soft(g, [q => { q.moveTo(84, 112); q.quadraticCurveTo(210, 208, 336, 110); q.lineTo(332, 124); q.quadraticCurveTo(210, 222, 90, 128); q.closePath(); }], P.coral, 2.5);
-    g.strokeStyle = P.cream; g.lineWidth = 3; for (let i = 1; i < 8; i++) { const t = i / 8, x = 84 + 252 * t; g.beginPath(); g.moveTo(x, 112 + 78 * Math.sin(Math.PI * t) - 6); g.lineTo(x + 2, 126 + 78 * Math.sin(Math.PI * t) + 4); g.stroke(); }
+    g.strokeStyle = P.cream; g.lineWidth = 3; for (let i = 1; i < 8; i++) { const t = i / 8, x = 84 + 252 * t; g.beginPath(); const y = 126 + 188 * t * (1 - t); g.moveTo(x, y); g.lineTo(x + 1, y + 11); g.stroke(); }
     g.restore();
   });
   B.crabTexture = () => makeTexture(100, 64, g => {            // a friendly coral crab with raised claws
@@ -88,21 +88,27 @@ window.G = window.G || {};
     // counter
     shaded(g, q => q.rect(14, 170, 292, 72), P.wood, P.woodLit, P.woodShade, 14, 306); shaded(g, q => q.rect(8, 162, 304, 14), P.woodLit, '#c5a283', P.woodShade, 8, 312);
     // coconut cups on the counter
-    [[60, 'a'], [246, 'b']].forEach(([x]) => { g.fillStyle = '#7a5a3e'; g.beginPath(); g.arc(x, 156, 12, 0, Math.PI); g.fill(); g.strokeStyle = P.coral; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 4, 150); g.lineTo(x + 12, 130); g.stroke(); });
+    [[60, 'a'], [246, 'b']].forEach(([x]) => { g.fillStyle = '#7a5a3e'; g.beginPath(); g.arc(x, 156, 12, 0, Math.PI); g.fill(); g.strokeStyle = P.coral; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 3, 156); g.lineTo(x + 11, 134); g.stroke(); });
     // roof of palm leaves
     shaded(g, q => { q.moveTo(0, 82); q.quadraticCurveTo(160, 6, 320, 82); q.quadraticCurveTo(160, 52, 0, 82); q.closePath(); }, '#6f9a63', '#8bb97a', '#44703f', 0, 320);
     g.strokeStyle = '#44703f'; g.lineWidth = 2.5; for (let i = 0; i < 9; i++) { const x = 20 + i * 35; g.beginPath(); g.moveTo(x, 74 - Math.sin(i / 8 * Math.PI) * 38); g.lineTo(x - 8, 86 - Math.sin(i / 8 * Math.PI) * 30); g.stroke(); }
     shaded(g, q => q.roundRect ? q.roundRect(100, 178, 120, 24, 6) : q.rect(100, 178, 120, 24), P.coral, '#e3b0a3', '#a96e60', 100, 220);
-    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '20px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px'; g.fillText('STRANDBAR', 160, 191);
+    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '20px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px'; G.art.fitText(g, 'STRANDBAR', 160, 191, 104);
   });
   // ---- party: dance floor, DJ booth with a parrot, speakers, bulbs ----
   B.danceFloorTexture = () => makeTexture(440, 60, g => {
     g.lineJoin = 'round';
     const cols = ['#c76f8d', '#e8b66d', '#5fb3b0', '#8f86a8'];
-    for (let row = 0; row < 2; row++) for (let i = 0; i < 8; i++) {
-      const x0 = 14 + i * 51 + row * 10, y0 = 10 + row * 22;
-      shaded(g, q => { q.moveTo(x0 + 8 - row * 4, y0); q.lineTo(x0 + 51 - 8 + row * 4, y0); q.lineTo(x0 + 51 + row * 4 - 4, y0 + 22); q.lineTo(x0 - 4 - row * 4 + 4, y0 + 22); q.closePath(); }, cols[(i + row) % 4], '#ffffff55', '#00000033', x0, x0 + 51);
-    }
+    const X = (i, k) => 220 + (i - 4) * (47 + k * 3), Y = k => 8 + k * 23;                 // tiles in perspective: narrower at the back, straight edges
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 8; i++)
+      shaded(g, q => { q.moveTo(X(i, row), Y(row)); q.lineTo(X(i + 1, row), Y(row)); q.lineTo(X(i + 1, row + 1), Y(row + 1)); q.lineTo(X(i, row + 1), Y(row + 1)); q.closePath(); }, cols[(i + row) % 4], '#ffffff55', '#00000033', X(i, row), X(i + 1, row));
+  });
+  // two wooden poles with the cable for the party lights (w wide, bulb i of n hangs at bulbAt)
+  B.CABLE = { w: 830, h: 290, n: 11, at: t => [35 + t * 760, 255 - Math.sin(t * Math.PI) * 40] };      // x from the left, height above the ground
+  B.cableTexture = () => makeTexture(B.CABLE.w, B.CABLE.h, g => {
+    const { w, h, at } = B.CABLE; g.lineCap = 'round';
+    [8, w - 16].forEach(x => { shaded(g, q => q.roundRect(x, 10, 8, h - 14, 3), P.wood, P.woodLit, P.woodShade, x, x + 8); });
+    g.strokeStyle = '#4a3a2e'; g.lineWidth = 2; g.beginPath(); g.moveTo(12, 22); for (let i = 0; i <= 40; i++) { const [x, y] = at(i / 40); g.lineTo(x, h - y - 10); } g.lineTo(w - 12, 22); g.stroke();
   });
   B.djTexture = () => G.art.critters.pair(240, 210, (g, closed) => {
     g.lineCap = g.lineJoin = 'round';
@@ -111,12 +117,12 @@ window.G = window.G || {};
     // table with two turntables
     shaded(g, q => q.rect(14, 140, 212, 62), P.wood, P.woodLit, P.woodShade, 14, 226); shaded(g, q => q.rect(8, 132, 224, 12), P.woodLit, '#c5a283', P.woodShade, 8, 232);
     [[60], [180]].forEach(([x]) => { g.fillStyle = '#2e3740'; g.beginPath(); g.ellipse(x, 130, 30, 7, 0, 0, 7); g.fill(); g.fillStyle = '#4a5560'; g.beginPath(); g.ellipse(x, 128, 22, 4.5, 0, 0, 7); g.fill(); g.fillStyle = P.coral; g.beginPath(); g.ellipse(x, 128, 5, 1.8, 0, 0, 7); g.fill(); });
-    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '20px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; g.fillText('DJ PAPAGEI', 120, 176);
+    g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '20px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; G.art.fitText(g, 'DJ PAPAGEI', 120, 176, 190);
   });
   B.speakerTexture = () => makeTexture(80, 130, g => {
     shaded(g, q => q.roundRect ? q.roundRect(6, 4, 68, 122, 8) : q.rect(6, 4, 68, 122), '#4a5560', '#6d7b86', '#2e3740', 6, 74);
     [[40, 40, 18], [40, 90, 24]].forEach(([x, y, r]) => { g.fillStyle = '#242c33'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#5b6873'; g.beginPath(); g.arc(x, y, r * 0.5, 0, 7); g.fill(); g.strokeStyle = P.gold; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); });
   });
-  B.bulbTexture = () => makeTexture(30, 30, g => { const r = g.createRadialGradient(15, 15, 1, 15, 15, 14); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.45, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 30, 30); });
+  B.bulbTexture = () => makeTexture(30, 30, g => { const r = g.createRadialGradient(15, 15, 1, 15, 15, 14); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.42, 'rgba(255,255,255,1)'); r.addColorStop(.5, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 30, 30); });
   G.art.beach = B;
 })(window.G);

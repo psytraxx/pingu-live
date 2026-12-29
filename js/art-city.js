@@ -112,10 +112,10 @@ window.G = window.G || {};
       // coin stacks
       [[170, 112], [186, 114], [202, 112]].forEach(([x, y], i) => { for (let k = 0; k < 3 + i % 2; k++) soft(g, [q => q.ellipse(x, y - k * 4, 10, 3.6, 0, 0, TAU)], P.gold, 2); });
       // price board
-      soft(g, [q => q.roundRect(46, 140, 148, 34, 6)], '#2f3a40', 2.5);
+      soft(g, [q => q.roundRect(38, 140, 164, 34, 6)], '#2f3a40', 2.5);
       g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = '19px "Bebas Neue", Impact, "Baloo 2", sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '1.5px';
-      g.fillText('1 FISCH = 2 MÜNZEN', 120, 158);
+      G.art.fitText(g, '1 FISCH = 2 MÜNZEN', 120, 158, 146);
       // striped awning with scalloped edge and snow on top
       const n = 8, sw = 240 / n;
       for (let i = 0; i < n; i++) {
@@ -146,23 +146,23 @@ window.G = window.G || {};
       shaded(g, q => q.roundRect(6, 132, 248, 72, 6), P.wood, P.woodLit, P.woodShade, 6, 254);
       g.strokeStyle = 'rgba(60,40,28,.3)'; g.lineWidth = 2; [156, 180].forEach(y => { g.beginPath(); g.moveTo(10, y); g.lineTo(250, y); g.stroke(); });
       soft(g, [q => q.roundRect(2, 126, 256, 12, 5)], P.woodLit, 2.5);
-      // shelf with clothes (left) and toys (right) standing on the counter
-      soft(g, [q => q.roundRect(24, 64, 212, 8, 3)], P.woodLit, 2);
-      soft(g, [q => { q.moveTo(36, 64); q.quadraticCurveTo(48, 38, 62, 64); q.closePath(); }], P.houseRed, 2); soft(g, [q => q.arc(49, 44, 4, 0, TAU)], P.cream, 1.5);       // hat
-      soft(g, [q => q.roundRect(78, 44, 38, 8, 4), q => q.roundRect(80, 50, 9, 14, 3)], '#e8b66d', 2);                                                                         // scarf
-      soft(g, [q => q.roundRect(130, 48, 14, 16, 3), q => q.roundRect(146, 48, 14, 16, 3)], P.wood, 2);                                                                       // boots
-      soft(g, [q => q.arc(190, 54, 10, 0, TAU)], P.coral, 2); g.strokeStyle = P.cream; g.lineWidth = 2; g.beginPath(); g.arc(190, 54, 10, 0.4, 2.6); g.stroke();             // ball
-      soft(g, [q => { q.moveTo(208, 64); q.lineTo(236, 64); q.lineTo(230, 54); q.lineTo(214, 54); q.closePath(); }], '#7fa6b2', 2);                                              // boat
-      [[40, 108, P.houseRed], [64, 112, '#7fa6b2'], [88, 108, P.ochre]].forEach(([x, y, c]) => soft(g, [q => q.roundRect(x - 9, y - 18, 18, 22, 5)], c, 2));              // folded clothes
-      soft(g, [q => q.ellipse(190, 112, 14, 11, 0, 0, TAU), q => q.arc(181, 99, 5, 0, TAU), q => q.arc(199, 99, 5, 0, TAU)], '#c49a6c', 2);                                    // teddy
+      // two small shelves left and right (the seal's face stays free between them): clothes left, toys right
+      soft(g, [q => q.roundRect(22, 76, 72, 7, 3), q => q.roundRect(168, 76, 70, 7, 3)], P.woodLit, 2);
+      soft(g, [q => { q.moveTo(27, 76); q.quadraticCurveTo(40, 48, 55, 76); q.closePath(); }], P.houseRed, 2); soft(g, [q => q.arc(41, 57, 4, 0, TAU)], P.cream, 1.5);       // hat
+      soft(g, [q => q.roundRect(62, 58, 28, 8, 4), q => q.roundRect(64, 62, 9, 14, 3)], '#e8b66d', 2);                                                                         // scarf
+      soft(g, [q => q.arc(186, 65, 11, 0, TAU)], P.coral, 2); g.strokeStyle = P.cream; g.lineWidth = 2; g.beginPath(); g.arc(186, 65, 11, 0.4, 2.6); g.stroke();             // ball
+      soft(g, [q => { q.moveTo(217, 64); q.lineTo(217, 50); q.lineTo(230, 64); q.closePath(); }], P.cream, 1.6); soft(g, [q => { q.moveTo(203, 65); q.lineTo(235, 65); q.lineTo(229, 76); q.lineTo(209, 76); q.closePath(); }], '#7fa6b2', 2);   // boat
+      soft(g, [q => q.roundRect(212, 110, 13, 16, 3), q => q.roundRect(228, 110, 13, 16, 3)], P.woodShade, 2);                                                                 // boots
+      [[32, 122, P.houseRed], [54, 122, '#7fa6b2'], [76, 122, P.ochre]].forEach(([x, y, c]) => soft(g, [q => q.roundRect(x - 9, y - 18, 18, 22, 5)], c, 2));              // folded clothes
+      soft(g, [q => q.ellipse(190, 114, 14, 12, 0, 0, TAU), q => q.arc(181, 102, 5, 0, TAU), q => q.arc(199, 102, 5, 0, TAU)], '#c49a6c', 2); g.fillStyle = P.eye; [[185, 111, 1.6], [195, 111, 1.6], [190, 116, 2]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); });                                    // teddy
       // price board
-      soft(g, [q => q.roundRect(80, 142, 100, 30, 6)], '#2f3a40', 2.5);
+      soft(g, [q => q.roundRect(58, 142, 144, 32, 6)], '#2f3a40', 2.5);
       g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = '19px "Bebas Neue", Impact, "Baloo 2", sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '1.5px';
-      g.fillText('ALLES 5 MÜNZEN', 130, 158);
+      G.art.fitText(g, 'ALLES 5 MÜNZEN', 130, 159, 124);
       // blue striped awning
       const n = 8, sw = 260 / n;
-      for (let i = 0; i < n; i++) { const x = i * sw; soft(g, [q => { q.moveTo(x, 10); q.lineTo(x + sw, 10); q.lineTo(x + sw, 40); q.arc(x + sw / 2, 40, sw / 2, 0, Math.PI); q.closePath(); }], i % 2 ? P.cream : '#5f93ab', 2.5); }
+      for (let i = 0; i < n; i++) { const x = i * sw; soft(g, [q => { q.moveTo(x, 10); q.lineTo(x + sw, 10); q.lineTo(x + sw, 26); q.arc(x + sw / 2, 26, sw / 2, 0, Math.PI); q.closePath(); }], i % 2 ? P.cream : '#5f93ab', 2.5); }
       soft(g, [q => q.roundRect(-2, 0, 264, 14, 7)], P.snow, 2.5);
     });
   }

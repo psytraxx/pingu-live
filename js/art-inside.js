@@ -102,7 +102,7 @@ window.G = window.G || {};
   };
   G.art.inside.lanternTexture = function () {
     return makeTexture(80, 150, g => {
-      g.strokeStyle = P.lamp; g.lineWidth = 2; g.beginPath(); g.moveTo(40, 0); g.lineTo(40, 76); g.stroke();
+      g.strokeStyle = P.lamp; g.lineWidth = 2; g.beginPath(); g.moveTo(40, 0); g.lineTo(40, 76); g.stroke(); g.fillStyle = P.lamp; g.fillRect(33, 0, 14, 5);      // hook in the ceiling
       const lg = g.createRadialGradient(40, 96, 2, 40, 96, 40); lg.addColorStop(0, 'rgba(255,226,160,.85)'); lg.addColorStop(1, 'rgba(255,226,160,0)'); g.fillStyle = lg; g.fillRect(0, 56, 80, 94);
       soft(g, [q => q.roundRect(30, 76, 20, 26, 5)], P.windowLit, 2.5);
     });

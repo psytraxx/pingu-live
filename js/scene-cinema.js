@@ -106,7 +106,7 @@ window.G = window.G || {};
       const film = world.addProp(new THREE.Mesh(new THREE.PlaneGeometry(480, 270), new THREE.MeshBasicMaterial({ map: H.tex, transparent: true, depthTest: false, depthWrite: false })));
       const door = mesh(world, 150, 240, G.art.inside.doorTexture(true)), cl = mesh(world, 60, 330, A.curtainTexture()), cr = mesh(world, 60, 330, A.curtainTexture());
       const seats = [0, 1].map(() => mesh(world, 300, 70, A.seatsTexture()));
-      H.props = [[frame, 650, 330], [film, 650, 330], [cl, 340, 290], [cr, 960, 290], [door, C.HALL_EXIT_X, 107], [seats[0], 495, 10], [seats[1], 805, 10]];
+      H.props = [[frame, 650, 285], [film, 650, 285], [cl, 366, 280], [cr, 934, 280], [door, C.HALL_EXIT_X, 107], [seats[0], 495, 10], [seats[1], 805, 10]];
       H.spots = [{ sickOk: true, cx: C.HALL_EXIT_X, halfW: 80, yMax: 240, reach: 130, text: 'Zurück ins Foyer (E)', farText: 'Geh näher an die Tür', go: ctx => { G.scenes.prompt(''); ctx.transition('foyer', { spawn: H.film ? 'hall2' : 'hall1' }); }, mesh: door }];
       H.x = C.HALL_EXIT_X + 190;
       G.hallDebug = { setX(x) { H.x = x; }, film: () => H.film, t: () => H.n };

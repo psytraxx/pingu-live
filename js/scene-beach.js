@@ -2,9 +2,9 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG, L = C.BEACH_LENGTH;
-  const X = { back: 200, hammock: 1000, palm1: 560, palm2: 1700, palm3: 2050 };
+  const X = { back: 200, hammock: 955, palm1: 480, palm2: 1590, palm3: 1745 };
   const SHELL_X = [380, 720, 1060, 1300, 1620, 1950], SHELL_PRICE = 2, SHELL_RESPAWN = 60, MILK_PRICE = 5;
-  X.bar = 1150 + 0; X.crab = 760;
+  X.bar = 1150 + 0; X.crab = 690;
   let dancing = false, speakers = [], bulbs = [], guests = [], floor = null, floorBase = 0;
   let ctx_hero = null;
   let heroX = 0, lastCam = 0, items = [], spots = [], shells = [], crab = null, nod = 0;
@@ -16,7 +16,7 @@ window.G = window.G || {};
       const { world } = ctx; ctx_hero = ctx.hero;
       const ms = (w, h, tex, x, y) => { const m = mesh(world, w, h, tex); items.push({ m, x, y }); return m; };
       const B = G.art.beach;
-      ms(280, 300, B.palmTexture(), X.palm1, 146); ms(520, 250, B.hammockTexture(), X.hammock, 121);
+      ms(280, 300, B.palmTexture(), X.palm1, 146); ms(520, 300, B.hammockTexture(), X.hammock, 146);
       ms(280, 300, B.palmTexture(), X.palm2, 146); ms(280, 300, B.palmTexture(), X.palm3, 146);
       const sign = ms(152, 128, G.art.signTexture('FLUGHAFEN'), X.back, 64);
       const bar = ms(320, 250, B.barTexture(), 1350, 121);
@@ -29,11 +29,12 @@ window.G = window.G || {};
         { sickOk: true, cx: X.back, halfW: 90, reach: 200, text: 'Zurück zum Flughafen: Rückflug (E)', farText: 'Geh näher ans Schild', go: c => { G.scenes.prompt(''); c.transition('flight', { to: 'terminal' }); }, mesh: sign }];
       // beach party: dance floor, DJ parrot, speakers, a string of bulbs, two crab guests
       const PX = C.PARTY_X;
-      ms(280, 300, B.palmTexture(), PX - 540, 146); ms(280, 300, B.palmTexture(), PX + 430, 146);
+      ms(280, 300, B.palmTexture(), PX + 430, 146);
       floor = ms(440, 60, B.danceFloorTexture(), PX + 20, 24); floor.material.color.set(0xffffff);
       const dj = ms(240, 210, B.djTexture(), PX - 310, 100);
       speakers = [PX - 460, PX + 270].map(x => ms(80, 130, B.speakerTexture(), x, 62));
-      bulbs = []; for (let i = 0; i < 11; i++) { const t = i / 10, x = PX - 430 + t * 740, y = 250 - Math.sin(t * Math.PI) * 40; const m = ms(30, 30, B.bulbTexture(), x, y); bulbs.push(m); }
+      const cab = B.CABLE, cx0 = PX - 95 - cab.w / 2; ms(cab.w, cab.h, B.cableTexture(), PX - 95, cab.h / 2);
+      bulbs = []; for (let i = 0; i < cab.n; i++) { const [bx, by] = cab.at(i / (cab.n - 1)); bulbs.push(ms(30, 30, B.bulbTexture(), cx0 + bx, by + 3)); }
       guests = [PX - 60, PX + 150].map((x, i) => { const m = ms(100, 64, B.crabTexture(), x, 34); return { m, x, i }; });
       spots.push({ cx: PX - 310, halfW: 130, yMax: 200, reach: 160, noPulse: true, text: () => 'Musik wechseln: ' + G.music.styleName + ' (E)', farText: 'Geh näher zum DJ-Pult', go: () => { G.music.start(); G.scenes.toast('Musik: ' + G.music.nextStyle()); }, mesh: dj });
       spots.push({ cx: PX + 20, halfW: 240, yMax: 120, reach: 240, noPulse: true, text: () => dancing ? 'Aufhören zu tanzen (E)' : 'Party: tanzen (E)', farText: 'Geh näher zur Tanzfläche', go: c => { dancing = !dancing; c.hero.setDance(dancing); if (dancing) G.music.start(); }, mesh: floor });

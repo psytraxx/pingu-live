@@ -13,11 +13,11 @@ window.G = window.G || {};
     enter(ctx) {
       const { world } = ctx; O.items = []; O.anim = [];
       const ms = (w, h, tex, x, y) => { const m = mesh(world, w, h, tex); O.items.push({ m, x, y }); return m; };
-      const win = ms(400, 400, FX.skyWindowTexture(), 560, 340), door = ms(190, 230, G.art.inside.doorTexture(true), 120, 107);
+      ms(330, 330, FX.skyWindowTexture(), 540, 270);
+      const door = ms(190, 230, G.art.inside.doorTexture(true), 120, 107);
       const scope = ms(200, 250, FX.telescopeTexture(), 560, 120);
-      ms(150, 80, FX.benchTexture(), 900, 34);
-      ms(400, 400, FX.skyWindowTexture(), 1000, 340);
-      O.anim.push(t => { win.material.opacity = 0.85 + Math.sin(t * 2.2) * 0.15; });
+      ms(150, 80, FX.benchTexture(false), 930, 34);
+      ms(330, 330, FX.skyWindowTexture(), 930, 270).scale.x = -1;
       O.spots = [
         { sickOk: true, cx: 120, halfW: 95, yMax: 230, reach: 140, text: 'Nach draussen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('forest', { spawn: 'obs' }); }, mesh: door },
         { cx: 560, halfW: 100, yMax: 260, reach: 170, noPulse: true, text: 'Durchs Fernrohr schauen (E)', farText: 'Geh näher ans Fernrohr', go: () => { G.scenes.toast(FACTS[O.fact++ % FACTS.length]); }, mesh: scope },
@@ -56,7 +56,7 @@ window.G = window.G || {};
     LEDGES.push([x0, a, x1, b]);
     LEDGES.push(right ? [x1, b, x1 + m, b] : [x1 - m, b, x1, b]);      // little landing out to the rock edge
   }
-  LEDGES.push([CX - 110, 910, CX + 100, 910]);                           // summit plateau
+  LEDGES.push([CX - 150, 910, CX + 150, 910]);                           // summit plateau
   const ledgeAt = (x, absH) => { let best = 0; for (const [x0, y0, x1, y1] of LEDGES) { const a = Math.min(x0, x1), b = Math.max(x0, x1); if (x < a || x > b) continue; const y = x1 === x0 ? y0 : y0 + (y1 - y0) * (x - x0) / (x1 - x0); if (y <= absH + 14 && y > best) best = y; } return best; };
   const W = { x: 0, cam: 0, camY: 0, items: [], spots: [], floor: 0 };
   G.scenes.register({
@@ -66,14 +66,14 @@ window.G = window.G || {};
       const { world } = ctx; const stationSpawn = opts && opts.spawn === 'station'; W.items = []; W.floor = 0; W.camY = 0;
       const ms = (w, h, tex, x, y, rot) => { const m = mesh(world, w, h, tex); if (rot) m.rotation.z = rot; W.items.push({ m, x, y }); return m; };
       ms(MG.W, MG.H, FX.mountainBodyTexture(), CX, MG.H / 2);
-      [150, 1390].forEach((x, i) => ms(200, 340, FX.spruceTexture(i), x, 162));
+      [150].forEach((x, i) => ms(200, 340, FX.spruceTexture(i), x, 162));
       const stationM = ms(616, 322, G.station.texture(), C.STATION_X.woodmtn, 153);
-      LEDGES.forEach(([x0, y0, x1, y1]) => { const len = Math.hypot(x1 - x0, y1 - y0) + 14; ms(Math.round(len), 46, FX.ledgeTexture(Math.round(len)), (x0 + x1) / 2, (y0 + y1) / 2 - 17, x1 === x0 ? 0 : Math.atan((y1 - y0) / (x1 - x0))); });
+      LEDGES.forEach(([x0, y0, x1, y1], i) => { const len = Math.hypot(x1 - x0, y1 - y0) + 14; ms(Math.round(len), 46, FX.ledgeTexture(Math.round(len), i ? 0 : (y1 - y0) / (x1 - x0)), (x0 + x1) / 2, (y0 + y1) / 2 - 17, x1 === x0 ? 0 : Math.atan((y1 - y0) / (x1 - x0))); });
       // small spruces standing on the path (only below the snow line) and rocks
       LEDGES.forEach(([x0, y0, x1, y1], i) => { if (y1 > 700 || x0 === x1 || y0 === y1) return; const x = x0 + (x1 - x0) * (.35 + (i % 3) * .15), y = y0 + (y1 - y0) * (x - x0) / (x1 - x0); ms(80, 130, FX.spruceTexture(2), x, y + 56); });
-      [[1000, 0], [1320, 130], [700, 390], [1120, 520]].forEach(([x, y]) => ms(110, 76, FX.rockTexture(0), x, y + 24));
-      ms(80, 130, FX.flagTexture(), CX + 78, 910 + 52);
-      const stand = ms(260, 230, FX.souvenirTexture(), CX - 40, 910 + 112);
+      [[0, .78], [2, .8], [6, .22], [8, .8]].forEach(([i, t]) => { const [x0, y0, x1, y1] = LEDGES[i]; ms(90, 62, FX.rockTexture(0), x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + 20); });      // rocks lie on the path
+      ms(80, 130, FX.flagTexture(), CX + 118, 910 + 60);
+      const stand = ms(221, 196, FX.souvenirTexture(), CX - 40, 910 + 95);
       const back = ms(152, 128, G.art.signTexture('WALD'), 150, 64);
       W.spots = [G.station.spot(stationM, 'woodmtn'), { cx: CX - 40, halfW: 130, yMax: 1250, reach: 170, noPulse: true, text: 'Andenken-Stand (E)', farText: 'Geh näher zum Stand', go: () => G.souvenir.open(), mesh: stand },
         { sickOk: true, cx: 150, halfW: 90, reach: C.HOLE_REACH, text: '', farText: '', go: c => { G.scenes.prompt(''); c.transition('forest', { spawn: 'mtn' }); }, mesh: back }];

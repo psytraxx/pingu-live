@@ -14,7 +14,7 @@ G.CONFIG = {
   PLAY_X: 2220,              // the playground (trampoline at PLAY_X + 70, slide from PLAY_X + 200): between the Stadt sign and the igloo
   CITY_SIGN_X: 2040,         // the "Stadt" signpost in the ice world (opposite side of the hole, towards the igloo)
   MOUNTAIN_X: 3700,          // the high mountain behind the igloo: its top plateau is only reachable by hopping over stones
-  WOOD_X: [4480, 4550, 4620, 4690, 4750, 4810],             // 6 logs lying on the mountain plateau
+  WOOD_X: [4466, 4538, 4610, 4682, 4754, 4826],             // 6 logs lying on the mountain plateau
   INSIDE_LENGTH: 1050,        // the igloo inside: entrance door on the left, workbench, then the room with the furniture
   INSIDE_DOOR_X: 120,
   INSIDE_BENCH_X: 290,

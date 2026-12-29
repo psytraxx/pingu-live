@@ -33,7 +33,7 @@ window.G = window.G || {};
       sky: G.art.inside.sky, sun: { w: 1100, h: 700, draw: G.art.inside.glow, pos: (vw, vh) => [vw * 0.12, vh * 0.55] },
       layers: [
         { name: 'clouds',    h: 8,   speed: 0, top: true, topGap: 0, draw: G.art.inside.none },
-        { name: 'mountains', h: 540, bottom: 100, speed: 0.55, draw: G.art.inside.wall },
+        { name: 'mountains', h: 540, bottom: 100, speed: 1, draw: G.art.inside.wall },
         { name: 'hills',     h: 8,   bottom: 100, speed: 0, draw: G.art.inside.none },
         { name: 'trees',     h: 8,   bottom: 100, speed: 0, draw: G.art.inside.none },
         { name: 'ground',    h: 120, bottom: 0,   speed: 1.0, draw: G.art.inside.floor },

@@ -39,8 +39,8 @@ window.G = window.G || {};
     g.save(); g.translate(20, 16); g.scale(1.0, 1.0); g.beginPath(); g.rect(0, 0, 160, 100); g.clip(); CARDS[k](g); g.restore();
     if (k === here) { g.fillStyle = 'rgba(30,36,42,.55)'; g.fillRect(20, 16, 160, 100); }
     if (plain) return new THREE.CanvasTexture(c);
-    g.fillStyle = '#f1e8d3'; g.textAlign = 'center'; g.font = '30px "Bebas Neue", Impact, sans-serif'; g.fillStyle = '#1f2a33'; g.fillRect(40, 142, 120, 26); g.fillStyle = '#f1e8d3';
-    g.fillText(k === here ? 'HIER BIST DU' : WORLDS[k].toUpperCase(), 100, 163);
+    g.fillStyle = '#f1e8d3'; g.textAlign = 'center'; g.font = '30px "Bebas Neue", Impact, sans-serif'; g.fillStyle = '#1f2a33'; g.fillRect(14, 141, 172, 29); g.fillStyle = '#f1e8d3';
+    G.art.fitText(g, k === here ? 'HIER BIST DU' : WORLDS[k].toUpperCase(), 100, 157, 156);
     return new THREE.CanvasTexture(c);
   }
   G.worldCards = { frame: frameTex };
@@ -77,7 +77,7 @@ window.G = window.G || {};
       const { world } = ctx; R.to = opts && opts.to || 'city'; R.t = 0; R.done = false; R.shown = -1; R.items = [];
       for (let i = 0; i < 5; i++) { const m = mesh(world, 170, 140, G.art.wagon.benchTexture()); R.items.push({ m, x: 200 + i * 200, y: 66 }); }
       R.x = 120; R.pick = !!(opts && opts.pick); R.from = R.pick ? opts.pick : null; R.frames = [];
-      if (R.pick) { R.to = opts.pick; DEST.forEach((k, i) => { const m = mesh(world, 130, 110, frameTex(k, R.from)); R.items.push({ m, x: 170 + i * 200, y: 205 }); R.frames.push({ k, x: 170 + i * 200 }); }); }
+      if (R.pick) { R.to = opts.pick; DEST.forEach((k, i) => { const m = mesh(world, 118, 100, frameTex(k, R.from)); R.items.push({ m, x: 200 + i * 200, y: 189 }); R.frames.push({ k, x: 200 + i * 200 }); }); }
     },
     exit({ world }) { G.scenes.prompt(''); R.items.forEach(i => world.removeProp(i.m)); R.items = []; },
     pointer(sx, sy, ctx) {

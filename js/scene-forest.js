@@ -11,17 +11,17 @@ window.G = window.G || {};
     enter(ctx, opts) {
       const { world } = ctx; items = []; anim = [];
       const ms = (w, h, tex, x, y, flip) => { const m = mesh(world, w, h, tex); if (flip) m.scale.x = -1; items.push({ m, x, y, flip }); return m; };
-      const spruces = [[420, 0], [640, 1], [900, 2], [1260, 0], [1480, 1], [2400, 0], [2990, 2]];
-      const pines = [330, 780, 1130, 1620, 2330, 3050];
+      const spruces = [[90, 0], [1345, 0], [3010, 2], [3450, 0], [3715, 1]];
+      const pines = [285, 1150, 2400, 3135, 3585]             // nothing stands behind the station, the pond or the animals;
       spruces.forEach(([x, k], i) => ms(200 - k * 10, 340 - k * 30, FX.spruceTexture(k), x, (340 - k * 30) / 2 - 8, i % 2));
       pines.forEach((x, i) => ms(220, 360, FX.pineTexture(), x, 172, i % 2));
-      [560, 1040, 2360].forEach(x => ms(90, 70, FX.stumpTexture(), x, 28));
-      [[260, 0], [1180, 1], [1680, 0], [2290, 1], [3240, 0]].forEach(([x, k]) => ms(130, 90, FX.rockTexture(k), x, 36, k));
-      ms(150, 80, FX.benchTexture(), 1380, 34);
-      const glow = ms(220, 220, FX.glowTexture(), 1520, 48), fire = ms(90, 80, FX.fireTexture(), 1520, 36);
+      [1052, 3335].forEach(x => ms(90, 70, FX.stumpTexture(), x, 28));
+      [[185, 0], [1245, 1], [2335, 0], [3245, 1]].forEach(([x, k]) => ms(130, 90, FX.rockTexture(k), x, 36, k));
+      ms(150, 80, FX.benchTexture(), 1475, 34);
+      const glow = ms(220, 220, FX.glowTexture(), 1595, 48), fire = ms(90, 80, FX.fireTexture(), 1595, 36);
       anim.push(t => { glow.material.opacity = 0.75 + Math.sin(t * 7) * 0.2 + Math.sin(t * 13) * 0.05; fire.scale.y = 1 + Math.sin(t * 9) * 0.05; });
       ms(560, 110, FX.pondTexture(), C.POND_X, 40);                                                // the frozen pond (walking over it is fast and slippery)
-      const elk = ms(190, 190, FX.elkTexture(), 2500, 88), fox = ms(110, 100, FX.foxTexture(), 1350, 42, true);
+      const elk = ms(190, 190, FX.elkTexture(), 2520, 88), fox = ms(110, 100, FX.foxTexture(), 1690, 42, true);
       anim.push(t => { elk.rotation.z = Math.sin(t * 0.8) * 0.012; elk.scale.y = 1 + Math.sin(t * 1.6) * 0.01; fox.rotation.z = Math.sin(t * 1.3) * 0.02; });
       const obs = ms(300, 330, FX.observatoryTexture(), C.OBS_X, 161);
       const mtnSign = ms(152, 128, G.art.signTexture('BERG'), C.WOODMTN_X, 64);

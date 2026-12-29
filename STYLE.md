@@ -222,3 +222,11 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 
 ## Alter Zug
 - Innen im Zug (Theme `wagon`, `js/art-wagon.js`): altmodisch mit Holzvertäfelung, Bogenfenstern mit Messingrahmen und roten Vorhängen, Lampen, Dielenboden und breiten hellen Holzbänken mit roten Polstern; draussen ziehen Schneehügel und Telegrafenmasten vorbei. Das Flugzeug bleibt modern.
+
+## Ordnung im Bild (Grafik-Kontrolle vom 29.12.2026)
+- **Schrift auf Schildern** immer mit `G.art.fitText(g, text, x, y, maxBreite)` zeichnen: sie wird kleiner, wenn das Schild zu schmal ist.
+- **Nichts schwebt:** jedes Ding steht mit der Unterkante auf dem Boden, auf einem Möbel oder hängt sichtbar an etwas (Kabel, Haken, Pfosten). Berge und Eisberge unten mit `G.art.fadeFoot` in den Schnee auslaufen lassen.
+- **Nichts verdeckt etwas:** Laternen, Bäume, Steine und Tiere nie vor oder hinter Häuser, Bahnhof, Stände, Teich oder Schilder stellen. Verkäufer stehen hinter der Theke, das Gesicht ist frei.
+- **Innenräume:** die Wand bewegt sich genau mit den Möbeln (speed 1). Regale hängen nie vor einem Fenster, Stehlampen stehen auf dem Boden.
+- **Küken** laufen mit Abstand hintereinander.
+- **Handy hochkant:** Knöpfe und Hinweise haben einen eigenen Streifen unter dem Bild (`G.stageH()` statt `innerHeight` für die Bildhöhe benutzen).

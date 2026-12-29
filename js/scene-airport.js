@@ -52,19 +52,20 @@ window.G = window.G || {};
     });
   }
   function terminalTexture() {            // the big airport building: glass front, snowy curved roof, control cabin on top, arched entrance
-    const W = 480, H = 310;
+    const W = 480, H = 340;                // 30 units of air above the hall for the cabin roof and the mast
     return makeTexture(W, H, g => {
+      g.translate(0, 30);
       g.lineCap = g.lineJoin = 'round';
-      shaded(g, q => { q.rect(40, 70, 400, 236); }, P.cream, '#fffaf0', '#cdbf9f', 40, 440);                                                                                     // hall
-      shaded(g, q => { q.rect(176, 4, 128, 74); }, P.coral, '#dfb0a3', '#a96e60', 176, 304);                                                                                      // control cabin
+      shaded(g, q => { q.moveTo(40, 306); q.lineTo(40, 88); q.quadraticCurveTo(240, 54, 440, 88); q.lineTo(440, 306); q.closePath(); }, P.cream, '#fffaf0', '#cdbf9f', 40, 440);                                                                                     // hall
+      shaded(g, q => { q.rect(176, 4, 128, 60); }, P.coral, '#dfb0a3', '#a96e60', 176, 304);                                                                                      // control cabin
       g.fillStyle = '#bcd7e2'; g.fillRect(186, 16, 108, 34); g.strokeStyle = P.cream; g.lineWidth = 3; g.strokeRect(186, 16, 108, 34); g.beginPath(); g.moveTo(240, 16); g.lineTo(240, 50); g.stroke();
       shaded(g, q => { q.moveTo(166, 10); q.lineTo(240, -6); q.lineTo(314, 10); q.lineTo(300, 14); q.lineTo(180, 14); q.closePath(); }, P.roof, '#e5ecef', '#9fb0b8', 166, 314);
       shaded(g, q => { q.moveTo(24, 76); q.quadraticCurveTo(240, 38, 456, 76); q.lineTo(440, 92); q.quadraticCurveTo(240, 58, 40, 92); q.closePath(); }, P.roof, '#f4f8fa', '#a9bac2', 24, 456);   // roof with snow
-      g.fillStyle = '#bcd7e2'; [[58, 120], [118, 120], [306, 120], [366, 120]].forEach(([x, y]) => { g.fillRect(x, y, 56, 70); g.strokeStyle = P.cream; g.lineWidth = 3; g.strokeRect(x, y, 56, 70); g.beginPath(); g.moveTo(x + 28, y); g.lineTo(x + 28, y + 70); g.moveTo(x, y + 35); g.lineTo(x + 56, y + 35); g.stroke(); });   // glass windows
+      g.fillStyle = '#bcd7e2'; [[52, 132], [116, 132], [308, 132], [372, 132]].forEach(([x, y]) => { g.fillRect(x, y, 56, 70); g.strokeStyle = P.cream; g.lineWidth = 3; g.strokeRect(x, y, 56, 70); g.beginPath(); g.moveTo(x + 28, y); g.lineTo(x + 28, y + 70); g.moveTo(x, y + 35); g.lineTo(x + 56, y + 35); g.stroke(); });   // glass windows
       shaded(g, q => { q.moveTo(184, 306); q.lineTo(184, 156); q.quadraticCurveTo(240, 108, 296, 156); q.lineTo(296, 306); q.closePath(); }, '#6a7d8a', '#8fa3af', '#46586a', 184, 296);   // entrance arch
       g.fillStyle = P.windowLit || '#f3d79a'; g.beginPath(); g.moveTo(198, 306); g.lineTo(198, 166); g.quadraticCurveTo(240, 128, 282, 166); g.lineTo(282, 306); g.closePath(); g.fill();
       shaded(g, q => q.roundRect ? q.roundRect(150, 96, 180, 26, 6) : q.rect(150, 96, 180, 26), P.wood, P.woodLit, P.woodShade, 150, 330);
-      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '22px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; g.fillText('FLUGHAFEN', 240, 110);
+      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '22px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; G.art.fitText(g, 'FLUGHAFEN', 240, 110, 160);
       g.strokeStyle = P.woodShade; g.lineWidth = 3; g.beginPath(); g.moveTo(240, 4); g.lineTo(240, -22); g.stroke();
     });
   }
@@ -74,14 +75,15 @@ window.G = window.G || {};
       g.lineCap = g.lineJoin = 'round';
       shaded(g, q => q.rect(24, 92, 212, 92), P.wood, P.woodLit, P.woodShade, 24, 236);
       shaded(g, q => q.rect(14, 80, 232, 16), P.woodLit, '#c5a283', P.woodShade, 14, 246);
-      shaded(g, q => q.rect(20, 42, 66, 40), '#4a5560', '#6d7b86', '#2e3740', 20, 86); g.fillStyle = '#bcd7e2'; g.fillRect(26, 48, 54, 28);
+      [17, 109].forEach(x => shaded(g, q => q.rect(x, 28, 8, 54), P.wood, P.woodLit, P.woodShade, x, x + 8));      // the board stands on two posts
+      shaded(g, q => q.rect(30, 42, 66, 40), '#4a5560', '#6d7b86', '#2e3740', 30, 96); g.fillStyle = '#bcd7e2'; g.fillRect(36, 48, 54, 28);
       shaded(g, q => q.rect(12, 4, 110, 28), P.coral, '#dfb0a3', '#a96e60', 12, 122);
-      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '22px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; g.fillText('TICKETS', 67, 19);
+      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '22px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '3px'; G.art.fitText(g, 'TICKETS', 67, 19, 94);
     });
   }
 
   function runwayTexture() {
-    const W = 2200, H = 46;
+    const W = 740, H = 46;
     return makeTexture(W, H, g => {
       soft(g, [q => q.roundRect ? q.roundRect(0, 6, W, 34, 8) : q.rect(0, 6, W, 34)], '#7d8a94', 3);
       g.strokeStyle = P.cream; g.lineWidth = 4; g.setLineDash([34, 26]); g.beginPath(); g.moveTo(16, 23); g.lineTo(W - 16, 23); g.stroke(); g.setLineDash([]);
@@ -90,17 +92,17 @@ window.G = window.G || {};
   }
 
   // ---------- the airfield outside ----------
-  const X = { back: 200, plane: 1700, terminal: 1180 };
+  const X = { back: 200, plane: 1800, terminal: 1180 };
   G.scenes.register({
     id: 'airport', theme: G.themes.ice, hud: true,
     hint: 'Pfeiltasten oder A / D zum Laufen, Leertaste oder W zum Springen, E am Flughafen',
     enter(ctx, opts) {
       const { world } = ctx;
       const ms = (w, h, tex, x, y) => { const m = mesh(world, w, h, tex); items.push({ m, x, y }); return m; };
-      ms(2200, 46, runwayTexture(), 1100, 10);
+      ms(740, 46, runwayTexture(), 1830, 10);
       const sign = ms(152, 128, G.art.signTexture('STADT'), X.back, 64);
       const plane = ms(400, 160, airlinerTexture(), X.plane, 80);
-      const term = ms(480, 310, terminalTexture(), X.terminal, 155);
+      const term = ms(480, 340, terminalTexture(), X.terminal, 170);
       const stationM = ms(616, 322, G.station.texture(), C.STATION_X.airport, 153);
       spots = [
         G.station.spot(stationM, 'airport'),
@@ -123,9 +125,9 @@ window.G = window.G || {};
     enter(ctx, opts) {
       const { world } = ctx;
       const ms = (w, h, tex, x, y) => { const m = mesh(world, w, h, tex); items.push({ m, x, y }); return m; };
-      ms(130, 130, G.art.airport.sealTexture(), T.desk + 66, 158);                                 // the twin sells the tickets (drawn before the desk, so the desk hides his lower half)
+      ms(130, 130, G.art.airport.sealTexture(), T.desk + 66, 138);                                 // the twin sells the tickets (drawn before the desk, so the desk hides his lower half)
       const door = ms(150, 240, G.art.cinema.doorTexture('AUSGANG'), T.exit, 107), desk = ms(260, 190, deskTexture(), T.desk, 87);
-      ms(130, 130, G.art.airport.sealTexture(), T.shop, 122);                                      // the spotted seal stands behind the counter
+      ms(130, 130, G.art.airport.sealTexture(), T.shop, 98);                                      // the spotted seal stands behind the counter
       const shop = ms(340, 170, G.art.airport.counterTexture(), T.shop, 80);
       const gate = ms(150, 240, G.art.cinema.doorTexture('FLUGSTEIG'), T.gate, 107);
       spots = [
@@ -179,7 +181,7 @@ window.G = window.G || {};
       const { world } = ctx;
       const m = mesh(world, 150, 240, G.art.cinema.doorTexture('AUSGANG')); items.push({ m, x: PS.exit, y: 107 });
       const add = (w, h, tex, x, y) => { const mm = mesh(world, w, h, tex); items.push({ m: mm, x, y }); return mm; };
-      add(140, 140, G.art.airport.walrusTexture(), PS.shop, 122);                                     // the walrus stands behind the counter
+      add(140, 140, G.art.airport.walrusTexture(), PS.shop, 96);                                     // the walrus stands behind the counter
       const counter = add(340, 170, G.art.airport.petCounterTexture(), PS.shop, 80);
       spots = [{ cx: PS.shop, halfW: 170, yMax: 200, reach: 200, noPulse: true, text: 'Haustierladen: Eier & Häuser (E)', farText: 'Geh näher zur Theke', go: () => G.pets.open(), mesh: counter },
         { sickOk: true, cx: PS.exit, halfW: 80, yMax: 240, reach: 130, text: 'Nach draussen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('city', { spawn: 'petshop' }); }, mesh: m }];

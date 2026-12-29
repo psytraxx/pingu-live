@@ -26,7 +26,7 @@ window.G = window.G || {};
       soft(g, [q => q.roundRect(24, 58, 102, 178, [48, 48, 0, 0])], '#1c0d15', 2.5);
       g.fillStyle = P.gold; g.beginPath(); g.arc(112, 160, 4, 0, TAU); g.fill();
       soft(g, [q => q.roundRect(20, 6, 110, 34, 8)], '#2f3a40', 2.5);
-      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, 22); g.fillText(label, 75, 24);
+      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, 22); G.art.fitText(g, label, 75, 24, 94);
     });
   };
   C.counterTexture = function () {
@@ -38,7 +38,8 @@ window.G = window.G || {};
       soft(g, [q => q.roundRect(40, 20, 80, 84, 6)], 'rgba(235,245,250,.55)', 2.5);
       g.fillStyle = '#f6e7b4'; for (let i = 0; i < 34; i++) { const x = 48 + (i * 37) % 64, y = 50 + (i * 23) % 48; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); }
       soft(g, [q => q.roundRect(34, 10, 92, 14, 5)], P.houseRed, 2.5);
-      // sign
+      // sign on a post
+      shaded(g, q => q.rect(190, 80, 8, 26), P.wood, P.woodLit, P.woodShade, 190, 198);
       soft(g, [q => q.roundRect(140, 30, 108, 54, 6)], '#2f3a40', 2.5);
       g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, 22); g.fillText('POPCORN', 194, 50); g.fillText('5 MÜNZEN', 194, 70);
     });
@@ -74,7 +75,9 @@ window.G = window.G || {};
       g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, 40); g.fillText('KINO', 160, 82);
       soft(g, [q => q.roundRect(122, 140, 76, 114, [34, 34, 0, 0])], '#3a1c28', 2.5);                  // door
       soft(g, [q => q.roundRect(32, 140, 70, 70, 6), q => q.roundRect(218, 140, 70, 70, 6)], '#f2d9a3', 2.5);   // posters / windows
-      g.fillStyle = '#5f93ab'; g.fillRect(38, 146, 58, 58); g.fillStyle = '#d8dde0'; g.beginPath(); g.moveTo(224, 204); g.lineTo(253, 160); g.lineTo(282, 204); g.fill();
+      // the two film posters: the iceberg (hall 1) and the seal (hall 2)
+      g.fillStyle = '#9cc6dc'; g.fillRect(38, 146, 58, 58); g.fillStyle = '#f4f9fb'; g.beginPath(); g.moveTo(44, 190); g.lineTo(58, 160); g.lineTo(68, 172); g.lineTo(78, 156); g.lineTo(91, 190); g.fill(); g.fillStyle = '#3f7390'; g.fillRect(38, 188, 58, 16);
+      g.fillStyle = '#cfe0e8'; g.fillRect(224, 146, 58, 58); g.fillStyle = '#f1f5f6'; g.fillRect(224, 184, 58, 20); g.save(); g.translate(254, 178); g.rotate(-.18); g.scale(.46, .46); G.art.critters.filmSeal(g); g.restore();
     });
   };
   // restaurant building with a walrus chef at the window
@@ -84,8 +87,8 @@ window.G = window.G || {};
       g.strokeStyle = 'rgba(120,90,40,.3)'; g.lineWidth = 2; [100, 130, 160, 190, 220].forEach(y => { g.beginPath(); g.moveTo(16, y); g.lineTo(284, y); g.stroke(); });
       soft(g, [q => { q.moveTo(2, 78); q.lineTo(150, 12); q.lineTo(298, 78); q.closePath(); }], P.roof, 2.5);
       soft(g, [q => { q.moveTo(0, 84); q.lineTo(150, 20); q.lineTo(300, 84); q.lineTo(286, 84); q.lineTo(150, 32); q.lineTo(14, 84); q.closePath(); }], P.snow, 2.5);
-      soft(g, [q => q.roundRect(80, 50, 140, 40, 8)], '#2f3a40', 2.5);
-      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, 28); g.fillText('FISCHRESTAURANT', 150, 71);
+      soft(g, [q => q.roundRect(48, 50, 204, 40, 8)], '#2f3a40', 2.5);
+      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, 28); G.art.fitText(g, 'FISCHRESTAURANT', 150, 71, 184);
       soft(g, [q => q.roundRect(30, 112, 120, 90, 8)], '#f6e2b0', 2.5);
       g.save(); g.beginPath(); g.roundRect(36, 118, 108, 78, 5); g.clip(); g.fillStyle = '#f6e2b0'; g.fillRect(36, 118, 108, 78);
       shaded(g, q => q.ellipse(90, 196, 36, 28, 0, 0, TAU), '#fafaf6', '#ffffff', '#dfe3e0', 54, 126);                 // white apron
@@ -97,7 +100,7 @@ window.G = window.G || {};
       soft(g, [q => q.roundRect(74, 120, 32, 14, 6), q => q.ellipse(90, 118, 16, 12, 0, 0, TAU)], '#fdfdf9', 2);       // chef hat
       g.restore();
       soft(g, [q => q.roundRect(190, 128, 70, 118, [30, 30, 0, 0])], P.wood, 2.5); g.fillStyle = P.gold; g.beginPath(); g.arc(204, 192, 3.4, 0, TAU); g.fill();
-      soft(g, [q => q.roundRect(168, 110, 112, 12, 5)], P.snow, 2.2);
+      soft(g, [q => q.roundRect(180, 124, 90, 8, 3)], P.roof, 2.2); soft(g, [q => q.roundRect(177, 117, 96, 9, 4)], P.snow, 2.2);      // little snowy porch roof, resting on the door frame
     });
   };
   // fish dishes for the menu buttons are drawn in HTML; this is only the plate sprite for the table

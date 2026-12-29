@@ -107,6 +107,18 @@ window.G = window.G || {};
     g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); pathFn(g); g.stroke();
   }
 
+  // text on a board: centred on x, and set smaller if it would be wider than maxW (use it for every sign, so that no word sticks out)
+  function fitText(g, text, x, y, maxW) {
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const ls = parseFloat(g.letterSpacing) || 0, w = g.measureText(text).width - ls;
+    if (w > maxW) { const k = maxW / w; g.font = g.font.replace(/([\d.]+)px/, (_, n) => (n * k).toFixed(1) + 'px'); if ('letterSpacing' in g) g.letterSpacing = (ls * k).toFixed(2) + 'px'; }
+    g.fillText(text, x + (parseFloat(g.letterSpacing) || 0) / 2, y);
+  }
+  // let the lowest `px` units of a big ground object fade out, so it melts into the snow instead of ending in a hard line
+  function fadeFoot(g, w, h, px) {
+    g.save(); g.globalCompositeOperation = 'destination-out'; const k = g.createLinearGradient(0, h - px, 0, h); k.addColorStop(0, 'rgba(0,0,0,0)'); k.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = k; g.fillRect(-4, h - px, w + 8, px + 1); g.restore();
+  }
+
   // ---------- Parallax layers: painted dusk landscape, atmospheric depth ----------
   const TAU = Math.PI * 2;
   const fillPath = (g, fn, style) => { g.beginPath(); fn(g); g.fillStyle = style; g.fill(); };
@@ -232,5 +244,5 @@ window.G = window.G || {};
     },
   };
 
-  G.art = { PALETTE, soft, gradient, shaded, haze, ridge, fillPath, INK, INK_RAW, rng, makeTexture, blob, circle, ellipse, poly, layers };
+  G.art = { PALETTE, fitText, fadeFoot, soft, gradient, shaded, haze, ridge, fillPath, INK, INK_RAW, rng, makeTexture, blob, circle, ellipse, poly, layers };
 })(window.G);
