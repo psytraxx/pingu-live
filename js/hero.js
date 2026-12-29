@@ -186,9 +186,10 @@ window.G = window.G || {};
       rig.rotation.z = 0; rig.scale.set(st.face >= 0 ? 1 : -1, 1, 1);
     }
     function setSlide(phi) { st.slide = phi; }
+    function tint(col) { bodySprite.userData.mesh.material.color.set(col); }      // a chick turns green when it is starving
     function setDance(on) { st.dance = !!on; }
 
-    return { rig, update, updateSwim, reset, setSlide, setDance, dress, state: st, setX(x) { rig.position.x = x; }, get x() { return rig.position.x; } };
+    return { rig, update, updateSwim, reset, setSlide, setDance, dress, tint, state: st, setX(x) { rig.position.x = x; }, get x() { return rig.position.x; } };
   }
   G.Hero = Hero;
 })(window.G);

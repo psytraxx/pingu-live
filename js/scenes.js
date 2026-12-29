@@ -49,7 +49,7 @@ window.G = window.G || {};
     register(def) { defs[def.id] = def; },
     init(c) { ctx = c; ctx.go = go; ctx.transition = transition; },
     go, transition,
-    toast(text) { const el = $('toast'); el.textContent = text; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1500); },
+    toast(text, ms = 1500) { const el = $('toast'); el.textContent = text; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), ms); },
     label(spot) { return typeof spot.text === 'function' ? spot.text() : spot.text; },
     prompt(text) { const el = $('prompt'); el.textContent = text || ''; el.classList.toggle('on', !!text); },
     get busy() { return busy; },
@@ -59,6 +59,9 @@ window.G = window.G || {};
       if (!cur || !cur.hud) return;
       const before = G.state.hearts; G.state.tick(Math.min(realDt, 1));
       if (G.state.hearts < before) G.scenes.toast(G.state.hearts <= 0 ? 'Keine Herzen mehr! Geh zum Arzt' : 'Ein Herz weniger – iss ein Menü');
+      const k = G.state.tickChicks(Math.min(realDt, 1));
+      if (k.died) G.scenes.toast(k.died > 1 ? k.died + ' Küken sind gestorben' : 'Ein Küken ist gestorben', 4000);
+      else if (k.green) G.scenes.toast(k.green > 1 ? k.green + ' Küken sind grün! Gib ihnen Fische' : 'Ein Küken ist grün! Gib ihm einen Fisch', 4000);
     },
     get current() { return cur; },
     get ctx() { return ctx; },

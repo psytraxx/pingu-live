@@ -241,3 +241,7 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 ## Wolken
 - Alle Wolken kommen aus `G.art.cloudSky` / `G.art.cloud` in `js/art.js` (Farben in `G.art.CLOUD`: `ice`, `beach`, `forest`). Eine Wolke ist ein klarer Haufen aus wenigen grossen, runden Ballen auf fast flachem Boden, oben rechts hell, unten kühl und weich auslaufend.
 - Wenige grosse Wolken vorne, kleine blasse weit weg, dazu feine Streifen. Wolken liegen nie übereinander.
+
+## Küken füttern
+- Jedes Küken mit Mini-Haus (auch wenn es im Haus bleibt) braucht alle 5 Minuten Spielzeit einen Fisch (`CHICK_HUNGER_SECONDS`), sonst wird es grün; nach weiteren 5 Minuten (`CHICK_GREEN_SECONDS`) stirbt es und verblasst sanft. Bis dahin rettet es ein Fisch. Das Mini-Haus bleibt stehen. Die Uhr läuft wie die Herz-Uhr nur beim Spielen und wird gespeichert (`t` in `state.chickList`).
+- Füttern: Knopf „Küken füttern" unter den Zählern oder Taste F = das hungrigste Küken; einzeln im Rucksack (`js/chick-ui.js`). Grün `#8fbf6a` für den Knopf, das Küken färbt sich von hellgrün zu mattgrün.

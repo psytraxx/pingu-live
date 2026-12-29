@@ -25,6 +25,9 @@ G.CONFIG = {
   SHOP_PRICE: 5,
   DOCTOR_X: 300,             // the doctor's practice in the town
   HEART_SECONDS: 180,        // one heart is lost after this much play time
+  CHICK_HUNGER_SECONDS: 300, // a chick must eat one fish within this much play time, otherwise it turns green ...
+  CHICK_GREEN_SECONDS: 300,  // ... and dies after this much more play time (until then a fish still saves it)
+  CHICK_FULL_SECONDS: 60,    // just fed: takes no other fish for this long
   MENU_PRICE: 5,             // a fish menu in the restaurant (refills one heart)
   POPCORN_PRICE: 5,
   DOCTOR_PRICE: 30,          // one visit to the doctor

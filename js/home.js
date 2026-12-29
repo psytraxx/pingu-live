@@ -4,7 +4,7 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG, GUEST_X = C.IGLOO_X + 1240, GROW = 880;    // between the houses: room for both rows of mini houses
-  const VERSION = 2, ACCS = ['hat', 'scarf', 'glasses', 'crown', 'flower'];     // raise VERSION when both devices need the same game
+  const VERSION = 3, ACCS = ['hat', 'scarf', 'glasses', 'crown', 'flower'];     // raise VERSION when both devices need the same game
   const num = (v, hi) => Math.max(0, Math.min(hi, v | 0));
   let sent = '', sentAt = 0, friend = null, linkedAt = 0, warnedAt = 0;
 
@@ -14,7 +14,7 @@ window.G = window.G || {};
     let l = {}; try { l = JSON.parse(localStorage.getItem('pingu-layout') || '{}'); } catch (e) { /* default places */ }
     const s = G.state;
     return { k: 'home', v: VERSION, f: s.furniture, c: s.colors, i: { boat: s.items.boat, teddy: s.items.teddy, ball: s.items.ball, home: s.items.home }, l,
-      q: s.chickList.slice(0, s.activeChicks()).map(c => ({ g: c.g, acc: c.acc })), w: !!s.chicksStay };
+      q: s.chickList.slice(0, s.activeChicks()).map(c => ({ g: c.g, acc: c.acc, h: s.chickGreen(c) ? 1 : 0 })), w: !!s.chicksStay };
   }
   function take(d) {
     const s = G.state, o = v => (v && typeof v === 'object' ? v : {}), f = o(d.f), c = o(d.c), i = o(d.i), l = o(d.l), out = { f: {}, c: {}, i: {}, l: {} };
@@ -25,6 +25,7 @@ window.G = window.G || {};
     out.chicks = (Array.isArray(d.q) ? d.q : []).slice(0, 5).map(q => ({ g: o(q).g === 'girl' ? 'girl' : 'boy', acc: ACCS.includes(o(q).acc) ? o(q).acc : 'hat' }));
     out.stay = !!d.w;
     friend = out; friend.sig = JSON.stringify(out);
+    out.chicks.forEach((c, k) => { c.t = o(d.q[k]).h ? C.CHICK_HUNGER_SECONDS * 1.4 : 0; });       // a starving chick is green for the friend too (colour only, not part of sig)
   }
   function send() {                                       // on every change, and again every few seconds in case a message got lost
     if (G.net.status !== 'on') return;

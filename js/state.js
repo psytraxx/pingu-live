@@ -6,10 +6,10 @@ window.G = window.G || {};
   const ACCS = ['hat', 'scarf', 'glasses', 'crown', 'flower'];
   function newChick(list) {
     const used = list.slice(list.length - list.length % ACCS.length).map(c => c.acc), free = ACCS.filter(a => !used.includes(a));
-    return { g: Math.random() < 0.5 ? 'boy' : 'girl', acc: free[Math.floor(Math.random() * free.length)] };
+    return { g: Math.random() < 0.5 ? 'boy' : 'girl', acc: free[Math.floor(Math.random() * free.length)], t: 0 };       // t = seconds of play since the last fish
   }
   const s = { fish: 0, coins: 0, wood: 0, shells: 0, furniture: { chair: 0, table: 0, bed: 0, sofa: 0, shelf: 0, lamp: 0, plant: 0, wardrobe: 0, fireplace: 0 }, colors: { form: 0, outer: 0, door: 0, wall: 0, floor: 0, rug: 0, wood: 0, fabric: 0 }, trash: 0, hearts: 5, heartT: 0, gender: 'boy', name: '', off: {}, chicks: 0, chickList: [], eggFeed: 0, chicksStay: false, items: { hat: 0, scarf: 0, boots: 0, ball: 0, boat: 0, teddy: 0, pack1: 0, pack2: 0, case1: 0, case2: 0, ticket: 0, egg: 0, home: 0, snowglobe: 0, pennant: 0, pin: 0 }, listeners: [] };
-  try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); s.fish = d.fish | 0; s.coins = d.coins | 0; s.wood = d.wood | 0; s.shells = d.shells | 0; s.trash = d.trash | 0; s.hearts = d.hearts === undefined ? 5 : Math.max(0, Math.min(5, d.hearts | 0)); s.heartT = +d.heartT || 0; s.gender = d.gender === 'girl' ? 'girl' : 'boy'; s.name = String(d.name || '').slice(0, 12); s.off = (d.off && typeof d.off === 'object') ? d.off : {}; s.chickList = Array.isArray(d.chickList) ? d.chickList.filter(c => c && (c.g === 'boy' || c.g === 'girl')).map(c => ({ g: c.g, acc: String(c.acc || 'hat') })) : []; while (s.chickList.length < (d.chicks | 0)) s.chickList.push(newChick(s.chickList)); s.chicks = s.chickList.length; s.eggFeed = d.eggFeed | 0; s.chicksStay = !!d.chicksStay; Object.keys(s.furniture).forEach(k => { s.furniture[k] = (d.furniture && d.furniture[k]) | 0; }); Object.keys(s.colors).forEach(k => { s.colors[k] = Math.max(0, (d.colors && d.colors[k]) | 0); }); Object.keys(s.items).forEach(k => { s.items[k] = (d.items && d.items[k]) | 0; }); } catch (e) { /* no storage: start fresh */ }
+  try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); s.fish = d.fish | 0; s.coins = d.coins | 0; s.wood = d.wood | 0; s.shells = d.shells | 0; s.trash = d.trash | 0; s.hearts = d.hearts === undefined ? 5 : Math.max(0, Math.min(5, d.hearts | 0)); s.heartT = +d.heartT || 0; s.gender = d.gender === 'girl' ? 'girl' : 'boy'; s.name = String(d.name || '').slice(0, 12); s.off = (d.off && typeof d.off === 'object') ? d.off : {}; s.chickList = Array.isArray(d.chickList) ? d.chickList.filter(c => c && (c.g === 'boy' || c.g === 'girl')).map(c => ({ g: c.g, acc: String(c.acc || 'hat'), t: Math.max(0, +c.t || 0) })) : []; while (s.chickList.length < (d.chicks | 0)) s.chickList.push(newChick(s.chickList)); s.chicks = s.chickList.length; s.eggFeed = d.eggFeed | 0; s.chicksStay = !!d.chicksStay; Object.keys(s.furniture).forEach(k => { s.furniture[k] = (d.furniture && d.furniture[k]) | 0; }); Object.keys(s.colors).forEach(k => { s.colors[k] = Math.max(0, (d.colors && d.colors[k]) | 0); }); Object.keys(s.items).forEach(k => { s.items[k] = (d.items && d.items[k]) | 0; }); } catch (e) { /* no storage: start fresh */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ fish: s.fish, coins: s.coins, wood: s.wood, shells: s.shells, trash: s.trash, hearts: s.hearts, heartT: s.heartT, furniture: s.furniture, colors: s.colors, items: s.items, gender: s.gender, name: s.name, off: s.off, chicks: s.chicks, chickList: s.chickList, eggFeed: s.eggFeed, chicksStay: s.chicksStay })); } catch (e) { /* ignore */ } }
   s.add = (kind, n) => { s[kind] = Math.max(0, s[kind] + n); save(); s.listeners.forEach(f => f(kind, n)); };
   // one piece of furniture costs 3 wood
@@ -32,6 +32,29 @@ window.G = window.G || {};
     save(); s.listeners.forEach(f => f('fish', -1)); s.listeners.forEach(f => f('items', 1)); return r;
   };
   s.activeChicks = () => Math.min(s.chicks, s.items.home, 5);
+  // hunger: every chick that lives with the penguin (has a mini house) needs a fish every CHICK_HUNGER_SECONDS of play, wherever it is. Too late: it turns green; CHICK_GREEN_SECONDS later it dies.
+  s.chickGreen = c => c.t >= G.CONFIG.CHICK_HUNGER_SECONDS;
+  s.hungriest = () => { let b = -1; for (let i = 0; i < s.activeChicks(); i++) if (b < 0 || s.chickList[i].t > s.chickList[b].t) b = i; return b; };
+  s.feedChick = (i = s.hungriest()) => {
+    const c = i < s.activeChicks() ? s.chickList[i] : null;
+    if (!c) return 'nochick';
+    if (c.t < G.CONFIG.CHICK_FULL_SECONDS) return 'full';
+    if (s.fish < 1) return 'nofish';
+    const saved = s.chickGreen(c); c.t = 0; s.add('fish', -1); s.listeners.forEach(f => f('chickfed', i)); return saved ? 'saved' : 'fed';
+  };
+  let chickSave = 0;
+  s.tickChicks = dt => {                                 // returns what happened: { green, died } = number of chicks
+    const C = G.CONFIG, out = { green: 0, died: 0 }; let changed = false;
+    for (let i = s.activeChicks() - 1; i >= 0; i--) {
+      const c = s.chickList[i], was = c.t; c.t += dt;
+      if (Math.floor(was / 60) !== Math.floor(c.t / 60)) changed = true;
+      if (was < C.CHICK_HUNGER_SECONDS && c.t >= C.CHICK_HUNGER_SECONDS) out.green++;
+      if (c.t >= C.CHICK_HUNGER_SECONDS + C.CHICK_GREEN_SECONDS) { s.chickList.splice(i, 1); s.chicks = s.chickList.length; out.died++; s.listeners.forEach(f => f('chickdied', i)); }
+    }
+    chickSave += dt; if (changed || out.died || chickSave > 10) { chickSave = 0; save(); }
+    if (changed || out.died) s.listeners.forEach(f => f('chicks', 0));
+    return out;
+  };
   s.setChicksStay = b => { s.chicksStay = !!b; save(); s.listeners.forEach(f => f('chicks', 0)); };
   s.useTicket = () => { if (s.items.ticket < 1) return false; s.items.ticket = 0; save(); s.listeners.forEach(f => f('items', 0)); return true; };
   // clothes / backpacks / suitcases can be taken off in the bag (they stay bought)

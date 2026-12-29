@@ -330,3 +330,13 @@ body.padStrip #prompt { bottom: 122px; }
 @media (max-height: 460px) { #chat .panel { padding: 8px 14px 10px; } #chat .panel h2 { font-size: 26px; margin-bottom: 2px; } #chat .panel p { margin-top: 2px; font-size: 15px; } #chatList { max-height: 30vh; } #hud #chatBtn { top: 166px; } }
 /* the title stays readable when a cloud drifts behind it */
 #welcome .title { filter: drop-shadow(0 0 7px rgba(24,36,42,.6)); }
+@keyframes feedPulse { 50% { transform: scale(1.06); } }
+/* feeding the chicks: button under the counters (green while a chick is starving) */
+#stats .feedRow { flex: 0 0 100%; display: flex; justify-content: flex-end; }
+#feedBtn { position: static; display: flex; align-items: center; gap: 8px; pointer-events: auto; font-weight: 700; touch-action: manipulation; }
+#feedBtn[hidden] { display: none; }
+#feedBtn svg { width: 24px; height: 16px; fill: #9fc3cf; stroke: #5a4636; stroke-width: 1.2; }
+#feedBtn.full { opacity: .75; }
+#feedBtn.green { background: #8fbf6a; color: #1f2a2e; border-color: #5a4636; animation: feedPulse 1.2s ease infinite; transform-origin: 100% 50%; }
+.bagItem.chick.green { background: rgba(143,191,106,.35); border-color: #8fbf6a; } .bagItem.chick.green img { filter: sepia(1) hue-rotate(50deg) saturate(1.6); }
+@media (prefers-reduced-motion: reduce) { #feedBtn.green { animation: none; } }

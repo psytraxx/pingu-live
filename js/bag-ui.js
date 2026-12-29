@@ -11,10 +11,13 @@ window.G = window.G || {};
   function render() {
     const cells = [];
     ITEMS.forEach(([k, name]) => { const n = G.state.items[k]; if (n > 0) cells.push([src('item', k), name, n, WEAR.includes(k) ? k : null, k === 'egg' ? 'egg' : null]); });
-    if (G.state.chicks > 0) cells.push([src('item', 'chick'), 'Küken', G.state.chicks, null, null, G.state.activeChicks() >= G.state.chicks ? 'läuft dir nach' : 'braucht ein Mini-Haus']);
+    const live = G.state.activeChicks(), homeless = G.state.chicks - live;
+    G.state.chickList.slice(0, live).forEach((c, i) => cells.push([src('item', 'chick'), 'Küken ' + ({ hat: 'mit Mütze', scarf: 'mit Schal', glasses: 'mit Brille', crown: 'mit Krone', flower: 'mit Blume' }[c.acc] || ''), 1, null, null, G.chickUI.mood(c), i, G.state.chickGreen(c)]));       // every chick has its own hunger
+    if (homeless > 0) cells.push([src('item', 'chick'), 'Küken', homeless, null, null, 'braucht ein Mini-Haus']);
     FURN.forEach(([k, name]) => { const n = G.state.furniture[k]; if (n > 0) cells.push([src('furn', k), name, n]); });
-    $('bagGrid').innerHTML = cells.map(([img, name, n, w, egg, note]) => {
+    $('bagGrid').innerHTML = cells.map(([img, name, n, w, egg, note, chick, green]) => {
       const inner = `<img alt="" src="${img}">${name}${n > 1 ? ' <b>×' + n + '</b>' : ''}` + (w ? `<small>${G.state.wears(w) ? 'Ausziehen' : 'Anziehen'}</small>` : '') + (egg ? `<small>Füttern (1 Fisch) · ${G.state.eggFeed} von 5</small>` : '') + (note ? `<small>${note}</small>` : '');
+      if (chick !== undefined) return `<button type="button" class="bagItem wear chick${green ? ' green' : ''}" data-chick="${chick}">${inner}${note === 'satt' ? '' : '<small>Füttern (1 Fisch)</small>'}</button>`;
       if (egg) return `<button type="button" class="bagItem wear on" data-egg="1">${inner}</button>`;
       return w ? `<button type="button" class="bagItem wear${G.state.wears(w) ? ' on' : ''}" data-w="${w}">${inner}</button>` : `<div class="bagItem">${inner}</div>`;
     }).join('');
@@ -22,6 +25,7 @@ window.G = window.G || {};
       const r = G.state.feedEgg();
       if (r === 'nofish') G.scenes.toast('Du brauchst einen Fisch zum Füttern'); else if (r === 'hatched') G.scenes.toast('Ein Küken ist geschlüpft!'); else if (r === 'fed') G.scenes.toast('Mmh! ' + G.state.eggFeed + ' von 5');
     }));
+    $('bagGrid').querySelectorAll('[data-chick]').forEach(b => b.addEventListener('click', () => G.chickUI.feed(+b.dataset.chick)));
     $('bagGrid').querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => G.state.toggleWear(b.dataset.w)));
     $('bagEmpty').hidden = cells.length > 0;
   }

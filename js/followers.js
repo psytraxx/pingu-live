@@ -7,11 +7,30 @@ window.G = window.G || {};
   const MAX = 5, MINI = 0.5, STEP = 56, GAP = 66, EDGE = 34, SWIM = 68, SWIM_HERO = 86, BIN = 4;     // world units: chick to chick, penguin to chick, world edge, the same under water, size of a trail cell
   // whose chicks: the own ones (saved game) or the friend's (home.js). here: that penguin is in the same place
   const OWN = { get here() { return true; }, get n() { return G.state.activeChicks(); }, get list() { return G.state.chickList; }, get stay() { return G.state.chicksStay; }, miniX: i => G.home.miniX(i) };
+  const GREEN = [new THREE.Color(0xb4dc96), new THREE.Color(0x7fb35f)], WHITE = new THREE.Color(0xffffff), mix = new THREE.Color();       // starving: from pale to deep green
   G.Followers = function (world, hero, src = OWN) {
     const slot = world.heroSlot, SC = G.CONFIG.HERO_SCALE;
     const chicks = [];                                           // { sig, g, h (mini hero), x, y, init, face, mode }
     let hist = [], t = 0, lastX = 0, lastScene = null, row = null, idle = 0;     // row = world x of the left end of the row
     let trail = new Map(), lastG = null, minB = 0, maxB = 0;    // ground height where the penguin has walked (world x cell -> height); the newest visit counts
+    const ghosts = [];                                           // chicks that have just died: they fade away softly, floating up
+    if (src === OWN) G.state.on((kind, i) => {
+      const c = chicks[i];
+      if (kind === 'chickfed' && c) c.hop = true;                // a happy little hop
+      else if (kind === 'chickdied' && c) { chicks[i] = null; if (c.g.visible) ghosts.push({ g: c.g, x: c.g.position.x * SC + world.camX, y: c.g.position.y, a: 0, scene: lastScene }); else slot.remove(c.g); }
+    });
+    function fadeGhosts(dt) {
+      for (let k = ghosts.length - 1; k >= 0; k--) {
+        const q = ghosts[k]; q.a += dt / 2.5;
+        if (q.a >= 1 || q.scene !== lastScene) { slot.remove(q.g); ghosts.splice(k, 1); continue; }
+        q.g.position.x = (q.x - world.camX) / SC; q.g.position.y = q.y + q.a * 70;
+        q.g.traverse(o => { if (o.material) o.material.opacity = 1 - q.a; });
+      }
+    }
+    function colour(c, data) {
+      const C = G.CONFIG, k = ((data.t || 0) - C.CHICK_HUNGER_SECONDS) / C.CHICK_GREEN_SECONDS;
+      c.h.tint(k >= 0 ? mix.copy(GREEN[0]).lerp(GREEN[1], Math.min(1, k)) : WHITE);
+    }
     const hopAt = delay => { for (let i = hist.length - 1; i >= 0; i--) if (hist[i].t <= t - delay) return hist[i].y; return 0; };
     function note(x, y) {
       const b = Math.round(x / BIN), from = lastG && Math.abs(lastG.b - b) < 20 ? lastG : { b, y }, n = Math.abs(b - from.b), d = Math.sign(b - from.b);
@@ -69,7 +88,7 @@ window.G = window.G || {};
       if (!swim) { if (st.grounded || slide) note(X, st.ground || 0); else lastG = null; }
       const stay = waits && cur && cur.id === 'ice' && G.iceCam != null;
       if (on && !waits && !swim) moveRow(X, n, dt, moving);
-      const swimmers = [];
+      const swimmers = []; fadeGhosts(dt);
       for (let i = 0; i < MAX; i++) {
         let c = chicks[i]; const data = i < n ? list[i] : null;
         if (c && (!data || c.sig !== data.g + data.acc)) { slot.remove(c.g); chicks[i] = c = null; }
@@ -77,10 +96,10 @@ window.G = window.G || {};
         if (!c) c = chicks[i] = build(i, data);
         const show = waits ? n > 0 && !!stay : on;          // waiting chicks are there whether their penguin is or not
         c.g.visible = show; if (!show) { c.init = false; if (!waits) row = null; continue; }
-        const m = c.h.state, rig = c.h.rig;
+        const m = c.h.state, rig = c.h.rig, hop = !!c.hop; c.hop = false; colour(c, data);
         if (waits) {                                                           // waiting in front of the mini igloo
           const tx = (src.miniX(i) - G.iceCam) / SC, ty = G.groundTop / SC - 6;
-          c.g.position.set(tx, ty, 0); c.h.setDance(false); c.h.update(dt, 0, false, 0); rig.position.set(0, -G.groundTop / SC + rig.position.y); rig.rotation.z = 0; c.init = false; row = null;
+          c.g.position.set(tx, ty, 0); c.h.setDance(false); c.h.update(dt, 0, hop, 0); rig.position.set(0, -G.groundTop / SC + rig.position.y); rig.rotation.z = 0; c.init = false; row = null;
           continue;
         }
         if (swim) { if (!c.init) { c.x = X - SWIM_HERO - i * SWIM; c.y = Y; c.vx = c.vy = 0; c.init = true; } c.ox = c.x; c.oy = c.y; swimmers.push(c); continue; }
@@ -95,7 +114,7 @@ window.G = window.G || {};
           rig.position.set(70 * Math.sin(th), 34 - 70 * Math.cos(th), 0); rig.rotation.z = th; rig.scale.set(1, 1, 1);
         } else {
           c.h.setSlide(null); c.h.setDance(!!st.dance); m.face = c.face;
-          c.h.update(dt, go ? c.face : 0, false, 0);
+          c.h.update(dt, go ? c.face : 0, hop, 0);
           rig.position.set(0, rig.position.y - G.groundTop / SC, 0);
         }
       }
