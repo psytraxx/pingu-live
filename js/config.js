@@ -38,7 +38,7 @@ G.CONFIG = {
   CINEMA_X: 2650,            // cinema building in the town
   RESTAURANT_X: 3150,        // fish restaurant
   FOYER_LENGTH: 1300, FOYER_EXIT_X: 140, FOYER_POPCORN_X: 480, FOYER_DOOR1_X: 800, FOYER_DOOR2_X: 1050,
-  FILM_SPEED: 1.4,           // films run this much faster than their drawn timeline
+  FILM_SPEED: 1,             // 1 = the films run at their normal speed
   HALL_LENGTH: 1100, HALL_EXIT_X: 120,
   STALL_X: 1400,             // the fish market stall in the town
   MOONSHOP_X: 1680,          // next to it: the fox changes moonstones into coins

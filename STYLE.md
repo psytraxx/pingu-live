@@ -109,7 +109,7 @@ Audience: kids around 12 — not babyish, not neon. Soft and cute for the hero, 
 - "Neustart" button (HUD, under "Zurück") opens a safety question; Yes wipes everything incl. the saved game and returns to the start screen.
 - Igloo: a chest (`G.art.inside.chestTexture`, hotspot "Kiste öffnen") holds all bought teddies (panel with teddy icons); balls are not in the chest (they roll around), the boat stays on the rug.
 - Town is longer (`CITY_LENGTH` 2800): cinema (`CINEMA_X`, red building with marquee) and fish restaurant (`RESTAURANT_X`, walrus chef).
-- Cinema scenes: `foyer` (exit door, popcorn stand 5 coins, doors "Saal 1" / "Saal 2") and `saal` (screen with a live canvas film, curtains, seats). Film 1 "Eisberg-Abenteuer", film 2 "Robbe rutscht aus" (`films` in `scene-cinema.js`, flat colours + thin outline). The popcorn bag is only held inside the cinema scenes.
+- Cinema scenes: `foyer` (exit door, popcorn stand 5 coins, doors "Saal 1" / "Saal 2") and `saal` (screen with a live canvas film, curtains, seats). The films: see "Kinofilme" below. The popcorn bag is only held inside the cinema scenes.
 
 ## Herz-Uhr (Echtzeit)
 - Alle 60 s echter Spielzeit geht 1 Herz verloren (`G.scenes.clock`, pro Frame max. 1 s).
@@ -258,7 +258,7 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 - Titel, Namen der Knöpfe, erste Farbe und das kleine Bild im Haus-Fenster passen zur gewählten Hausart (Iglu, Holzhütte, Stadthaus, Zelt). Alle Wörter stehen in `FORMS` in `js/paint.js` (`G.paint.form()`, `label()`, `first()`): neue Hausart oder neue Texte nur dort eintragen, nie „Iglu“ fest hinschreiben.
 
 ## Vom Trampolin zum Mond
-- Wer auf dem Trampolin „nach oben“ hält (Pfeil, W, Leertaste, Sprungknopf) oder in der Luft nochmals drückt, springt jedes Mal höher (`TRAMP_V`); beim dritten Mal fliegt der Pinguin ins Weltall (`T` / `flyUp` in `scene-ice.js`, `LAUNCH_SECONDS`), dann Szene `moon`. Krank: kein Flug.
+- Wer auf dem Trampolin „nach oben“ hält (Pfeil, W, Leertaste, Sprungknopf) oder in der Luft nochmals drückt, springt jedes Mal höher (`TRAMP_V`); beim dritten Mal fliegt der Pinguin ins Weltall (`T` / `flyUp` in `scene-ice.js`, `LAUNCH_SECONDS`), dann Szene `moon`. Krank: kein Flug. Am Trampolin steht keine Nachricht, wie man springt (so gewünscht).
 - Mond (`js/scene-moon.js`, `js/art-moon.js`, Theme `moon`): nachtblauer Himmel mit matten Sternen, Erde am Himmel, grauer Staub mit Kratern und Felsen. Wenig Schwerkraft (`MOON_GRAVITY`, `MOON_JUMP`, über `hero.state.grav` / `jumpV`; `hero.reset()` stellt sie zurück). Die Rakete bringt einen zurück, man fällt aufs Trampolin.
 - Mondfarben: hell `#d6d8d6`, mittel `#b3b9be`, Schatten `#828d99`, dunkel `#56616f`, vorne `#39434f`; Himmel `#111b33` → `#33476b`. Dunkle Himmel brauchen `skyW` im Theme, sonst sieht man Streifen.
 - Mondsteine: es liegt höchstens einer da, der nächste kommt 10 Minuten nach dem Einsammeln (`MOONSTONE_MINUTES`, echte Zeit, `state.moonstoneAt`). Einsammeln durch Drüberlaufen oder Antippen, gezählt im Rucksack und oben rechts im Zähler `#statMoon` (`items.moonstone`). Hellblaue und violette Kristalle mit weichem Schein.
@@ -266,7 +266,13 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 ## Schatzsuche
 - Eisbär mit Karte in der Eiswelt rechts neben dem Zug (`TREASURE_BEAR_X`): Antippen oder E → er versteckt einen Schatz und gibt ein Rätsel, das das Versteck beschreibt (`js/treasure.js`, Bilder in `js/art-treasure.js`). Das Rätsel steht bis zum Fund auch oben im Rucksack.
 - Verstecke nur in Gratis-Welten (Eiswelt, Stadt, Wald, Berg, Flugplatz), nie zweimal nacheinander am selben Ort. Neues Versteck: eine Zeile in `PLACES` mit Ort und Rätsel (eher einfach: kurze Sätze, die Welt wird genannt oder ist klar, das gesuchte Ding aber nie beim Namen; muss genau eine Stelle beschreiben). Wird in einer Welt etwas verschoben, die Verstecke dort prüfen.
-- Am Versteck ist keine Truhe zu sehen, nur ein leichtes warmes Leuchten am Boden. Dort 2-mal hintereinander springen (Taste, Sprungknopf oder Tippen) = eine offene Truhe springt heraus, alle Herzen voll und die Herz-Uhr beginnt neu. Danach 10 Minuten Pause (`TREASURE_PAUSE_SECONDS`, echte Zeit). Krank: kein Rätsel und kein Schatz. Zu zweit sucht jeder seinen eigenen Schatz. Gespeichert in `pingu-schatz`, Neustart löscht es.
+- Am Versteck ist keine Truhe zu sehen, nur ein leichtes warmes Leuchten am Boden. Dort 2-mal hintereinander springen (Taste, Sprungknopf oder Tippen) = eine offene Truhe springt heraus, alle Herzen voll (das Spiel sagt nirgends, dass man springen muss: so gewünscht) und die Herz-Uhr beginnt neu. Danach 10 Minuten Pause (`TREASURE_PAUSE_SECONDS`, echte Zeit). Krank: kein Rätsel und kein Schatz. Zu zweit sucht jeder seinen eigenen Schatz. Gespeichert in `pingu-schatz`, Neustart löscht es.
 
 ## Mondstein-Umtausch (Stadt)
 - Stand rechts neben dem Fisch-Marktstand (`MOONSHOP_X`), Verkäufer: ein roter Fuchs mit blauem Schal, nachtblau-cremefarbene Markise mit Sternen. E oder Antippen tauscht alle Mondsteine um, 1 Mondstein = 10 Münzen (`COINS_PER_MOONSTONE`, `state.sellMoonstones`). Die Stadt ist dafür rechts davon um 290 verschoben (`CITY_LENGTH` 4590).
+
+## Kinofilme
+- Saal 1 = Abenteuer („Der kleine Stern“, „Kapitän Pingu“), Saal 2 = Komödien („Der Fischdieb“, „Die Riesentorte“), je rund eine Minute mit Titelbild, Szenen und „Ende“, danach beginnt der Film neu. An der Saaltür und bei den Sitzen (E oder Antippen) wählt man den Film (`js/films-ui.js`, Tasten 1 / 2, Pfeile + Enter).
+- Alles steht in `js/films.js`: Figuren mit Stimmungen (`penguin`, `bear`, `seal`: normal, happy, shock, sad, smug, angry, sleep), Orte, Szenen. Neuer Film = ein Objekt mit `hall`, `name`, `kind`, `still` (Szene und Sekunde fürs Plakat), `music`, `scenes` in die Liste `films` eintragen; `say` = Untertitel, `fx` = Geräusche mit Sekunde.
+- Untertitel stehen im dunklen Streifen unter dem Bild und sind immer nur eine Zeile (höchstens etwa 42 Buchstaben), damit sie niemanden verdecken. Kein schnelles Blinken oder Blitzen.
+- Filmmusik (`dream`, `brave`, `funny`) und Geräusche (`FX`) macht `js/music.js`; sie folgen Ton-Knopf und Lautstärke.

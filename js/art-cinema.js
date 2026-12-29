@@ -57,11 +57,11 @@ window.G = window.G || {};
     });
   };
   C.screenTexture = function () {                                // the frame around the film
-    return makeTexture(520, 310, g => { shaded(g, q => q.roundRect(0, 0, 520, 310, 10), '#2a1a22', '#3d2530', '#150a10', 0, 520); soft(g, [q => q.rect(20, 20, 480, 270)], '#10151a', 2); });
+    return makeTexture(520, 342, g => { shaded(g, q => q.roundRect(0, 0, 520, 342, 10), '#2a1a22', '#3d2530', '#150a10', 0, 520); soft(g, [q => q.rect(20, 20, 480, 302)], '#10151a', 2); });
   };
   // curtain on both sides of the screen
   C.curtainTexture = function () {
-    return makeTexture(60, 330, g => { shaded(g, q => q.roundRect(2, 0, 56, 330, 8), '#a5303f', '#c65866', '#6a1824', 2, 58); g.strokeStyle = 'rgba(60,10,20,.4)'; g.lineWidth = 3; [16, 30, 44].forEach(x => { g.beginPath(); g.moveTo(x, 4); g.lineTo(x, 326); g.stroke(); }); });
+    return makeTexture(60, 356, g => { shaded(g, q => q.roundRect(2, 0, 56, 356, 8), '#a5303f', '#c65866', '#6a1824', 2, 58); g.strokeStyle = 'rgba(60,10,20,.4)'; g.lineWidth = 3; [16, 30, 44].forEach(x => { g.beginPath(); g.moveTo(x, 4); g.lineTo(x, 352); g.stroke(); }); });
   };
   // the cinema building in the town
   C.buildingTexture = function () {
@@ -75,9 +75,7 @@ window.G = window.G || {};
       g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, 40); g.fillText('KINO', 160, 82);
       soft(g, [q => q.roundRect(122, 140, 76, 114, [34, 34, 0, 0])], '#3a1c28', 2.5);                  // door
       soft(g, [q => q.roundRect(32, 140, 70, 70, 6), q => q.roundRect(218, 140, 70, 70, 6)], '#f2d9a3', 2.5);   // posters / windows
-      // the two film posters: the iceberg (hall 1) and the seal (hall 2)
-      g.fillStyle = '#9cc6dc'; g.fillRect(38, 146, 58, 58); g.fillStyle = '#f4f9fb'; g.beginPath(); g.moveTo(44, 190); g.lineTo(58, 160); g.lineTo(68, 172); g.lineTo(78, 156); g.lineTo(91, 190); g.fill(); g.fillStyle = '#3f7390'; g.fillRect(38, 188, 58, 16);
-      g.fillStyle = '#cfe0e8'; g.fillRect(224, 146, 58, 58); g.fillStyle = '#f1f5f6'; g.fillRect(224, 184, 58, 20); g.save(); g.translate(254, 178); g.rotate(-.18); g.scale(.46, .46); G.art.critters.filmSeal(g); g.restore();
+      G.films.still(g, 1, 38, 146, 58, 58); G.films.still(g, 3, 224, 146, 58, 58);                     // two film posters: an adventure and a comedy
     });
   };
   // restaurant building with a walrus chef at the window

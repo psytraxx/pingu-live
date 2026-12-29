@@ -1,7 +1,8 @@
-// scene-cinema.js — the cinema: a foyer (popcorn stand, two hall doors, exit) and the hall where a short film plays. Two films, one per hall.
+// scene-cinema.js — the cinema: a foyer (popcorn stand, two hall doors, exit) and the hall where a film plays.
+// Hall 1 shows adventures, hall 2 comedies; a small window lets you choose the film (js/films-ui.js). The films themselves are in js/films.js.
 window.G = window.G || {};
 (function (G) {
-  const C = G.CONFIG, A = G.art.cinema, TAU = Math.PI * 2;
+  const C = G.CONFIG, A = G.art.cinema;
   const mesh = (world, w, h, tex) => world.addProp(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })));
   const tapSpot = (spots, sx, sy, ctx, camX, sceneId, heroX) => {
     const spot = G.hotspots.tapped(spots, sx, sy, camX, ctx.world.groundY);
@@ -38,15 +39,15 @@ window.G = window.G || {};
       const { world } = ctx;
       const door = mesh(world, 150, 240, G.art.inside.doorTexture(true)), d1 = mesh(world, 150, 240, A.doorTexture('SAAL 1')), d2 = mesh(world, 150, 240, A.doorTexture('SAAL 2')), counter = mesh(world, 260, 190, A.counterTexture());
       F.props = [[door, C.FOYER_EXIT_X, 107], [d1, C.FOYER_DOOR1_X, 107], [d2, C.FOYER_DOOR2_X, 107], [counter, C.FOYER_POPCORN_X, 87]];
-      const goHall = n => ctx => { G.scenes.prompt(''); ctx.transition('saal', { film: n }); };
+      const goHall = hall => ctx => G.filmChoice.open(hall, n => ctx.transition('saal', { film: n }));
       F.spots = [
         { sickOk: true, cx: C.FOYER_EXIT_X, halfW: 80, yMax: 240, reach: 130, text: 'Nach draussen (E)', farText: 'Geh näher an die Tür', go: ctx => { G.scenes.prompt(''); ctx.transition('city', { spawn: 'cinema' }); }, mesh: door },
         { cx: C.FOYER_POPCORN_X, halfW: 130, yMax: 190, reach: 170, noPulse: true, text: () => G.state.popcorn ? 'Du hast schon Popcorn' : 'Popcorn kaufen: ' + C.POPCORN_PRICE + ' Münzen (E)', farText: 'Geh näher zum Popcorn-Stand', go: () => {
           if (G.state.popcorn) G.scenes.toast('Du hast schon Popcorn');
           else if (G.state.coins < C.POPCORN_PRICE) G.scenes.toast('Zu wenig Münzen');
           else { G.state.add('coins', -C.POPCORN_PRICE); G.state.setPopcorn(true); G.scenes.toast('Popcorn! −' + C.POPCORN_PRICE + ' Münzen'); } }, mesh: counter },
-        { cx: C.FOYER_DOOR1_X, halfW: 80, yMax: 240, reach: 130, text: 'Saal 1: Eisberg-Abenteuer (E)', farText: 'Geh näher an die Tür', go: goHall(0), mesh: d1 },
-        { cx: C.FOYER_DOOR2_X, halfW: 80, yMax: 240, reach: 130, text: 'Saal 2: Robbe rutscht aus (E)', farText: 'Geh näher an die Tür', go: goHall(1), mesh: d2 },
+        { cx: C.FOYER_DOOR1_X, halfW: 80, yMax: 240, reach: 130, text: 'Saal 1: Abenteuer (E)', farText: 'Geh näher an die Tür', go: goHall(1), mesh: d1 },
+        { cx: C.FOYER_DOOR2_X, halfW: 80, yMax: 240, reach: 130, text: 'Saal 2: Komödien (E)', farText: 'Geh näher an die Tür', go: goHall(2), mesh: d2 },
       ];
       F.x = opts.spawn === 'hall1' ? C.FOYER_DOOR1_X : opts.spawn === 'hall2' ? C.FOYER_DOOR2_X : C.FOYER_EXIT_X + 190;
       G.foyerDebug = { setX(x) { F.x = x; } };
@@ -60,63 +61,40 @@ window.G = window.G || {};
     },
   });
 
-  // ---------- the films (drawn live on a canvas, flat colours, thin outlines) ----------
-  const INK = '#5a4636';
-  const oval = (g, x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); g.stroke(); };
-  const title = (g, text, t) => { if (t < 2.6) { g.globalAlpha = Math.min(1, (2.6 - t)); g.fillStyle = 'rgba(16,21,26,.55)'; g.fillRect(0, 100, 480, 70); g.globalAlpha = Math.min(1, (2.6 - t)); g.fillStyle = '#f1e8d3'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '40px "Bebas Neue", Impact, sans-serif'; g.fillText(text, 240, 136); g.globalAlpha = 1; } };
-  const penguin = (g, x, y, s, wave) => G.art.critters.filmPenguin(g, x, y, s, wave);
-  const films = [
-    { name: 'EISBERG-ABENTEUER', draw(g, t) {                  // a penguin sails on an iceberg, a whale jumps
-      const sky = g.createLinearGradient(0, 0, 0, 270); sky.addColorStop(0, '#9cc6dc'); sky.addColorStop(.55, '#dbe8ea'); sky.addColorStop(.56, '#3f7390'); sky.addColorStop(1, '#1f4560'); g.fillStyle = sky; g.fillRect(0, 0, 480, 270);
-      g.fillStyle = '#f7e9b0'; g.beginPath(); g.arc(380, 60, 26, 0, TAU); g.fill();
-      g.fillStyle = '#e9f1f3'; [[60, 120, 70], [200, 130, 50], [420, 125, 60]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse((x - t * 8 + 600) % 600 - 60, y, r, 12, 0, 0, TAU); g.fill(); });
-      const k = (t % 24) / 24, bx = -40 + k * 560, by = 170 + Math.sin(t * 2) * 4;
-      if (t % 24 > 9 && t % 24 < 15) { const u = (t % 24 - 9) / 6, wx = 330, wy = 160 - Math.sin(u * Math.PI) * 110; oval(g, wx, wy, 50, 22, '#46688a', -0.5 + u * 1.2); g.fillStyle = '#46688a'; g.beginPath(); g.moveTo(wx - 40, wy + 20); g.lineTo(wx - 70, wy + 40); g.lineTo(wx - 48, wy + 10); g.fill(); }
-      g.fillStyle = '#f4f9fb'; g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); g.moveTo(bx - 60, by + 20); g.lineTo(bx - 36, by - 20); g.lineTo(bx - 4, by - 6); g.lineTo(bx + 24, by - 30); g.lineTo(bx + 62, by + 20); g.closePath(); g.fill(); g.stroke();
-      penguin(g, bx + 10, by - 52, 1, Math.sin(t * 6) * 4);
-      for (let i = 0; i < 9; i++) { const wx = (i * 64 - t * 40) % 560, wy = 200 + (i % 3) * 22; g.strokeStyle = 'rgba(235,245,250,.7)'; g.lineWidth = 2; g.beginPath(); g.arc(wx, wy + Math.sin(t * 3 + i) * 4, 14, Math.PI, 0); g.stroke(); }
-      title(g, this.name, t % 24);
-    } },
-    { name: 'ROBBE RUTSCHT AUS', draw(g, t) {                  // a seal slips on a fish skin, the polar bear laughs
-      const T = t % 20; g.fillStyle = '#cfe0e8'; g.fillRect(0, 0, 480, 270); g.fillStyle = '#e8f1f3'; g.fillRect(0, 190, 480, 80);
-      g.strokeStyle = 'rgba(108,151,168,.45)'; g.lineWidth = 2; [[40, 215, 120, 223], [200, 235, 300, 228], [340, 212, 440, 220]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
-      const walkU = Math.min(1, T / 6), sx = -60 + walkU * 270, slip = T > 6 && T < 9 ? (T - 6) / 3 : 0, post = T >= 9;
-      G.art.critters.filmBear(g, 395, 132 + Math.abs(Math.sin(T * 5)) * (T > 9 ? 8 : 2), T > 8);          // polar bear (laughs once the seal slips)
-      if (T > 8) { g.fillStyle = '#2f3a40'; g.font = '26px "Bebas Neue", Impact, sans-serif'; g.textAlign = 'center'; g.fillText('HA HA HA!', 395 + Math.sin(T * 8) * 3, 80); }
-      g.fillStyle = '#e6c27a'; g.beginPath(); g.ellipse(210, 232, 22, 6, 0, 0, TAU); g.fill(); g.stroke();                                                                                         // fish skin on the ice
-      const sy = 190 - (slip ? Math.sin(slip * Math.PI) * 90 : 0), rot = slip ? slip * TAU : 0;
-      g.save(); g.translate(post ? 230 : sx, post ? 222 : sy); g.rotate(post ? 0.1 : rot);
-      G.art.critters.filmSeal(g);
-      g.restore();
-      title(g, this.name, T);
-    } },
-  ];
-  G.films = films;
-
   // ---------- hall ----------
-  const H = { x: 0, len: C.HALL_LENGTH, cam: 0, props: [], spots: [], film: 0, cv: null, tex: null, screen: null, n: 0 };
+  const H = { x: 0, len: C.HALL_LENGTH, cam: 0, props: [], spots: [], film: 0, cv: null, tex: null, n: 0, drawn: 0, open: 0, curtains: [] };
+  const PX = 2;                                                       // canvas pixels per film unit
+  function start(n) { H.film = n; H.n = 0; H.drawn = -1; H.open = 0; G.music.film(G.films.list[n].music); }
   G.scenes.register({
-    id: 'saal', theme: G.themes.cinema, hud: true, sub: () => H.film,      // two halls: players only meet in the same one
-    hint: 'Pfeiltasten oder A / D zum Laufen, E an der Tür',
+    id: 'saal', theme: G.themes.cinema, hud: true, sub: () => H.film,      // players only meet when they watch the same film
+    hint: '',                                                         // no hint line: it would cover the film
     enter(ctx, opts) {
-      const { world } = ctx; H.film = opts.film || 0; H.n = 0;
-      H.cv = document.createElement('canvas'); H.cv.width = 480; H.cv.height = 270;
+      const { world } = ctx; start(opts.film || 0); const F = G.films, hall = F.list[H.film].hall;
+      H.cv = document.createElement('canvas'); H.cv.width = F.W * PX; H.cv.height = F.H * PX;
       H.tex = new THREE.CanvasTexture(H.cv); H.tex.colorSpace = THREE.SRGBColorSpace;
-      const frame = mesh(world, 520, 310, A.screenTexture());
-      const film = world.addProp(new THREE.Mesh(new THREE.PlaneGeometry(480, 270), new THREE.MeshBasicMaterial({ map: H.tex, transparent: true, depthTest: false, depthWrite: false })));
-      const door = mesh(world, 150, 240, G.art.inside.doorTexture(true)), cl = mesh(world, 60, 330, A.curtainTexture()), cr = mesh(world, 60, 330, A.curtainTexture());
+      const frame = mesh(world, 520, 342, A.screenTexture());
+      const film = world.addProp(new THREE.Mesh(new THREE.PlaneGeometry(F.W, F.H), new THREE.MeshBasicMaterial({ map: H.tex, transparent: true, depthTest: false, depthWrite: false })));
+      const door = mesh(world, 150, 240, G.art.inside.doorTexture(true)), cl = mesh(world, 60, 356, A.curtainTexture()), cr = mesh(world, 60, 356, A.curtainTexture());
       const seats = [0, 1].map(() => mesh(world, 300, 70, A.seatsTexture()));
-      H.props = [[frame, 650, 285], [film, 650, 285], [cl, 366, 280], [cr, 934, 280], [door, C.HALL_EXIT_X, 107], [seats[0], 495, 10], [seats[1], 805, 10]];
-      H.spots = [{ sickOk: true, cx: C.HALL_EXIT_X, halfW: 80, yMax: 240, reach: 130, text: 'Zurück ins Foyer (E)', farText: 'Geh näher an die Tür', go: ctx => { G.scenes.prompt(''); ctx.transition('foyer', { spawn: H.film ? 'hall2' : 'hall1' }); }, mesh: door }];
+      H.curtains = [cl, cr];
+      H.props = [[frame, 650, 266], [film, 650, 266], [cl, 366, 266], [cr, 934, 266], [door, C.HALL_EXIT_X, 107], [seats[0], 495, 10], [seats[1], 805, 10]];
+      H.spots = [{ sickOk: true, cx: C.HALL_EXIT_X, halfW: 80, yMax: 240, reach: 130, text: 'Zurück ins Foyer (E)', farText: 'Geh näher an die Tür', go: ctx => { G.scenes.prompt(''); ctx.transition('foyer', { spawn: 'hall' + hall }); }, mesh: door },
+        { sickOk: true, cx: 650, halfW: 300, yMax: 50, reach: 300, noPulse: true, text: 'Anderen Film wählen (E)', farText: 'Geh näher zu den Sitzen', go: () => G.filmChoice.open(hall, start) }];
       H.x = C.HALL_EXIT_X + 190;
-      G.hallDebug = { setX(x) { H.x = x; }, film: () => H.film, t: () => H.n };
+      G.hallDebug = { setX(x) { H.x = x; }, film: () => H.film, t: () => H.n, seek(t) { H.n = t; H.drawn = -1; } };
     },
-    exit({ world }) { G.scenes.prompt(''); H.props.forEach(([m]) => { world.removeProp(m); m.material.dispose(); }); H.tex && H.tex.dispose(); H.props = []; H.spots = []; },
+    exit({ world }) { G.scenes.prompt(''); G.music.filmEnd(); H.props.forEach(([m]) => { world.removeProp(m); m.material.dispose(); }); H.tex && H.tex.dispose(); H.props = []; H.spots = []; H.curtains = []; },
     pointer(sx, sy, ctx) { return tapSpot(H.spots, sx, sy, ctx, H.cam, 'saal', H.x); },
     update(dt, ctx) {
       const camX = walk(dt, ctx, H), gy = ctx.world.groundY;
       H.props.forEach(([m, x, dy]) => m.position.set(x - camX, gy + dy, 0));
-      H.n += dt * C.FILM_SPEED; const g = H.cv.getContext('2d'); g.clearRect(0, 0, 480, 270); g.save(); g.lineJoin = 'round'; films[H.film].draw(g, H.n); g.restore(); H.tex.needsUpdate = true;
+const f = G.films.list[H.film], was = H.n; H.n += dt * C.FILM_SPEED;
+      G.films.sounds(H.film, was, H.n).forEach(G.music.fx);
+      if (H.n > f.length) { H.n = 0; H.drawn = -1; }                                  // the film starts again
+      if (H.drawn < 0 || H.n - H.drawn > 1 / 40) { H.drawn = H.n; const g = H.cv.getContext('2d'); g.setTransform(PX, 0, 0, PX, 0, 0); G.films.draw(g, H.film, H.n); H.tex.needsUpdate = true; }
+      // the curtains open at the start of the film and close after "Ende"
+      H.open = Math.min(1, H.n / 1.6, Math.max(0, (f.length - H.n) / 1.4)); const u = 1 - H.open * H.open * (3 - 2 * H.open), w = 60 + u * 226;
+      H.curtains.forEach((m, i) => { m.scale.x = w / 60; m.position.x = (i ? 964 - w / 2 : 336 + w / 2) - camX; });
       useSpots(ctx, H.spots, H.x);
     },
   });

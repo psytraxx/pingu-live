@@ -38,7 +38,7 @@ window.G = window.G || {};
       const again = !!st.id;
       if (!again) { const ids = Object.keys(PLACES).filter(k => k !== st.last); st.id = ids[Math.floor(Math.random() * ids.length)]; save(); }
       text = PLACES[st.id].t; btn = 'Schatz suchen';
-      info = again ? 'Am richtigen Ort leuchtet es ein wenig. Spring dort 2-mal hintereinander!' : 'Am richtigen Ort leuchtet es ein wenig. Spring dort 2-mal hintereinander, dann sind alle deine Herzen voll! Das Rätsel steht auch im Rucksack.';
+      info = again ? 'Am richtigen Ort leuchtet es ein wenig.' : 'Am richtigen Ort leuchtet es ein wenig. Das Rätsel steht auch im Rucksack.';
     }
     face = face || bearTex().image.toDataURL();
     $('treasureBear').src = face; $('treasureText').textContent = text; $('treasureInfo').textContent = info; $('treasureClose').textContent = btn;
@@ -68,7 +68,7 @@ window.G = window.G || {};
   function countJumps(dt) {                                     // two jumps in a row on the glow; the treasure comes when the penguin lands again
     const h = G.debug.hero.state, off = h.vy > 600 && here.vy <= 600; here.vy = h.vy; here.since += dt;
     if (!live() || Math.abs(heroX() - PLACES[here.at].x) > NEAR) { here.n = 0; return; }
-    if (off) { here.n = here.since < GAP ? here.n + 1 : 1; here.since = 0; if (here.n === 1 && !G.state.sick) G.scenes.toast('Noch einmal!', 900); }
+    if (off) { here.n = here.since < GAP ? here.n + 1 : 1; here.since = 0; }
     if (h.grounded && here.n >= 2) { here.n = 0; if (G.state.sick) G.scenes.toast('Du bist krank: erst zum Arzt in der Stadt'); else found(); }
     else if (h.grounded && here.since > GAP) here.n = 0;
   }

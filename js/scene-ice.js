@@ -300,7 +300,7 @@ window.G = window.G || {};
         T.n = T.press || G.input.jumpHeld ? T.n + 1 : 0; T.press = false;
         if (T.n >= C.TRAMP_V.length && G.state.sick) { T.n = C.TRAMP_V.length - 1; G.scenes.toast('Du bist krank: erst zum Arzt'); }
         st.grounded = false; st.coyote = st.jumpBuf = 0; st.squash = -0.25;
-        if (T.n >= C.TRAMP_V.length) flyUp(world); else { st.vy = C.TRAMP_V[T.n]; if (T.n) G.scenes.toast(T.n === 1 ? 'Höher!' : 'Noch höher!', 900); }
+        if (T.n >= C.TRAMP_V.length) flyUp(world); else st.vy = C.TRAMP_V[T.n];
       } else if (st.grounded) { T.n = 0; T.press = false; }
       const high = floor + st.y * SC;                           // high up the camera goes along
       T.camY += (Math.max(0, high - (T.fly >= 0 ? 130 : 290)) - T.camY) * Math.min(1, dt * (T.fly >= 0 ? 9 + 14 * Math.min(1, T.fly) : 9)); if (T.camY < 0.5) T.camY = 0; world.setCamY(T.camY);
@@ -330,7 +330,7 @@ window.G = window.G || {};
       });
       // the nearest hotspot: prompt, pulse and keyboard use (E)
       const act = sliding || T.fly >= 0 ? null : G.hotspots.active(spots, heroX);
-      G.scenes.prompt((act && G.scenes.label(act)) || (T.fly < 0 && trampTop(heroX) >= 0 ? 'Pfeil nach oben halten: immer höher!' : ''));
+      G.scenes.prompt((act && G.scenes.label(act)) || '');
       spots.forEach(sp => !sp.noPulse && sp.mesh.scale.setScalar(sp === act ? 1 + Math.sin(performance.now() / 220) * 0.04 : 1));
       if (G.input.consumeUse() && act) act.go(ctx);
     },
