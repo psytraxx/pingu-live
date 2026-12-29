@@ -129,7 +129,7 @@ window.G = window.G || {};
       const shop = ms(340, 170, G.art.airport.counterTexture(), T.shop, 80);
       const gate = ms(150, 240, G.art.cinema.doorTexture('FLUGSTEIG'), T.gate, 107);
       spots = [
-        { sickOk: true, cx: T.exit, halfW: 80, yMax: 240, reach: 130, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('airport', { spawn: 'terminal' }); }, mesh: door },
+        { sickOk: true, cx: T.exit, halfW: 80, yMax: 240, reach: 130, text: 'Nach draussen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('airport', { spawn: 'terminal' }); }, mesh: door },
         { cx: T.desk, halfW: 130, yMax: 190, reach: 170, noPulse: true, text: () => G.state.items.ticket > 0 ? 'Du hast ein Ticket' : 'Ticket in die Südsee: ' + C.TICKET_PRICE + ' Münzen (E)', farText: 'Geh näher zum Schalter', go: () => { if (G.state.items.ticket > 0) G.scenes.toast('Du hast schon ein Ticket: ab zum Flugsteig!'); else if (G.state.coins < C.TICKET_PRICE) G.scenes.toast('Ein Ticket in die Südsee kostet ' + C.TICKET_PRICE + ' Münzen'); else if (G.state.buyTicket()) G.scenes.toast('Ticket gekauft! −' + C.TICKET_PRICE + ' Münzen'); }, mesh: desk },
         { cx: T.shop, halfW: 170, yMax: 200, reach: 200, noPulse: true, text: 'Flughafen-Laden (E)', farText: 'Geh näher zum Laden', go: () => G.goods.open(), mesh: shop },
         { cx: T.gate, halfW: 80, yMax: 240, reach: 130, text: () => G.state.items.ticket > 0 ? 'Einsteigen in die Südsee (E)' : 'Flugsteig: Ticket nötig', farText: 'Geh näher an die Tür', go: c => { if (!G.state.useTicket()) { G.scenes.toast('Du brauchst ein Ticket: kaufe es am Schalter'); return; } G.scenes.prompt(''); G.scenes.toast('Gute Reise!'); c.transition('flight', { to: 'beach' }); }, mesh: gate },
@@ -182,7 +182,7 @@ window.G = window.G || {};
       add(140, 140, G.art.airport.walrusTexture(), PS.shop, 122);                                     // the walrus stands behind the counter
       const counter = add(340, 170, G.art.airport.petCounterTexture(), PS.shop, 80);
       spots = [{ cx: PS.shop, halfW: 170, yMax: 200, reach: 200, noPulse: true, text: 'Haustierladen: Eier & Häuser (E)', farText: 'Geh näher zur Theke', go: () => G.pets.open(), mesh: counter },
-        { sickOk: true, cx: PS.exit, halfW: 80, yMax: 240, reach: 130, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('city', { spawn: 'petshop' }); }, mesh: m }];
+        { sickOk: true, cx: PS.exit, halfW: 80, yMax: 240, reach: 130, text: 'Nach draussen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('city', { spawn: 'petshop' }); }, mesh: m }];
       heroX = PS.exit + 190;
     },
     exit({ world }) { G.scenes.prompt(''); items.forEach(i => world.removeProp(i.m)); items = []; spots = []; },

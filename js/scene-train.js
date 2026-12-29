@@ -71,11 +71,11 @@ window.G = window.G || {};
     G.scenes.toast('Angekommen: ' + WORLDS[R.to]); ctx.transition(R.to, { spawn: 'station' });
   }
   G.scenes.register({
-    id: 'trainride', theme: G.themes.cabin, hud: true,
+    id: 'trainride', theme: G.themes.wagon, hud: true,
     hint: 'Gute Fahrt! E, Leertaste oder Tippen: Fahrt überspringen',
     enter(ctx, opts) {
       const { world } = ctx; R.to = opts && opts.to || 'city'; R.t = 0; R.done = false; R.shown = -1; R.items = [];
-      for (let i = 0; i < 5; i++) { const m = mesh(world, 110, 150, G.art.airport.seatTexture()); R.items.push({ m, x: 200 + i * 200, y: 70 }); }
+      for (let i = 0; i < 5; i++) { const m = mesh(world, 170, 140, G.art.wagon.benchTexture()); R.items.push({ m, x: 200 + i * 200, y: 66 }); }
       R.x = 120; R.pick = !!(opts && opts.pick); R.from = R.pick ? opts.pick : null; R.frames = [];
       if (R.pick) { R.to = opts.pick; DEST.forEach((k, i) => { const m = mesh(world, 130, 110, frameTex(k, R.from)); R.items.push({ m, x: 170 + i * 200, y: 205 }); R.frames.push({ k, x: 170 + i * 200 }); }); }
     },

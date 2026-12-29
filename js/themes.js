@@ -76,6 +76,18 @@ window.G = window.G || {};
       ],
       front: { name: 'front', h: 8, bottom: 0, speed: 1, draw: G.art.airport.none },
     },
+    wagon: {     // inside the old train
+      id: 'wagon', clear: '#6a4f3c',
+      sky: G.art.wagon.ceiling, sun: { w: 8, h: 8, draw: G.art.airport.none, pos: (vw, vh) => [vw * 0.7, vh * 0.7] },
+      layers: [
+        { name: 'clouds',    h: 300, bottom: 300, speed: 0.5, drift: 260, draw: G.art.wagon.outside },
+        { name: 'mountains', h: 540, bottom: 100, speed: 0.55, draw: G.art.wagon.wall },
+        { name: 'hills',     h: 8,   bottom: 100, speed: 0, draw: G.art.airport.none },
+        { name: 'trees',     h: 8,   bottom: 100, speed: 0, draw: G.art.airport.none },
+        { name: 'ground',    h: 120, bottom: 0,   speed: 1.0, draw: G.art.wagon.floor },
+      ],
+      front: { name: 'front', h: 8, bottom: 0, speed: 1, draw: G.art.airport.none },
+    },
     room: {      // a plain quiet room (pet shop inside)
       id: 'room', clear: '#b9d6d0',
       sky: G.art.airport.sky, sun: { w: 1100, h: 700, draw: G.art.airport.glow, pos: (vw, vh) => [0, vh * 0.55] },

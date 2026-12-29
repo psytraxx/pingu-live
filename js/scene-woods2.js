@@ -19,7 +19,7 @@ window.G = window.G || {};
       ms(400, 400, FX.skyWindowTexture(), 1000, 340);
       O.anim.push(t => { win.material.opacity = 0.85 + Math.sin(t * 2.2) * 0.15; });
       O.spots = [
-        { sickOk: true, cx: 120, halfW: 95, yMax: 230, reach: 140, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('forest', { spawn: 'obs' }); }, mesh: door },
+        { sickOk: true, cx: 120, halfW: 95, yMax: 230, reach: 140, text: 'Nach draussen (E)', farText: 'Geh näher an die Tür', go: c => { G.scenes.prompt(''); c.transition('forest', { spawn: 'obs' }); }, mesh: door },
         { cx: 560, halfW: 100, yMax: 260, reach: 170, noPulse: true, text: 'Durchs Fernrohr schauen (E)', farText: 'Geh näher ans Fernrohr', go: () => { G.scenes.toast(FACTS[O.fact++ % FACTS.length]); }, mesh: scope },
       ];
       O.x = 300;

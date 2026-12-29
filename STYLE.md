@@ -11,6 +11,7 @@ Audience: kids around 12 — not babyish, not neon. Soft and cute for the hero, 
 - **Texture:** every texture made with `makeTexture()` automatically gets chalk/paper grain (`grain()`), and the page has a paper overlay + vignette in `css/style.css`. Never draw textures by other means.
 - **Setting:** Antarctica — ice, snow, icebergs, glaciers, cold light. No pine trees.
 - **UI:** dark translucent panels `rgba(24,36,42,.72)`, gold `#e8b66d` accents/borders (2 px), cream text `#f1e8d3`, Bebas Neue for title/buttons, Baloo 2 for small text. All German.
+- **Spelling:** Swiss German, always `ss`, never the sharp s.
 
 ## Palette (also in code as `G.art.PALETTE`)
 | Use | Hex |
@@ -218,3 +219,6 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 - Neue Szenen: `world.setCamera` wie gewohnt benutzen und den Ort in `PLACES` (`mate.js`) eintragen. Teilt sich eine Szene in getrennte Räume, gibt `sub()` die Nummer zurück.
 - Neue gemeinsame Aktionen: `G.net.send({ k: '…' })` und `G.net.on('data', …)`; empfangene Werte immer prüfen und nur als Text anzeigen.
 - In der Claude-Vorschau ist WebRTC gesperrt: Zu zweit geht nur auf einer echten Webseite (z. B. Cloudflare Pages).
+
+## Alter Zug
+- Innen im Zug (Theme `wagon`, `js/art-wagon.js`): altmodisch mit Holzvertäfelung, Bogenfenstern mit Messingrahmen und roten Vorhängen, Lampen, Dielenboden und breiten hellen Holzbänken mit roten Polstern; draussen ziehen Schneehügel und Telegrafenmasten vorbei. Das Flugzeug bleibt modern.

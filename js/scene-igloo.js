@@ -93,7 +93,7 @@ window.G = window.G || {};
     props.push({ x: C.INSIDE_BENCH_X, y: 47, m: mesh(world, 170, 110, A.benchTexture()) });
     const door = props[1].m, bench = props[2].m;
     spots = [
-      { sickOk: true, cx: C.INSIDE_DOOR_X, halfW: 95, yMax: 230, reach: 140, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: goOut, mesh: door },
+      { sickOk: true, cx: C.INSIDE_DOOR_X, halfW: 95, yMax: 230, reach: 140, text: 'Nach draussen (E)', farText: 'Geh näher an die Tür', go: goOut, mesh: door },
       { cx: C.INSIDE_BENCH_X, halfW: 90, yMax: 120, reach: 130, noPulse: true, text: () => G.state.wood >= 3 ? 'Möbel bauen (E)' : 'Werkbank (E)', farText: 'Geh näher an die Werkbank', go: () => G.state.sick ? G.scenes.toast('Du bist krank: erst zum Arzt') : G.iglu.open(), mesh: bench },
     ];
     chest = null; balls = []; furnish(world); syncBalls(world);

@@ -4,10 +4,10 @@ window.G = window.G || {};
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   const mix = (a, b, t) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   const COMMON = [['Rosa', '#f2b8c6'], ['Minze', '#b8e3cf'], ['Himmelblau', '#b7d6f0'], ['Butter', '#f5e3a0'], ['Flieder', '#d3c3ec'], ['Pfirsich', '#f6c9a8'], ['Koralle', '#ee9a8c'], ['Grün', '#9fd08e'],
-    ['Türkis', '#8fd3d6'], ['Grau', '#c3c9cf'], ['Weiß', '#f6f9fa'], ['Dunkelblau', '#5b7fa8'], ['Braun', '#a98466'], ['Schwarz', '#4a4f58'], ['Gold', '#e3b95c'], ['Lila', '#a98ad0']];
+    ['Türkis', '#8fd3d6'], ['Grau', '#c3c9cf'], ['Weiss', '#f6f9fa'], ['Dunkelblau', '#5b7fa8'], ['Braun', '#a98466'], ['Schwarz', '#4a4f58'], ['Gold', '#e3b95c'], ['Lila', '#a98ad0']];
   const P = G.art.PALETTE;
   const PARTS = {                                                  // [label, original colour]
-    outer: ['Iglu außen', ['Schnee', '#dce8ee']], door: ['Türlicht', ['Warm', '#f2c27a']], wall: ['Wand innen', ['Eisblau', '#78abd0']], floor: ['Boden', ['Eisblau', '#b4d0e4']],
+    outer: ['Iglu aussen', ['Schnee', '#dce8ee']], door: ['Türlicht', ['Warm', '#f2c27a']], wall: ['Wand innen', ['Eisblau', '#78abd0']], floor: ['Boden', ['Eisblau', '#b4d0e4']],
     rug: ['Teppich', ['Rot', '#c9776b']], wood: ['Möbelholz', ['Holz', P.wood]], fabric: ['Stoff', ['Rot', P.houseRed]],
   };
   const list = part => [PARTS[part][1]].concat(COMMON);

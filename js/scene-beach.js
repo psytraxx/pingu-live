@@ -24,7 +24,7 @@ window.G = window.G || {};
       shells = [];                                            // (shells were removed from the game)
       const wave = () => { G.scenes.toast('Der Krebs winkt dir zu'); nod = 1; };
       const milk = () => { if (G.state.hearts >= 5) { G.scenes.toast('Du bist satt: alle Herzen sind voll'); return; } if (G.state.coins < MILK_PRICE) { G.scenes.toast('Kokosmilch kostet ' + MILK_PRICE + ' Münzen'); return; } G.state.add('coins', -MILK_PRICE); G.state.eat(); G.scenes.toast('Kokosmilch getrunken: +1 Herz'); };
-      spots = [{ cx: X.crab, halfW: 70, yMax: 90, reach: 150, text: 'Krebs begrüßen (E)', farText: 'Geh näher zum Krebs', go: wave, mesh: crab },
+      spots = [{ cx: X.crab, halfW: 70, yMax: 90, reach: 150, text: 'Krebs begrüssen (E)', farText: 'Geh näher zum Krebs', go: wave, mesh: crab },
         { cx: 1350, halfW: 160, yMax: 230, reach: 200, noPulse: true, text: 'Kokosmilch kaufen: ' + MILK_PRICE + ' Münzen (E)', farText: 'Geh näher zur Strandbar', go: milk, mesh: bar },
         { sickOk: true, cx: X.back, halfW: 90, reach: 200, text: 'Zurück zum Flughafen: Rückflug (E)', farText: 'Geh näher ans Schild', go: c => { G.scenes.prompt(''); c.transition('flight', { to: 'terminal' }); }, mesh: sign }];
       // beach party: dance floor, DJ parrot, speakers, a string of bulbs, two crab guests

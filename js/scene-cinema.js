@@ -40,7 +40,7 @@ window.G = window.G || {};
       F.props = [[door, C.FOYER_EXIT_X, 107], [d1, C.FOYER_DOOR1_X, 107], [d2, C.FOYER_DOOR2_X, 107], [counter, C.FOYER_POPCORN_X, 87]];
       const goHall = n => ctx => { G.scenes.prompt(''); ctx.transition('saal', { film: n }); };
       F.spots = [
-        { sickOk: true, cx: C.FOYER_EXIT_X, halfW: 80, yMax: 240, reach: 130, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: ctx => { G.scenes.prompt(''); ctx.transition('city', { spawn: 'cinema' }); }, mesh: door },
+        { sickOk: true, cx: C.FOYER_EXIT_X, halfW: 80, yMax: 240, reach: 130, text: 'Nach draussen (E)', farText: 'Geh näher an die Tür', go: ctx => { G.scenes.prompt(''); ctx.transition('city', { spawn: 'cinema' }); }, mesh: door },
         { cx: C.FOYER_POPCORN_X, halfW: 130, yMax: 190, reach: 170, noPulse: true, text: () => G.state.popcorn ? 'Du hast schon Popcorn' : 'Popcorn kaufen: ' + C.POPCORN_PRICE + ' Münzen (E)', farText: 'Geh näher zum Popcorn-Stand', go: () => {
           if (G.state.popcorn) G.scenes.toast('Du hast schon Popcorn');
           else if (G.state.coins < C.POPCORN_PRICE) G.scenes.toast('Zu wenig Münzen');
