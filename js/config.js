@@ -51,7 +51,7 @@ G.CONFIG = {
   EGG_PRICE: 50, HOME_PRICE: 5,   // pet shop: an egg (hatches after 5 feedings), a mini house for one animal
   PETSHOP_X: 3490,           // the pet shop (empty inside for now), between the restaurant and the airport sign         // length of the polar town
   FOREST_X: 3860,            // the "Wald" signpost in the town (left of the airport sign)
-  FOREST_LENGTH: 3800, STATION_X: { ice: 340, city: 790, forest: 700, airport: 600, woodmtn: 1850 }, POND_X: 2000, POND_HW: 250, OBS_X: 2780, WOODMTN_X: 3150, WOODMTN_LENGTH: 2300, OBS_LENGTH: 1100,       // the northern forest (outing spot)
+  FOREST_LENGTH: 3800, STATION_X: { ice: 340, city: 790, forest: 700, airport: 600, woodmtn: 1850, magic: 420 }, POND_X: 2000, POND_HW: 250, OBS_X: 2780, WOODMTN_X: 3150, WOODMTN_LENGTH: 2300, OBS_LENGTH: 1100,       // the northern forest (outing spot)
   AIRPORT_X: 4040,           // the "Flugplatz" signpost in the town (right end)
   AIRPORT_LENGTH: 2200,
   DAY_SECONDS: 600, NIGHT_SECONDS: 300,   // day and night outdoors (daynight.js), seconds of play time
@@ -72,5 +72,9 @@ G.CONFIG = {
   MOONSTONE_MINUTES: 10,     // on the moon: never more than one moonstone, the next one appears this long after the last one was picked up (real time)
   TREASURE_BEAR_X: 697, TREASURE_PAUSE_SECONDS: 600,   // the polar bear with the riddle (between the train and the iceberg); pause after a treasure was found
   DEER_X: 852, OWL_X: 1002, PHOTO_COINS: 10, PARCEL_COINS: 10,   // photo hunt and parcel post (quests.js): the two animals between the polar bear and the iceberg, coins per job
+  // the magic school (scene-magic.js): places outside, places in the hall, how high the broom flies
+  MAGIC_LENGTH: 3300, MAGIC_BARREL_X: 960, MAGIC_CRYSTAL_X: 1165, CASTLE_X: 1760, BROOM_X: 2430, MAGIC_BALLS_X: 2860, FLY_TOP: 880, FLY_CAM: 680,
+  HALL2_LENGTH: 1950, HALL2: { door: 130, hat: 450, books: 790, shop: 1180, brew: 1620 },
+  POTION_SECONDS: 120, FLITZ_COINS: 5, FLITZ_PAUSE: 12,   // how long a potion works (play time); coins for catching the winged ball, seconds until it is back
   WELCOME_SPEED: 90,         // gentle scroll on the welcome screen (loops)
 };

@@ -148,6 +148,30 @@ window.G = window.G || {};
       ],
       front: { name: 'front', h: 90, bottom: 0, speed: 1.55, draw: G.art.moon.front },
     },
+    magic: {     // the magic school: a violet evening over the snow (never day or night)
+      id: 'magic', clear: '#a58fae', skyW: 900,
+      sky: G.art.magic.sky, sun: { w: 420, h: 420, draw: G.art.magic.moon, pos: (vw, vh) => [-vw * 0.3, vh * 0.66] },
+      layers: [
+        { name: 'clouds',    h: 300, speed: 0.06, drift: 6, top: true, draw: G.art.magic.clouds },
+        { name: 'mountains', h: 400, bottom: 100, speed: 0.15, draw: G.art.magic.mountains },
+        { name: 'hills',     h: 300, bottom: 100, speed: 0.32, draw: G.art.magic.hills },
+        { name: 'trees',     h: 560, bottom: -134, speed: 0.62, draw: G.art.magic.trees },
+        { name: 'ground',    h: 120, bottom: 0,   speed: 1.0,  draw: L.ground },
+      ],
+      front: { name: 'front', h: 90, bottom: 0, speed: 1.55, draw: L.front },
+    },
+    school: {    // the hall of the castle
+      id: 'school', clear: '#4f6078',
+      sky: G.art.magic.hallSky, sun: { w: 8, h: 8, draw: G.art.magic.none, pos: () => [0, 0] },
+      layers: [
+        { name: 'clouds',    h: 8,   speed: 0, top: true, topGap: 0, draw: G.art.magic.none },
+        { name: 'mountains', h: 540, bottom: 100, speed: 1, draw: G.art.magic.hallWall },
+        { name: 'hills',     h: 8,   bottom: 100, speed: 0, draw: G.art.magic.none },
+        { name: 'trees',     h: 8,   bottom: 100, speed: 0, draw: G.art.magic.none },
+        { name: 'ground',    h: 120, bottom: 0,   speed: 1.0, draw: G.art.magic.hallFloor },
+      ],
+      front: { name: 'front', h: 8, bottom: 0, speed: 1, draw: G.art.magic.none },
+    },
     beach: {     // the South Sea: warm sky, turquoise water, palms and sand
       id: 'beach', clear: '#a6cfd8',
       sky: G.art.beach.sky, sun: { w: 520, h: 520, draw: G.art.beach.sun, pos: (vw, vh) => [vw / 2 + 120, vh * 0.66] },

@@ -4,8 +4,8 @@
 window.G = window.G || {};
 (function (G) {
   const PLACES = { ice: 'Eiswelt', sea: 'Meer', city: 'Stadt', igloo: 'Haus', seahouse: 'Unterwasserhaus', foyer: 'Kino', saal: 'Kino', airport: 'Flugplatz', terminal: 'Flughafen', flight: 'Flugzeug', petshop: 'Haustierladen',
-    beach: 'Südsee', forest: 'Wald', observatory: 'Sternwarte', woodmtn: 'Waldberg', trainride: 'Zug', moon: 'Mond', welcome: 'Startbild' };
-  const CLOTHES = ['hat', 'scarf', 'boots', 'pack1', 'pack2', 'case1', 'case2'];
+    beach: 'Südsee', forest: 'Wald', observatory: 'Sternwarte', woodmtn: 'Waldberg', trainride: 'Zug', moon: 'Mond', magic: 'Zauberschule', school: 'Schloss', welcome: 'Startbild' };
+  const CLOTHES = ['hat', 'scarf', 'boots', 'pack1', 'pack2', 'case1', 'case2', 'wand', 'tuch1', 'tuch2', 'tuch3', 'tuch4'];
   const SEND_MS = 66, DELAY = 130, AWAY_MS = 60000;
   const $ = id => document.getElementById(id), tag = $('mateTag'), chip = $('duoBtn'), chipText = $('duoText');
   const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
@@ -18,27 +18,27 @@ window.G = window.G || {};
     // ---------- sending ----------
     const room = () => { const c = G.scenes.current; return c ? { s: c.id, b: c.sub ? c.sub() : 0 } : { s: 'welcome', b: 0 }; };
     function sendLook() {
-      const m = { k: 'look', n: G.state.name, g: G.state.gender, w: CLOTHES.filter(k => G.state.wears(k)), s: !!G.state.sick, p: !!G.state.popcorn }, j = JSON.stringify(m);
+      const m = { k: 'look', n: G.state.name, g: G.state.gender, w: CLOTHES.filter(k => G.state.wears(k)), s: !!G.state.sick, p: !!G.state.popcorn, e: G.magic.effect }, j = JSON.stringify(m);
       if (j !== sentLook) { sentLook = j; G.net.send(m); }
     }
     function sendPose(now) {
       if (now - sentAt < SEND_MS) return; sentAt = now;
       const st = hero.state, r = room(), rd = v => Math.round(v * 100) / 100;
       G.net.send({ k: 'p', t: Math.round(now), s: r.s, b: r.b, x: rd(hero.rig.position.x * SC + world.camX), y: rd(hero.rig.position.y * SC), r: rd(hero.rig.rotation.z), f: hero.rig.scale.x >= 0 ? 1 : -1,
-        m: r.s === 'sea' ? 1 : st.slide != null ? 2 : 0, a: st.grounded ? 0 : 1, v: Math.round(st.vy), d: st.dance ? 1 : 0, z: G.paused ? 1 : 0, gr: Math.round(st.ground || 0), hy: Math.round(st.y) });
+        m: r.s === 'sea' ? 1 : r.s === 'magic' && G.magic.flying ? 3 : st.slide != null ? 2 : 0, a: st.grounded ? 0 : 1, v: Math.round(st.vy), d: st.dance ? 1 : 0, z: G.paused ? 1 : 0, gr: Math.round(st.ground || 0), hy: Math.round(st.y) });
     }
     G.state.on(() => { if (G.net.status === 'on') sendLook(); });
 
     // ---------- receiving ----------
     function takeLook(d) {
       const first = !look;
-      look = { name: String(d.n || '').trim().slice(0, 12) || 'Pinguin', gender: d.g === 'girl' ? 'girl' : 'boy', wear: CLOTHES.filter(k => Array.isArray(d.w) && d.w.includes(k)), sick: !!d.s, pop: !!d.p };
+      look = { name: String(d.n || '').trim().slice(0, 12) || 'Pinguin', gender: d.g === 'girl' ? 'girl' : 'boy', wear: CLOTHES.filter(k => Array.isArray(d.w) && d.w.includes(k)), sick: !!d.s, pop: !!d.p, effect: ['big', 'small', 'rainbow'].includes(d.e) ? d.e : '' };
       G.mateName = look.name; tag.textContent = look.name; if (h) dress();
       if (first) { G.scenes.toast(look.name + ' ist da!'); G.duo && G.duo.arrived(); }
     }
     function takePose(d, now) {
       if (!Object.prototype.hasOwnProperty.call(PLACES, d.s)) return;
-      const p = { t: num(d.t, 0, 1e13), x: num(d.x, -2000, 20000), y: num(d.y, -500, 5000), r: num(d.r, -7, 7), f: d.f < 0 ? -1 : 1, m: num(d.m, 0, 2) | 0, a: !!d.a, v: num(d.v, -5000, 5000), d: !!d.d, gr: num(d.gr, -500, 1000), hy: num(d.hy, -2000, 3000) }, key = d.s + '/' + (num(d.b, 0, 99) | 0);
+      const p = { t: num(d.t, 0, 1e13), x: num(d.x, -2000, 20000), y: num(d.y, -500, 5000), r: num(d.r, -7, 7), f: d.f < 0 ? -1 : 1, m: num(d.m, 0, 3) | 0, a: !!d.a, v: num(d.v, -5000, 5000), d: !!d.d, gr: num(d.gr, -500, 1000), hy: num(d.hy, -2000, 3000) }, key = d.s + '/' + (num(d.b, 0, 99) | 0);
       paused = !!d.z;
       if (!place || place.key !== key) { place = { id: d.s, key }; buf = []; }          // they went somewhere else: no gliding from the old spot
       const o = now - p.t; clockOff = clockOff === null || o < clockOff ? o : clockOff + (o - clockOff) * 0.01;   // the two clocks differ: take the fastest message as the reference
@@ -55,7 +55,7 @@ window.G = window.G || {};
     });
 
     // ---------- drawing ----------
-    function dress() { h.dress(k => look.wear.includes(k), look.gender, look.sick, look.pop); }
+    function dress() { h.dress(k => look.wear.includes(k), look.gender, look.sick, look.pop); h.setRainbow(look.effect === 'rainbow'); }
     function build() {                                    // the same puppet as the own penguin, drawn just behind it (and behind the chicks)
       g = new THREE.Group(); world.heroSlot.add(g);
       h = G.Hero(g, { look: true, base: world.heroSlot.renderOrder - 0.45, zs: 0.004 }); dress();
@@ -69,9 +69,11 @@ window.G = window.G || {};
     }
     function draw(dt, now) {
       let p = sample(now - clockOff - DELAY); if (away) p = { ...p, a: false, d: false };          // nothing new arrives: stand still where they were
+      h.state.size += (G.magic.sizeOf(look.effect) - h.state.size) * Math.min(1, dt * 3);
       const st = h.state, v = (p.x - px) / Math.max(dt, 1e-3); px = p.x;
       const moving = Math.abs(v) > 25 && Math.abs(v) < 4000;
       if (p.m === 1) { h.setSlide(null); h.updateSwim(dt, v, 0, 0, 0); }
+      else if (p.m === 3) { st.face = p.f; h.updateFly(dt, v, 0, 0, 0); }
       else if (p.m === 2) { h.setSlide(0.5); h.update(dt, 0.04, false, 0); }
       else {
         h.setSlide(null); h.setDance(p.d); st.face = p.f;

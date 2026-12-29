@@ -392,3 +392,18 @@ body.padStrip #prompt { bottom: 122px; }
 #rocketRow .chip { position: static; display: flex; align-items: center; gap: 5px; padding: 3px 13px 3px 9px !important; pointer-events: auto; touch-action: manipulation; } #rocketRow img { height: 36px; }
 #shop .panel { touch-action: pan-y; }
 @media (max-height: 420px) and (min-width: 600px) { #shop .panel { width: min(740px, 100%); padding: 8px 14px 10px; } #shop .panel h2 { font-size: 28px; margin: 0; } #shop .panel p { margin-top: 4px; } #shop .panel .row { margin-top: 8px; gap: 8px; } #shop .panel .row.wrap { flex-wrap: nowrap; } #shop .panel .row.wrap button { flex: 1 1 auto; min-width: 0; padding: 4px; font-size: 19px; } #shop h3 { margin-top: 8px; } #shop .panel .close { min-height: 44px; margin-top: 8px; } #shopRockets img { height: 30px; margin: 0 auto 2px; } #shopRockets button { padding: 5px 4px; } }
+
+/* magic school: talking hat, cauldron, wand button */
+.magicOpts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .magicOpts:empty { display: none; }
+.magicOpts button { font-size: 21px; padding: 6px 8px; letter-spacing: .05em; }
+.magicOpts.four { grid-template-columns: repeat(4, 1fr); } .magicOpts.four button { padding: 6px 2px; font-size: 16px; letter-spacing: .02em; min-width: 0; } .magicOpts img { display: block; height: 52px; margin: 0 auto 2px; }
+.magicOpts button.on { background: rgba(232,182,109,.5); }
+.riddleRow #hatText { margin: 0; text-align: left; font-size: 20px; line-height: 1.3; } #hat .riddleRow img { width: 118px; }
+#brewBook { margin-top: 12px; padding: 8px 12px; border: 2px solid rgba(232,182,109,.6); border-radius: 12px; font: 800 16px/1.45 "Baloo 2", sans-serif; text-align: left; } #brewBook b { color: #e8b66d; }
+#brew .panel > button { width: 100%; margin-top: 10px; } #brew [hidden], #spellRow[hidden] { display: none; }
+#brewDrink { background: rgba(143,134,168,.6) !important; }
+#spellBtn { position: static; display: flex; align-items: center; gap: 8px; pointer-events: auto; font-weight: 700; touch-action: manipulation; } #spellBtn svg { width: 22px; height: 22px; fill: #e8b66d; } #spellBtn .stick { stroke: #c9a27a; stroke-width: 3; stroke-linecap: round; }
+@media (max-width: 480px) { .magicOpts.four { grid-template-columns: 1fr 1fr; } #hat .riddleRow img { width: 84px; } .riddleRow #hatText { font-size: 18px; } }
+@media (max-height: 420px) { #hat .panel, #brew .panel { padding: 8px 14px 10px; width: min(640px, 100%); } #hat .panel h2, #brew .panel h2 { font-size: 28px; margin: 0; } #hat .riddleRow img { width: 76px; } .riddleRow #hatText { font-size: 17px; } .magicOpts { margin-top: 6px; } .magicOpts button, #brew .panel > button, #hat .panel > button { min-height: 42px; margin-top: 0; } .magicOpts img { height: 34px; } #brew .panel p { margin-top: 2px; } #brewBook { margin-top: 6px; padding: 4px 10px; font-size: 14px; line-height: 1.3; } #brew .panel > button, #hat .panel > .close { margin-top: 6px; } }
+/* long messages wrap neatly on narrow screens */
+#toast { width: max-content; max-width: 92vw; text-align: center; line-height: 1.1; border-radius: 26px; }

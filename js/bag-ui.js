@@ -4,8 +4,8 @@ window.G = window.G || {};
   const $ = id => document.getElementById(id);
   G.ui = G.ui || { modal: false };
   let open = false;
-  const ITEMS = [['hat', 'Mütze'], ['scarf', 'Schal'], ['boots', 'Stiefel'], ['ball', 'Ball'], ['boat', 'Boot'], ['teddy', 'Kuscheltier'], ['pack1', 'Roter Rucksack'], ['pack2', 'Blauer Rucksack'], ['case1', 'Brauner Koffer'], ['case2', 'Blauer Koffer'], ['ticket', 'Flugticket'], ['egg', 'Ei'], ['home', 'Mini-Haus'], ['snowglobe', 'Schneekugel'], ['pennant', 'Berg-Wimpel'], ['pin', 'Anstecker'], ['moonstone', 'Mondstein'], ['camera', 'Kamera'], ...G.CONFIG.ROCKETS.map((r, i) => ['rocket' + (i + 1), r.name])];
-  const WEAR = ['hat', 'scarf', 'boots', 'pack1', 'pack2', 'case1', 'case2'];     // can be put on / taken off
+  const ITEMS = [['hat', 'Mütze'], ['scarf', 'Schal'], ['boots', 'Stiefel'], ['ball', 'Ball'], ['boat', 'Boot'], ['teddy', 'Kuscheltier'], ['pack1', 'Roter Rucksack'], ['pack2', 'Blauer Rucksack'], ['case1', 'Brauner Koffer'], ['case2', 'Blauer Koffer'], ['ticket', 'Flugticket'], ['egg', 'Ei'], ['home', 'Mini-Haus'], ['snowglobe', 'Schneekugel'], ['pennant', 'Berg-Wimpel'], ['pin', 'Anstecker'], ['moonstone', 'Mondstein'], ['camera', 'Kamera'], ['wand', 'Zauberstab'], ...[1, 2, 3, 4].map(i => ['tuch' + i, 'Halstuch ' + G.art.magic.HOUSES[i].name]), ...G.CONFIG.ROCKETS.map((r, i) => ['rocket' + (i + 1), r.name])];
+  const WEAR = ['hat', 'scarf', 'boots', 'pack1', 'pack2', 'case1', 'case2', 'wand', 'tuch1', 'tuch2', 'tuch3', 'tuch4'];     // can be put on / taken off
   const FURN = [['chair', 'Stuhl'], ['table', 'Tisch'], ['bed', 'Bett'], ['sofa', 'Sofa'], ['shelf', 'Regal'], ['lamp', 'Lampe'], ['plant', 'Pflanze'], ['wardrobe', 'Schrank'], ['fireplace', 'Kamin']];
   const src = (kind, k) => { try { return (kind === 'furn' ? G.art.furnitureTexture(k) : G.art.itemTexture(k)).image.toDataURL(); } catch (e) { return ''; } };
   function render() {

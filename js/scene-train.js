@@ -2,7 +2,7 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG, RIDE_SECONDS = 5;
-  const WORLDS = { ice: 'Eiswelt', city: 'Stadt', airport: 'Flugplatz', forest: 'Wald', woodmtn: 'Berg', beach: 'Südsee', sea: 'Meer' };
+  const WORLDS = { ice: 'Eiswelt', city: 'Stadt', airport: 'Flugplatz', forest: 'Wald', woodmtn: 'Berg', magic: 'Zauberschule', beach: 'Südsee', sea: 'Meer' };
   const $ = id => document.getElementById(id);
   G.ui = G.ui || { modal: false };
   let open = false, from = null, openedAt = 0;
@@ -23,6 +23,9 @@ window.G = window.G || {};
     woodmtn(g) { g.fillStyle = '#9fbdd2'; g.fillRect(0, 0, 160, 100); g.fillStyle = '#e8eff3'; g.beginPath(); g.moveTo(10, 100); g.lineTo(80, 12); g.lineTo(150, 100); g.fill();
       g.fillStyle = '#2f5a4a'; [[40, 84], [60, 70], [104, 74], [124, 86]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y - 22); g.lineTo(x - 11, y); g.lineTo(x + 11, y); g.fill(); });
       g.fillStyle = '#c9776b'; g.fillRect(80, 4, 2, 14); g.fillRect(82, 4, 10, 6); },
+    magic(g) { const k = g.createLinearGradient(0, 0, 0, 100); k.addColorStop(0, '#3f4d78'); k.addColorStop(1, '#d3b3b4'); g.fillStyle = k; g.fillRect(0, 0, 160, 100); g.fillStyle = '#f6e6bd'; [[18, 16], [46, 30], [132, 14], [146, 38], [30, 48]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 1.8, 0, 7); g.fill(); });
+      [[52, 44, 16, 22], [104, 40, 16, 22], [78, 26, 20, 26]].forEach(([x, y, w, r]) => { g.fillStyle = '#8c9fb2'; g.fillRect(x - w / 2, y, w, 90 - y); g.fillStyle = '#4b5f8a'; g.beginPath(); g.moveTo(x - w / 2 - 4, y); g.lineTo(x, y - r); g.lineTo(x + w / 2 + 4, y); g.fill(); g.fillStyle = '#f2c27a'; g.fillRect(x - 2, y + 10, 5, 9); });
+      g.fillStyle = '#8c9fb2'; g.fillRect(48, 62, 60, 26); g.fillStyle = '#f2c27a'; g.beginPath(); g.arc(78, 78, 7, Math.PI, 0); g.fill(); g.fillRect(71, 78, 14, 10); g.fillStyle = '#e9eef4'; g.fillRect(0, 86, 160, 14); },
     beach(g) { const k = g.createLinearGradient(0, 0, 0, 100); k.addColorStop(0, '#8fd0e0'); k.addColorStop(1, '#d8f0f0'); g.fillStyle = k; g.fillRect(0, 0, 160, 100);
       g.fillStyle = '#4fb6c4'; g.fillRect(0, 52, 160, 22); g.fillStyle = '#f2dfae'; g.beginPath(); g.moveTo(0, 72); g.quadraticCurveTo(80, 60, 160, 72); g.lineTo(160, 100); g.lineTo(0, 100); g.fill();
       g.strokeStyle = '#8a6b52'; g.lineWidth = 4; g.beginPath(); g.moveTo(118, 90); g.quadraticCurveTo(124, 60, 112, 36); g.stroke(); g.fillStyle = '#4f9a5a'; [[-22, -2], [-10, -10], [8, -10], [22, -2]].forEach(([dx, dy]) => { g.beginPath(); g.ellipse(112 + dx, 38 + dy, 16, 5, dx * .03, 0, 7); g.fill(); });
@@ -44,7 +47,7 @@ window.G = window.G || {};
     return new THREE.CanvasTexture(c);
   }
   G.worldCards = { frame: frameTex };
-  const DEST = ['ice', 'city', 'airport', 'forest', 'woodmtn'];
+  const DEST = ['ice', 'city', 'airport', 'forest', 'woodmtn', 'magic'];
   function render() { document.querySelectorAll('#train [data-w]').forEach(b => { const k = b.dataset.w; b.disabled = k === from; b.querySelector('small').textContent = k === from ? 'Hier bist du' : 'Gratis'; }); }
   function show(here) { from = here; open = true; openedAt = performance.now(); G.ui.modal = true; G.scenes.prompt(''); $('train').hidden = false; render(); $('train').focus({ preventScroll: true }); }
   function hide() { open = false; G.ui.modal = false; $('train').hidden = true; G.input.useQueued = false; G.input.jumpQueued = false; }
@@ -64,7 +67,7 @@ window.G = window.G || {};
   };
 
   // ---------- the ride: seats, round windows with the world rushing by ----------
-  const R = { len: 1100, x: 0, t: 0, to: 'city', done: false, shown: -1, items: [], cam: 0 };
+  const R = { len: 1300, x: 0, t: 0, to: 'city', done: false, shown: -1, items: [], cam: 0 };
   const mesh = (world, w, h, tex) => world.addProp(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })));
   function arrive(ctx) {
     if (R.done) return; R.done = true; G.scenes.prompt('');
@@ -75,7 +78,7 @@ window.G = window.G || {};
     hint: 'Gute Fahrt! E, Leertaste oder Tippen: Fahrt überspringen',
     enter(ctx, opts) {
       const { world } = ctx; R.to = opts && opts.to || 'city'; R.t = 0; R.done = false; R.shown = -1; R.items = [];
-      for (let i = 0; i < 5; i++) { const m = mesh(world, 170, 140, G.art.wagon.benchTexture()); R.items.push({ m, x: 200 + i * 200, y: 66 }); }
+      for (let i = 0; i < 6; i++) { const m = mesh(world, 170, 140, G.art.wagon.benchTexture()); R.items.push({ m, x: 200 + i * 200, y: 66 }); }
       R.x = 120; R.pick = !!(opts && opts.pick); R.from = R.pick ? opts.pick : null; R.frames = [];
       if (R.pick) { R.to = opts.pick; DEST.forEach((k, i) => { const m = mesh(world, 118, 100, frameTex(k, R.from)); R.items.push({ m, x: 200 + i * 200, y: 189 }); R.frames.push({ k, x: 200 + i * 200 }); }); }
     },

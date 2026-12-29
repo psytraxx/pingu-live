@@ -52,6 +52,7 @@ window.G = window.G || {};
       bubbles = Array.from({ length: 22 }, () => ({ m: mesh(world, 14, 14, bubbleTex, true), x: r() * 2000, y: r() * 600, v: 30 + r() * 40, ph: r() * 6, s: .5 + r() * 1.2 }));
       signTex = signTex || G.art.signTexture('OBERWELT');
       sign = mesh(world, 152, 128, signTex, false);
+      G.magic.seaSpell = () => { const near = fish.filter(f => Math.abs(f.x - x) < world.viewW / 2); near.forEach(f => { f.magic = 9; }); return near.map(f => ({ x: f.x, y: f.m.position.y })); };
       G.seaDebug = { setPos(a, b) { x = a; y = b; vx = vy = 0; }, fish: () => fish, trash: () => trash };
       x = C.SEA_START_X || 420; y = world.viewH - 150; vx = Math.min(opts.vx || 0, 160) * .4; vy = -140;
       if (opts.spawn === 'house' || opts.spawn === 'friend') { x = G.home.seaX(opts.spawn === 'friend') - 215; y = world.groundY + 110; vx = vy = 0; }
@@ -91,13 +92,14 @@ window.G = window.G || {};
       world.setCamera(camX, dt);
       const t = performance.now() / 1000;
       fish.forEach(f => {
-        const fy = f.y + Math.sin(t * 1.3 + f.ph) * 14;
+        f.up = (f.up || 0) + ((f.magic > 0 ? 1 : 0) - (f.up || 0)) * Math.min(1, dt * 2); f.magic = Math.max(0, (f.magic || 0) - dt);      // enchanted with the wand (G.magic.seaSpell): it floats up and hangs there, turning softly
+        const fy = f.y + (world.viewH - 215 - f.y) * f.up * .8 + Math.sin(t * 1.3 + f.ph) * 14;
         if (Math.hypot(f.x - x, fy - y) < C.CATCH_RADIUS) {            // swum into it: caught! it reappears far away
           G.state.add('fish', 1); G.scenes.toast('+1 Fisch');
           f.x = (x + (Math.random() > .5 ? 1 : -1) * (650 + Math.random() * 300) + L) % L; f.y = 220 + Math.random() * 260;
         }
-        f.x += f.v * dt; if (f.x > L + 80) f.x = -80; if (f.x < -80) f.x = L + 80;
-        f.m.position.set(f.x - camX, f.y + Math.sin(t * 1.3 + f.ph) * 14, 0); f.m.scale.x = f.v > 0 ? -1 : 1;
+        f.x += f.v * dt * (1 - f.up * .92); if (f.x > L + 80) f.x = -80; if (f.x < -80) f.x = L + 80;
+        f.m.position.set(f.x - camX, fy, 0); f.m.rotation.z = Math.sin(t * 2 + f.ph) * .3 * f.up; f.m.scale.x = f.v > 0 ? -1 : 1;
       });
       trash.forEach(o => {                                          // floating junk: swim into it to pick it up
         const oy = o.y + Math.sin(t * 1.1 + o.ph) * 10;

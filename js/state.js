@@ -8,7 +8,7 @@ window.G = window.G || {};
     const used = list.slice(list.length - list.length % ACCS.length).map(c => c.acc), free = ACCS.filter(a => !used.includes(a));
     return { g: Math.random() < 0.5 ? 'boy' : 'girl', acc: free[Math.floor(Math.random() * free.length)], t: 0 };       // t = seconds of play since the last fish
   }
-  const s = { fish: 0, coins: 0, wood: 0, shells: 0, furniture: { chair: 0, table: 0, bed: 0, sofa: 0, shelf: 0, lamp: 0, plant: 0, wardrobe: 0, fireplace: 0 }, colors: { form: 0, outer: 0, door: 0, wall: 0, floor: 0, rug: 0, wood: 0, fabric: 0 }, trash: 0, hearts: 5, heartT: 0, gender: 'boy', name: '', off: {}, chicks: 0, chickList: [], eggFeed: 0, chicksStay: false, items: { hat: 0, scarf: 0, boots: 0, ball: 0, boat: 0, teddy: 0, pack1: 0, pack2: 0, case1: 0, case2: 0, ticket: 0, egg: 0, home: 0, snowglobe: 0, pennant: 0, pin: 0, moonstone: 0, camera: 0, rocket1: 0, rocket2: 0, rocket3: 0 }, moonstoneAt: 0, listeners: [] };
+  const s = { fish: 0, coins: 0, wood: 0, shells: 0, furniture: { chair: 0, table: 0, bed: 0, sofa: 0, shelf: 0, lamp: 0, plant: 0, wardrobe: 0, fireplace: 0 }, colors: { form: 0, outer: 0, door: 0, wall: 0, floor: 0, rug: 0, wood: 0, fabric: 0 }, trash: 0, hearts: 5, heartT: 0, gender: 'boy', name: '', off: {}, chicks: 0, chickList: [], eggFeed: 0, chicksStay: false, items: { hat: 0, scarf: 0, boots: 0, ball: 0, boat: 0, teddy: 0, pack1: 0, pack2: 0, case1: 0, case2: 0, ticket: 0, egg: 0, home: 0, snowglobe: 0, pennant: 0, pin: 0, moonstone: 0, camera: 0, rocket1: 0, rocket2: 0, rocket3: 0, wand: 0, tuch1: 0, tuch2: 0, tuch3: 0, tuch4: 0 }, moonstoneAt: 0, listeners: [] };
   // two houses, each with its own furniture and colours: 'ice' (igloo) and 'sea' (underwater house). s.furniture / s.colors always belong to the house the penguin is in (s.house); outside that is the igloo
   s.house = 'ice'; s.land = { furniture: s.furniture, colors: s.colors }; s.sea = { furniture: { ...s.furniture }, colors: { ...s.colors }, own: 0 };        // own: the underwater house has been bought
   s.buySeaHouse = () => { const p = G.CONFIG.SEAHOUSE_PRICE; if (s.sea.own || s.coins < p) return false; s.sea.own = 1; s.add('coins', -p); return true; };
@@ -24,6 +24,9 @@ window.G = window.G || {};
   // shop: every item costs the same, can be bought as often as you like
   s.buy = kind => { const price = G.CONFIG.SHOP_PRICE; if (s.coins < price || !(kind in s.items) || s.items[kind] > 0) return false;   // every thing can be bought only once (food, eggs, houses and tickets are separate)
     s.coins -= price; s.items[kind]++; save(); s.listeners.forEach(f => f('items', 1)); return true; };
+  // magic school: the talking hat gives one of four houses (1 … 4) and its neckerchief; only the newest one counts
+  Object.defineProperty(s, 'house4', { get: () => [1, 2, 3, 4].find(i => s.items['tuch' + i] > 0) || 0 });
+  s.setHouse4 = n => { [1, 2, 3, 4].forEach(i => { s.items['tuch' + i] = i === n ? 1 : 0; delete s.off['tuch' + i]; }); save(); s.listeners.forEach(f => f('items', 1)); };
   s.setName = n => { s.name = String(n || '').trim().slice(0, 12); save(); s.listeners.forEach(f => f('name', 0)); };
   s.buyTicket = () => { const p = G.CONFIG.TICKET_PRICE; if (s.coins < p || s.items.ticket > 0) return false; s.coins -= p; s.items.ticket = 1; save(); s.listeners.forEach(f => f('items', 1)); return true; };
   s.buyPet = (kind, price) => { if (s.coins < price || !(kind in s.items)) return false; s.coins -= price; s.items[kind]++; save(); s.listeners.forEach(f => f('items', 1)); return true; };

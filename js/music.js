@@ -83,6 +83,14 @@ window.G = window.G || {};
     funny: { bpm: 126, play(i, t) { const k = i % 16, bar = Math.floor(i / 16) % 4, root = [48, 48, 43, 48][bar], MEL = [[72, 0, 71, 72, 0, 76, 0, 0], [67, 0, 66, 67, 0, 72, 0, 0], [74, 73, 74, 0, 77, 0, 71, 0], [72, 0, 67, 0, 60, 0, 0, 0]];      // sneaky tuba and plucked notes
       if (k % 8 === 0) tone('triangle', NOTE(root - 12), t, STEP * 1.6, 0.55, 500); if (k % 8 === 4) { tone('triangle', NOTE(root - 5), t, STEP * 1.4, 0.4, 500); hat(t, false); } if (k % 2 === 0 && MEL[bar][k / 2]) tone('triangle', NOTE(MEL[bar][k / 2]), t, STEP * 1.1, 0.2, 2400); } },
   };
+  // the magic school (scene-magic.js): our own dreamy tune in F lydian, four beats: harp arpeggios, a soft flute and little bells
+  FILM.magic = { bpm: 92, play(i, t) {
+    const k = i % 16, bar = Math.floor(i / 16) % 8, ch = [[53, 57, 60, 64], [55, 59, 62, 67], [50, 57, 60, 65], [48, 55, 59, 64]][bar >> 1], HARP = [0, 1, 2, 3, 2, 1, 2, 3];
+    const MEL = [[72, 0, 0, 71, 0, 0, 67, 0], [69, 0, 0, 0, 0, 0, 64, 65], [67, 0, 0, 71, 0, 0, 74, 0], [71, 0, 0, 0, 0, 0, 0, 0], [77, 0, 0, 76, 0, 0, 72, 0], [69, 0, 0, 0, 72, 0, 74, 0], [71, 0, 0, 67, 0, 0, 64, 0], [67, 0, 0, 0, 0, 0, 0, 0]];
+    if (k === 0 && bar % 2 === 0) { tone('sine', NOTE(ch[0] - 12), t, STEP * 24, 0.34, 500); ch.forEach(n => tone('sine', NOTE(n), t, STEP * 26, 0.045, 1200)); }
+    if (k % 2 === 0) { const n = NOTE(ch[HARP[k / 2]] + 12); tone('triangle', n, t, STEP * 3, 0.1, 2200); if (MEL[bar][k / 2]) { const m = NOTE(MEL[bar][k / 2]); tone('sine', m, t, STEP * 6, 0.2, 2600); tone('triangle', m, t, STEP * 5, 0.05, 1800); } }
+    if (bar % 2 === 1 && (k === 10 || k === 13)) tone('sine', NOTE(ch[k === 10 ? 2 : 3] + 24), t, STEP * 5, 0.07, 6000);
+  } };
   let film = FILM.funny;
   // ---- short film noises ----
   function slide(type, f0, f1, t, dur, vol) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, 0.02, vol, dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.1); }
@@ -97,6 +105,7 @@ window.G = window.G || {};
     sneeze: t => { rush(t, .5, 1.1, 2200); slide('sawtooth', 700, 160, t, .3, .25); }, scream: t => { slide('triangle', 700, 1250, t, .35, .3); slide('triangle', 1250, 900, t + .35, .7, .3); }, laugh: t => [0, .18, .36, .54, .8, .98, 1.16].forEach((d, i) => slide('triangle', 330 - i % 4 * 22, 220 - i % 4 * 14, t + d, .13, .4)),
     whistle: t => { slide('sine', 500, 1500, t, 1, .14); rush(t, 1, .16, 3000, 'highpass'); }, boom: t => { slide('sine', 130, 40, t, .5, .9); rush(t, .9, .7, 420); }, boomBig: t => { slide('sine', 110, 32, t, .8, 1); rush(t, 1.8, .9, 320); rush(t + .5, 1.8, .1, 5000, 'highpass'); },      // New Year's rockets
     crackle: t => { slide('sine', 160, 60, t, .25, .5); [.12, .2, .26, .35, .41, .52].forEach(d => rush(t + d, .05, .3, 3500, 'highpass')); },
+    whoosh: t => rush(t, .7, .4, 900, 'bandpass'), bubble: t => [0, .12, .22, .36, .46].forEach((d, i) => slide('sine', 180 + i % 3 * 70, 420 + i % 3 * 90, t + d, .09, .4)), puff: t => rush(t, .5, .5, 700),
     slurp: t => slide('sine', 300, 1000, t, .4, .3), party: t => bells(t, [72, 72, 76, 79, 84], .14, .4),
   };
   let styleIdx = 0; try { styleIdx = Math.max(0, Math.min(STYLES.length - 1, parseInt(localStorage.getItem('pingu-style') || '0', 10) || 0)); } catch (e) { /* ignore */ }

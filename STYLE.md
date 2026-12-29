@@ -309,3 +309,14 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 - **Lichter:** Alles, was in `PALETTE.windowLit` gemalt ist (Fenster, Laternen), leuchtet nachts von selbst. Andere Lichter (Lagerfeuer, Marktstände, Kinoschild) stehen mit Ort und Grösse in `EXTRA`.
 - Grosse Hintergrundbilder oben immer weich auslaufen lassen, sonst sieht man am dunklen Himmel eine harte Kante.
 - Zu zweit gilt die Tageszeit von dem, der das Spiel geöffnet hat (Nachricht `{k:"day", t}`).
+
+## Zauberschule (Welt `magic` und Schloss innen `school`)
+- Mit dem Zug erreichbar (Bild „ZAUBERSCHULE“). Alles ist selbst erfunden: keine Namen, Wappen, Figuren oder Melodien aus Harry Potter oder anderen Geschichten. Regeln und Fenster in `js/magic.js`, Welten in `js/scene-magic.js`, Bilder in `js/art-magic.js`.
+- Immer violetter Abend (Himmel `#2f3f68` → `#dfc0b4`), kein Tag-Nacht-Wechsel, es kann schneien. Schloss Sternfrost: blaugrauer Stein, Dächer nachtblau und violett mit Schnee, Fenster in `windowLit`.
+- Figuren: Zwirbel (sprechender Hut), Zottel (Schnee-Yeti, Zauberladen), Kessi (kleiner Drache am Kessel), Flitz (goldener Flügelball mit Schmetterlingsflügeln). Die Spielfigur bleibt der Pinguin.
+- Hut: drei Fragen, dann eines von vier Häusern: Morgenrot (Koralle), Nordlicht (Mint), Schneestern (Eisblau), Mondschein (Violett). Man bekommt das Halstuch des Hauses (`items.tuch1` bis `tuch4`, es ersetzt den Schal, im Rucksack an- und ausziehen) und darf den Hut nochmals fragen.
+- Zauberstab (`items.wand`, 5 Münzen): verzaubert Fische im Fass, Kristalle, Schneebälle und Bücher (14 s), im Meer schweben die Fische (Knopf „Zaubern“, Taste Z).
+- Zaubertränke: zwei Zutaten in den Kessel (`POTIONS` in `js/magic.js`), riesig, winzig oder bunt für 2 Minuten Spielzeit (`POTION_SECONDS`) in allen Welten (`hero.state.size`, `hero.setRainbow`). Falsche Mischung = nur Rauch.
+- Besen: E oder Antippen am Ständer. Pfeile lenken, Sprungknopf steigt, ohne Taste sinkt man langsam (`hero.updateFly`, Kamera `FLY_CAM`). Flitz fangen gibt 5 Münzen (`FLITZ_COINS`), nach 12 s ist er wieder da. Krank: Zauberwelt geschlossen.
+- Musik: `FILM.magic` in `js/music.js`, eigene Melodie. Zu zweit sieht der andere Trank, Halstuch, Stab und Besenflug.
+- Noch keine Eulenpost: vom Nutzer ausdrücklich weggelassen.
