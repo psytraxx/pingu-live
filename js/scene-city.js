@@ -3,7 +3,7 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG, L = C.CITY_LENGTH;
-  let heroX = 0, lastCam = 0, props = [], spots = [], sign = null, bear = null, stall = null, seal = null, shop = null, practice = null, cinema = null, restaurant = null, airSign = null, forestSign = null, stationM = null, petShop = null, nod = 0;
+  let heroX = 0, lastCam = 0, props = [], spots = [], sign = null, bear = null, stall = null, seal = null, shop = null, practice = null, cinema = null, restaurant = null, airSign = null, forestSign = null, stationM = null, petShop = null, fox = null, moonShop = null, nod = 0, foxNod = 0;
 
   function mesh(world, w, h, tex) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
@@ -14,6 +14,12 @@ window.G = window.G || {};
     if (n === 0) { G.scenes.toast('Du hast noch keine Fische'); return; }
     G.state.add('fish', -n); G.state.add('coins', n * C.COINS_PER_FISH);
     G.scenes.toast('+' + n * C.COINS_PER_FISH + ' Münzen'); nod = 1;
+  }
+  function changeStones() {                              // the fox changes all moonstones into coins
+    if (G.state.sick) { G.scenes.toast('Du bist krank: erst zum Arzt'); return; }
+    const got = G.state.sellMoonstones();
+    if (!got) { G.scenes.toast('Du hast noch keine Mondsteine'); return; }
+    G.scenes.toast('+' + got + ' Münzen'); foxNod = 1;
   }
   function visitDoctor() {
     const p = C.DOCTOR_PRICE;
@@ -30,10 +36,11 @@ window.G = window.G || {};
       const { world } = ctx;
       const lampTex = G.art.lampTexture(), manTex = G.art.snowmanTexture();
       props = [];
-      [461, 1125, 1590, 2105, 2615, 3430, 3860].forEach(x => props.push({ x, y: 85 - 6, m: mesh(world, 80, 170, lampTex) }));
+      [461, 1125, 1880, 2395, 2905, 3720, 4150].forEach(x => props.push({ x, y: 85 - 6, m: mesh(world, 80, 170, lampTex) }));
       props.push({ x: 1212, y: 60 - 6, m: mesh(world, 90, 120, manTex) });
       bear = mesh(world, 130, 130, G.art.city.bearTexture());          // created first: the stall is drawn over it
       stall = mesh(world, 240, 200, G.art.city.stallTexture());
+      fox = mesh(world, 130, 130, G.art.moon.foxTexture()); moonShop = mesh(world, 240, 200, G.art.moon.shopTexture());
       practice = mesh(world, 280, 250, G.art.city.practiceTexture());
       cinema = mesh(world, 320, 260, G.art.cinema.buildingTexture());
       restaurant = mesh(world, 300, 250, G.art.cinema.restaurantTexture());
@@ -45,6 +52,7 @@ window.G = window.G || {};
       stationM = mesh(world, 616, 322, G.station.texture());
       spots = [Object.assign(G.station.spot(stationM, 'city'), {}), { sickOk: true, cx: C.CITY_BACK_X, halfW: 90, reach: C.HOLE_REACH, text: '', farText: '', go: goIce, mesh: sign },
         { sickOk: true, cx: C.STALL_X, halfW: 125, yMax: 220, reach: 220, text: () => G.state.fish > 0 ? 'Fische verkaufen: ' + G.state.fish + ' = ' + G.state.fish * C.COINS_PER_FISH + ' Münzen (E)' : 'Bring Fische aus dem Meer', farText: 'Geh näher zum Marktstand', go: sell, mesh: stall },
+        { cx: C.MOONSHOP_X, halfW: 125, yMax: 220, reach: 200, text: () => { const n = G.state.items.moonstone; return n > 0 ? n + (n > 1 ? ' Mondsteine = ' : ' Mondstein = ') + n * C.COINS_PER_MOONSTONE + ' Münzen (E)' : 'Bring Mondsteine vom Mond'; }, farText: 'Geh näher zum Fuchs', go: changeStones, mesh: moonShop },
         { cx: C.SHOP_X, halfW: 135, yMax: 230, reach: 230, text: 'Robbe: Laden (E)', farText: 'Geh näher zum Laden', go: () => G.state.sick ? G.scenes.toast('Du bist krank: erst zum Arzt') : G.shop.open(), mesh: shop },
         { sickOk: true, cx: C.DOCTOR_X, halfW: 140, yMax: 250, reach: 230, text: () => G.state.sick ? 'Zum Arzt (E): ' + C.DOCTOR_PRICE + ' Münzen' : 'Arztpraxis (E)', farText: 'Geh näher zur Arztpraxis', go: visitDoctor, mesh: practice },
         { cx: C.CINEMA_X, halfW: 150, yMax: 260, reach: 240, text: 'Kino (E)', farText: 'Geh näher zum Kino', go: ctx => { if (G.state.sick) { G.scenes.toast('Du bist krank: erst zum Arzt'); return; } G.scenes.prompt(''); ctx.transition('foyer', {}); }, mesh: cinema },
@@ -56,7 +64,7 @@ window.G = window.G || {};
       G.treasure.place(world, 'city', spots);
       G.cityDebug = { setX(x) { heroX = x; } };
     },
-    exit({ world }) { G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); [stationM, sign, airSign, forestSign, petShop, bear, stall, seal, shop, practice, cinema, restaurant].forEach(m => world.removeProp(m)); props = []; stationM = sign = airSign = petShop = bear = stall = seal = shop = practice = cinema = restaurant = null; },
+    exit({ world }) { G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); [stationM, sign, airSign, forestSign, petShop, bear, stall, fox, moonShop, seal, shop, practice, cinema, restaurant].forEach(m => world.removeProp(m)); props = []; stationM = sign = airSign = petShop = bear = stall = fox = moonShop = seal = shop = practice = cinema = restaurant = null; },
     pointer(sx, sy, ctx) {
       const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY);
       if (!spot) return false;
@@ -86,6 +94,8 @@ window.G = window.G || {};
       seal.position.set(C.SHOP_X - camX, world.groundY - 8 + 106 + Math.sin(performance.now() / 700) * 2, 0);
       nod = Math.max(0, nod - dt * 2.2);
       bear.position.set(C.STALL_X - camX, world.groundY - 8 + 109 + Math.sin(performance.now() / 600) * 2 + Math.sin(nod * 9) * 6 * nod, 0);
+      foxNod = Math.max(0, foxNod - dt * 2.2); moonShop.position.set(C.MOONSHOP_X - camX, world.groundY - 8 + 100, 0);
+      fox.position.set(C.MOONSHOP_X - camX, world.groundY - 8 + 109 + Math.sin(performance.now() / 650 + 1) * 2 + Math.sin(foxNod * 9) * 6 * foxNod, 0);
       const act = G.hotspots.active(spots, heroX);
       G.scenes.prompt(act ? G.scenes.label(act) : '');
       spots.forEach(sp => sp.mesh.scale.setScalar(sp === act ? 1 + Math.sin(performance.now() / 220) * 0.03 : 1));

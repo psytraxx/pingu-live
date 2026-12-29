@@ -94,6 +94,36 @@ window.G = window.G || {};
     soft(g, [q => q.arc(75, 86, 14, 0, TAU)], '#7fb0c4', 2.5);
     fillPath(g, q => q.ellipse(80, 80, 6, 4, -.5, 0, TAU), 'rgba(238,246,248,.55)');
   });
+  // the fox's stall in the town: moonstones on the left, coins on the right, a night-blue awning with stars
+  S.shopTexture = () => makeTexture(240, 200, g => {
+    [14, 216].forEach(a => shaded(g, q => q.roundRect(a, 50, 10, 144, 3), P.wood, P.woodLit, P.woodShade, a, a + 10));
+    shaded(g, q => q.roundRect(6, 122, 228, 72, 6), P.wood, P.woodLit, P.woodShade, 6, 234);
+    g.strokeStyle = 'rgba(60,40,28,.3)'; g.lineWidth = 2; [146, 170].forEach(y => { g.beginPath(); g.moveTo(10, y); g.lineTo(230, y); g.stroke(); });
+    soft(g, [q => q.roundRect(2, 116, 236, 12, 5)], P.woodLit, 2.5);
+    const stone = G.art.itemTexture('moonstone').image; g.drawImage(stone, 24, 92, 30, 27); g.drawImage(stone, 50, 97, 24, 21);
+    [[172, 112], [189, 114], [205, 112]].forEach(([x, y], i) => { for (let k = 0; k < 4 + i % 2; k++) soft(g, [q => q.ellipse(x, y - k * 4, 10, 3.6, 0, 0, TAU)], P.gold, 2); });
+    soft(g, [q => q.roundRect(26, 140, 188, 34, 6)], '#2f3a40', 2.5);
+    g.fillStyle = P.cream; g.font = '19px "Bebas Neue", Impact, "Baloo 2", sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '1.5px';
+    G.art.fitText(g, '1 MONDSTEIN = ' + G.CONFIG.COINS_PER_MOONSTONE + ' MÜNZEN', 120, 158, 170);
+    for (let i = 0; i < 8; i++) {
+      const x = i * 30; soft(g, [q => { q.moveTo(x, 12); q.lineTo(x + 30, 12); q.lineTo(x + 30, 50); q.arc(x + 15, 50, 15, 0, Math.PI); q.closePath(); }], i % 2 ? P.cream : '#4b5f8a', 2.5);
+      if (i % 2 === 0) { g.fillStyle = P.gold; g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, d = k % 2 ? 1.8 : 6; g.lineTo(x + 15 + Math.cos(a) * d, 40 + Math.sin(a) * d); } g.closePath(); g.fill(); }
+    }
+    soft(g, [q => q.roundRect(-2, 2, 244, 16, 8)], P.snow, 2.5);
+  });
+  S.foxTexture = () => { const K = G.art.critters, F = ['#d9803f', '#f0a468', '#a85b2a'], W = '#f6eee0';
+    return K.pair(130, 130, (g, c) => {
+      K.body(g, q => q.ellipse(65, 108, 42, 38, 0, 0, TAU), F, 23, 72, 107, 144);
+      K.flat(g, q => q.ellipse(66, 114, 22, 28, 0, 0, TAU), W, 0);
+      [[-1, 38], [1, 92]].forEach(([s, x]) => { K.body(g, q => { q.moveTo(x - 15, 36); q.quadraticCurveTo(x + s * 8 - 5, 6, x + s * 9, 3); q.quadraticCurveTo(x + 13, 12, x + 15, 36); q.closePath(); }, F, x - 14, 4, x + 14, 38); K.flat(g, q => { q.moveTo(x - 7, 33); q.quadraticCurveTo(x + s * 5 - 2, 16, x + s * 6, 13); q.quadraticCurveTo(x + 7, 20, x + 8, 33); q.closePath(); }, '#5f4438', 0); });
+      const head = q => { q.moveTo(65, 22); q.bezierCurveTo(94, 22, 108, 42, 105, 60); q.bezierCurveTo(100, 78, 82, 90, 65, 90); q.bezierCurveTo(48, 90, 30, 78, 25, 60); q.bezierCurveTo(22, 42, 36, 22, 65, 22); q.closePath(); };
+      K.body(g, head, F, 28, 22, 102, 90);
+      K.clip(g, head, () => { g.fillStyle = W; g.beginPath(); g.ellipse(36, 78, 24, 17, .35, 0, TAU); g.ellipse(94, 78, 24, 17, -.35, 0, TAU); g.ellipse(65, 82, 18, 15, 0, 0, TAU); g.fill(); });
+      g.strokeStyle = G.art.INK; g.lineWidth = 3; g.beginPath(); head(g); g.stroke();
+      K.eye(g, 48, 54, 7.4, c); K.eye(g, 82, 54, 7.2, c); K.cheek(g, 37, 67); K.cheek(g, 93, 67);
+      K.nose(g, 65, 67, 6, 4.4); K.smile(g, 65, 73, 7);
+      K.scarf(g, 87, 30, 100, 9, '#4b5f8a', '#33476b');
+    }); };
   // for the flight up: a sky full of stars (laid over the ice world, fading in) and the moon coming closer
   S.spaceTexture = () => makeTexture(1200, 900, (g, w, h) => { S.sky(g, w, h); stars(g, w, h, 61, 240); });
   S.moonTexture = () => makeTexture(420, 420, g => {

@@ -84,6 +84,7 @@ window.G = window.G || {};
   // moonstones: ms until the next one lies on the moon (0 = one is there now); the clock also runs while the game is closed
   s.moonstoneWait = () => { const all = G.CONFIG.MOONSTONE_MINUTES * 60000; return Math.max(0, Math.min(all, s.moonstoneAt - Date.now())); };
   s.takeMoonstone = () => { if (s.moonstoneWait() > 0) return false; s.moonstoneAt = Date.now() + G.CONFIG.MOONSTONE_MINUTES * 60000; s.items.moonstone++; save(); s.listeners.forEach(f => f('moonstone', 1)); return true; };
+  s.sellMoonstones = () => { const n = s.items.moonstone; if (n < 1) return 0; s.items.moonstone = 0; s.coins += n * G.CONFIG.COINS_PER_MOONSTONE; save(); s.listeners.forEach(f => f('moonstone', -n)); s.listeners.forEach(f => f('coins', 1)); return n * G.CONFIG.COINS_PER_MOONSTONE; };
   s.popcorn = false;                // popcorn in hand: only inside the cinema, never saved
   s.setPopcorn = b => { s.popcorn = !!b; s.listeners.forEach(f => f('popcorn', 0)); };
   s.on = f => s.listeners.push(f);

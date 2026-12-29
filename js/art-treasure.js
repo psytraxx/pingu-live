@@ -1,4 +1,4 @@
-// art-treasure.js — the treasure hunt: the polar bear with the map (next to the train in the ice world) and the treasure chest, half hidden in a snow drift.
+// art-treasure.js — the treasure hunt: the polar bear with the map (next to the train in the ice world), the faint glow on the ground at the hiding place and the open chest that pops up when it is found.
 window.G = window.G || {};
 (function (G) {
   const { PALETTE: P, makeTexture, soft, shaded, fillPath } = G.art, K = G.art.critters;
@@ -12,6 +12,11 @@ window.G = window.G || {};
     g.strokeStyle = P.wood; g.lineWidth = 2.4; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(49, 127); g.quadraticCurveTo(55, 112, 64, 121); g.stroke(); g.setLineDash([]);
     g.strokeStyle = P.houseRed; g.lineWidth = 3; g.beginPath(); g.moveTo(70, 113); g.lineTo(79, 122); g.moveTo(79, 113); g.lineTo(70, 122); g.stroke();
     [[34, 119, .4], [96, 119, -.4]].forEach(([x, y, r]) => K.body(g, q => q.ellipse(x, y, 10, 13, r, 0, TAU), FUR, x - 10, y - 13, x + 10, y + 13));        // paws hold it
+  });
+  A.glowTexture = () => makeTexture(170, 90, g => {               // soft warm light on the ground with a few tiny sparks
+    g.save(); g.translate(85, 72); g.scale(1, .34); const f = g.createRadialGradient(0, 0, 4, 0, 0, 80); f.addColorStop(0, 'rgba(240,190,105,.95)'); f.addColorStop(.45, 'rgba(240,190,105,.45)'); f.addColorStop(1, 'rgba(240,190,105,0)'); g.fillStyle = f; g.fillRect(-85, -85, 170, 170); g.restore();
+    const u = g.createLinearGradient(0, 72, 0, 14); u.addColorStop(0, 'rgba(242,200,125,.45)'); u.addColorStop(1, 'rgba(242,200,125,0)'); fillPath(g, q => { q.moveTo(50, 72); q.quadraticCurveTo(46, 40, 34, 12); q.lineTo(136, 12); q.quadraticCurveTo(124, 40, 120, 72); q.closePath(); }, u);
+    [[62, 44, 2], [84, 28, 2.4], [104, 48, 1.8], [94, 58, 1.6], [73, 60, 1.6]].forEach(([x, y, r]) => fillPath(g, q => q.arc(x, y, r, 0, TAU), 'rgba(250,226,170,.9)'));
   });
   A.W = 92; A.H = 84;
   A.chestTexture = open => makeTexture(A.W, A.H, g => {
