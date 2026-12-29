@@ -6,20 +6,20 @@ window.G = window.G || {};
   const $ = id => document.getElementById(id), KEY = 'pingu-schatz', PAUSE = G.CONFIG.TREASURE_PAUSE_SECONDS * 1000, BEAR_X = G.CONFIG.TREASURE_BEAR_X;
   // s = scene, x = place, h = height above the ground (only for places on the mountain path), r = tilt there
   const PLACES = {
-    hole: { s: 'ice', x: 1925, t: 'Ich bin ein rundes Loch in der Eiswelt. Wer hineinspringt, wird nass und trifft Fische. Such rechts von mir!' },
-    berg: { s: 'ice', x: 1290, t: 'Ich bin ein Berg ganz aus Eis. Auf der einen Seite gehst du hoch, auf der anderen rutschst du ins Wasser. Such fast ganz oben!' },
-    tramp: { s: 'ice', x: 2172, t: 'Ich stehe in der Eiswelt und habe Federn, bin aber kein Vogel. Auf mir hüpfst du ganz hoch. Such links von mir!' },
-    slide: { s: 'ice', x: 2762, t: 'Ich stehe in der Eiswelt. Du kletterst die Leiter hoch und saust im Sitzen hinunter. Such unten, wo du ankommst!' },
-    doctor: { s: 'city', x: 108, t: 'Ich wohne in der Stadt und trage einen weissen Mantel. Wer krank ist, kommt zu mir. Such links von meinem Haus!' },
-    seal: { s: 'city', x: 1980, t: 'Ich habe Flossen und verkaufe in der Stadt Mützen, Schals und Spielzeug. Such links von meinem Laden!' },
-    cinema: { s: 'city', x: 2858, t: 'In mein Haus in der Stadt gehst du, wenn du Popcorn essen und einen Film sehen willst. Such rechts von mir!' },
-    end: { s: 'city', x: 4410, t: 'Wir stehen in der Stadt an der Strasse und leuchten im Dunkeln. Geh an der letzten von uns vorbei, bis fast ans Ende der Stadt!' },
-    stump: { s: 'forest', x: 3394, t: 'Früher war ich ein grosser Baum im Wald, jetzt bin ich nur noch ein kurzer Rest. Links neben mir liegt ein runder Stein. Such rechts von mir!' },
-    stars: { s: 'forest', x: 2968, t: 'Ich stehe im Wald und habe ein grosses Fernrohr. Bei mir kannst du Mond und Sterne anschauen. Such rechts von mir!' },
-    trees: { s: 'forest', x: 3650, t: 'Im Winter sind wir grün, und im Wald gibt es viele von uns. Such ganz am Ende des Waldes, zwischen den letzten zwei von uns!' },
-    engine: { s: 'woodmtn', x: 2215, t: 'Ich fahre auf Schienen und mache Rauch. Such vorne vor meiner Nase, aber in der Welt mit dem hohen Berg!' },
-    path: { s: 'woodmtn', x: 845, h: 0, t: 'Ich bin der Weg auf den hohen Berg und gehe immer hin und her. Such auf meinem fünften Stück!' },
-    plane: { s: 'airport', x: 1440, t: 'Ich habe zwei Flügel und bringe dich in die Südsee. Such links von mir, hinter meinem Schwanz!' },
+    hole: { s: 'ice', x: 1925, t: 'Was ist rund und nass und mitten im Eis? Such in der Eiswelt rechts davon!' },
+    berg: { s: 'ice', x: 1290, t: 'Welcher Berg würde in der Sonne schmelzen? Such in der Eiswelt fast ganz oben auf ihm!' },
+    tramp: { s: 'ice', x: 2172, t: 'Worauf hüpfst du immer höher und höher? Such in der Eiswelt links davon!' },
+    slide: { s: 'ice', x: 2762, t: 'Wo kletterst du über eine Leiter hoch, nur um gleich wieder hinunterzurutschen? Such in der Eiswelt dort, wo du unten ankommst!' },
+    doctor: { s: 'city', x: 108, t: 'Wohin gehst du, wenn du keine Herzen mehr hast? Such in der Stadt links von diesem Haus!' },
+    seal: { s: 'city', x: 1980, t: 'Wo kaufst du Mützen, Schals und Stiefel? Such in der Stadt links von diesem Laden!' },
+    cinema: { s: 'city', x: 2858, t: 'Wo ist es dunkel, und alle essen Popcorn? Such in der Stadt rechts davon!' },
+    end: { s: 'city', x: 4410, t: 'Was steht an der Strasse und leuchtet in der Nacht? Such in der Stadt rechts von der letzten!' },
+    stump: { s: 'forest', x: 3394, t: 'Was bleibt übrig, wenn man einen Baum fällt? Im Wald gibt es zwei davon. Such rechts vom zweiten!' },
+    stars: { s: 'forest', x: 2968, t: 'In welchem Haus schaut man die Sterne an? Such im Wald rechts davon!' },
+    trees: { s: 'forest', x: 3650, t: 'Was hat Nadeln und kann doch nicht nähen? Such im Wald links vom allerletzten Baum!' },
+    engine: { s: 'woodmtn', x: 2215, t: 'Was raucht und fährt auf Schienen? Such beim hohen Berg rechts davon!' },
+    path: { s: 'woodmtn', x: 845, h: 0, t: 'Welcher Weg geht hin und her bis zur Fahne ganz oben? Bieg dort viermal ab, dann bist du fast da!' },
+    plane: { s: 'airport', x: 1440, t: 'Womit kommst du durch die Luft in die Südsee? Such beim Flugplatz links davon!' },
   };
   let st = { id: '', last: '', until: 0 };
   try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); st = { id: Object.hasOwn(PLACES, d.id) ? d.id : '', last: String(d.last || ''), until: +d.until || 0 }; } catch (e) { /* no storage: start fresh */ }

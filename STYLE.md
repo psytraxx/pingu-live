@@ -265,7 +265,7 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 
 ## Schatzsuche
 - Eisbär mit Karte in der Eiswelt rechts neben dem Zug (`TREASURE_BEAR_X`): Antippen oder E → er versteckt einen Schatz und gibt ein Rätsel, das das Versteck beschreibt (`js/treasure.js`, Bilder in `js/art-treasure.js`). Das Rätsel steht bis zum Fund auch oben im Rucksack.
-- Verstecke nur in Gratis-Welten (Eiswelt, Stadt, Wald, Berg, Flugplatz), nie zweimal nacheinander am selben Ort. Neues Versteck: eine Zeile in `PLACES` mit Ort und Rätsel (eher einfach: kurze Sätze, die Welt wird genannt oder ist klar, das gesuchte Ding aber nie beim Namen; muss genau eine Stelle beschreiben). Wird in einer Welt etwas verschoben, die Verstecke dort prüfen.
+- Verstecke nur in Gratis-Welten (Eiswelt, Stadt, Wald, Berg, Flugplatz), nie zweimal nacheinander am selben Ort. Neues Versteck: eine Zeile in `PLACES` mit Ort und Rätsel (eine kurze Frage, danach Welt und Richtung: „Such in der Stadt rechts davon!“; keine Tiere in Frage oder Lösung; muss genau eine Stelle beschreiben). Wird in einer Welt etwas verschoben, die Verstecke dort prüfen.
 - Am Versteck ist keine Truhe zu sehen, nur ein leichtes warmes Leuchten am Boden. Dort 2-mal hintereinander springen (Taste, Sprungknopf oder Tippen) = eine offene Truhe springt heraus, alle Herzen voll (das Spiel sagt nirgends, dass man springen muss: so gewünscht) und die Herz-Uhr beginnt neu. Danach 10 Minuten Pause (`TREASURE_PAUSE_SECONDS`, echte Zeit). Krank: kein Rätsel und kein Schatz. Zu zweit sucht jeder seinen eigenen Schatz. Gespeichert in `pingu-schatz`, Neustart löscht es.
 
 ## Mondstein-Umtausch (Stadt)
