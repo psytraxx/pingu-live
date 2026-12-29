@@ -15,7 +15,7 @@ window.G = window.G || {};
     return g;
   }
 
-  function Hero(slot, opts) {   // opts (optional) = a mini penguin chick: { gender, acc, base, zs }
+  function Hero(slot, opts) {   // opts (optional) = a mini penguin chick: { gender, acc, base, zs }, or the other player: { look: true, base, zs } (dressed with dress())
     const rig = new THREE.Group(); slot.add(rig);
     const body = new THREE.Group(); rig.add(body);
     const parts = [], tinted = [], eyes = [];
@@ -89,12 +89,13 @@ window.G = window.G || {};
       hat.visible = a === 'hat'; crown.visible = a === 'crown'; flower.visible = a === 'flower'; glasses.visible = a === 'glasses'; scarf.visible = a === 'scarf';
       bow.visible = opts.gender === 'girl' && a !== 'hat' && a !== 'crown';
       [case1, case2, pack1, pack2, pop, bootL, bootR].forEach(p => { p.visible = false; }); };
-    const wear = () => { const W = k => G.state.wears(k); glasses.visible = crown.visible = flower.visible = false; pop.visible = !!G.state.popcorn; bodySprite.userData.mesh.material.color.set(G.state.sick ? 0xb9d9a0 : 0xffffff);   // a greenish tint when sick
-       hat.visible = W('hat'); bow.visible = G.state.gender === 'girl' && !W('hat');   // a bought hat replaces the bow
+    const dress = (W, gender, sick, popcorn) => { glasses.visible = crown.visible = flower.visible = false; pop.visible = !!popcorn; bodySprite.userData.mesh.material.color.set(sick ? 0xb9d9a0 : 0xffffff);   // a greenish tint when sick
+       hat.visible = W('hat'); bow.visible = gender === 'girl' && !W('hat');   // a bought hat replaces the bow
       case1.visible = W('case1'); case2.visible = W('case2') && !W('case1');
       pack1.visible = W('pack1'); pack2.visible = W('pack2') && !W('pack1');
       scarf.visible = W('scarf'); bootL.visible = bootR.visible = W('boots'); };
-    if (opts) wearMini(); else { wear(); G.state.on(wear); }
+    const wear = () => dress(k => G.state.wears(k), G.state.gender, G.state.sick, G.state.popcorn);
+    if (opts && opts.look) dress(() => false, 'boy', false, false); else if (opts) wearMini(); else { wear(); G.state.on(wear); }
 
     // draw order: assign renderOrder (the world leaves a gap for us)
     const base = opts && opts.base != null ? opts.base : slot.renderOrder + 1, zs = opts && opts.zs || 1;
@@ -187,7 +188,7 @@ window.G = window.G || {};
     function setSlide(phi) { st.slide = phi; }
     function setDance(on) { st.dance = !!on; }
 
-    return { rig, update, updateSwim, reset, setSlide, setDance, state: st, setX(x) { rig.position.x = x; }, get x() { return rig.position.x; } };
+    return { rig, update, updateSwim, reset, setSlide, setDance, dress, state: st, setX(x) { rig.position.x = x; }, get x() { return rig.position.x; } };
   }
   G.Hero = Hero;
 })(window.G);

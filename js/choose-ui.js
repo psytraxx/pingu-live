@@ -8,7 +8,7 @@ window.G = window.G || {};
   function showStep(st) { step = st; namePanel.classList.toggle('hidden', st !== 'name'); genderPanel.classList.toggle('hidden', st !== 'gender'); if (st === 'name') { nameInput.value = G.state.name || ''; $('nameHint').textContent = 'Name tippen, dann Enter'; setTimeout(() => { nameInput.focus(); nameInput.select(); }, 30); } else nameInput.blur(); }
   function nameDone() { const n = nameInput.value.trim(); if (!n) { $('nameHint').textContent = 'Bitte gib einen Namen ein'; nameInput.focus(); return; } G.state.setName(n); showStep('gender'); }
   $('nameOk').addEventListener('click', nameDone);
-  nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nameDone(); } });
+  nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); nameDone(); } });
   const kinds = btns.map(b => b.dataset.g);
   function select(i) { idx = (i + btns.length) % btns.length; btns.forEach((b, j) => b.classList.toggle('sel', j === idx)); G.state.setGender(kinds[idx]); }
   function show(done) { onDone = done; open = true; el.classList.remove('hidden'); $('welcome').classList.add('hidden'); if (document.activeElement) document.activeElement.blur(); select(Math.max(0, kinds.indexOf(G.state.gender))); showStep('name'); }

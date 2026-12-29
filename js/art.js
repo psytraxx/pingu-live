@@ -146,16 +146,20 @@ window.G = window.G || {};
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     },
 
-    clouds(g, w, h) {      // thin high cirrus streaks
+    clouds(g, w, h) {      // soft puffy clouds: round bumps with a bluish belly, lit tops (light from the right) and a few thin streaks
       const r = rng(7);
-      for (let i = 0; i < 6; i++) {
-        const x = (i + r() * .6) * w / 6, y = 40 + r() * 190, len = 190 + r() * 200, th = 7 + r() * 8;
-        wrap(w, o => {
-          for (let k = 0; k < 4; k++) {
-            const ox = (r() - .5) * len * .6, oy = (r() - .5) * th * 1.6;
-            fillPath(g, q => q.ellipse(o + x + ox, y + oy, len * (.4 + r() * .35), th * (.5 + r() * .6), -0.02, 0, TAU), 'rgba(240,236,238,.5)');
-          }
-        });
+      const puff = (o, x, y, sc) => {
+        const n = 5 + Math.floor(r() * 3), bumps = [];
+        for (let k = 0; k < n; k++) bumps.push([(k - (n - 1) / 2) * 34 * sc + (r() - .5) * 14 * sc, -Math.sin(k / (n - 1) * Math.PI) * 20 * sc + (r() - .5) * 8 * sc, (24 + r() * 16) * sc * (1 - Math.abs(k - (n - 1) / 2) / n * .5)]);
+        bumps.forEach(([bx, by, br]) => fillPath(g, q => q.ellipse(o + x + bx, y + by + 12 * sc, br * 1.05, br * .85, 0, 0, TAU), 'rgba(168,190,210,.5)'));          // shadowy belly
+        fillPath(g, q => q.ellipse(o + x, y + 14 * sc, n * 17 * sc, 12 * sc, 0, 0, TAU), 'rgba(176,198,216,.45)');
+        bumps.forEach(([bx, by, br]) => fillPath(g, q => q.ellipse(o + x + bx, y + by, br, br * .82, 0, 0, TAU), 'rgba(246,249,251,.92)'));                               // body
+        bumps.forEach(([bx, by, br]) => fillPath(g, q => q.ellipse(o + x + bx + br * .28, y + by - br * .22, br * .62, br * .46, 0, 0, TAU), 'rgba(255,255,255,.9)'));      // sunny top right
+      };
+      for (let i = 0; i < 5; i++) { const x = (i + .15 + r() * .6) * w / 5, y = 70 + r() * 150, sc = .8 + r() * .9; wrap(w, o => puff(o, x, y, sc)); }
+      for (let i = 0; i < 4; i++) {
+        const x = (i + r() * .6) * w / 4, y = 30 + r() * 200, len = 170 + r() * 160, th = 6 + r() * 6;
+        wrap(w, o => { for (let k = 0; k < 3; k++) fillPath(g, q => q.ellipse(o + x + (r() - .5) * len * .5, y + (r() - .5) * th * 1.4, len * (.35 + r() * .3), th * (.5 + r() * .5), -0.02, 0, TAU), 'rgba(246,243,246,.45)'); });
       }
     },
 

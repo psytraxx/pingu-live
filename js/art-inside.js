@@ -9,7 +9,11 @@ window.G = window.G || {};
     sky(g, w, h) { g.fillStyle = wallGrad(g, h); g.fillRect(0, 0, w, h); },
     glow(g, w, h) { const r = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(255,226,170,.38)'); r.addColorStop(1, 'rgba(255,226,160,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); },
     none() {},
-    wall(g, w, h) {            // snow-block courses (tile width 1200 = 12 blocks, so it repeats cleanly)
+    wall(g, w, h) {
+      const form = G.state.colors.form | 0; if (form > 0 && form <= 3) return G.art.inside.houseWall(g, w, h, form);
+      G.art.inside.iceWall(g, w, h);
+    },
+    iceWall(g, w, h) {         // snow-block courses (tile width 1200 = 12 blocks, so it repeats cleanly)
       g.fillStyle = wallGrad(g, h); g.fillRect(0, 0, w, h);
       g.strokeStyle = 'rgba(40,80,125,.38)'; g.lineWidth = 2.5; g.lineCap = 'round';
       const bh = 52, bw = 100;
@@ -27,12 +31,58 @@ window.G = window.G || {};
       g.strokeStyle = 'rgba(15,40,70,.55)'; g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= w; x += 10) { const yy = cy - 12 + 12 * Math.cos(x / w * Math.PI * 2 * 3); x ? g.lineTo(x, yy) : g.moveTo(x, yy); } g.stroke();
     },
     floor(g, w, h) {
+      const form = G.state.colors.form | 0; if (form > 0 && form <= 3) return G.art.inside.houseFloor(g, w, h, form);
       { const f = G.paint.floor(); g.fillStyle = gradient(g, h, [[0, f[0]], [1, f[1]]]); g.fillRect(0, 0, w, h); }
       g.fillStyle = 'rgba(40,80,125,.28)'; g.fillRect(0, 0, w, 6);                       // shadow where the wall meets the floor
       g.strokeStyle = 'rgba(60,100,140,.35)'; g.lineWidth = 2;
       for (let x = 0; x < w; x += 150) { g.beginPath(); g.moveTo(x, 6); g.lineTo(x - 30, h); g.stroke(); }
       g.beginPath(); g.moveTo(0, 62); g.lineTo(w, 62); g.stroke();
     },
+  };
+  // walls and floors that go with the other house shapes: 1 log cabin (planks), 2 town house (wallpaper + panelling), 3 tent (striped canvas)
+  G.art.inside.houseWall = function (g, w, h, form) {
+    const t = G.paint.wall(), c = t[1], dark = t[0], lite = t[2], cy = h - 340;
+    g.fillStyle = gradient(g, h, [[0, dark], [.45, c], [1, lite]]); g.fillRect(0, 0, w, h);
+    if (form === 1) { g.strokeStyle = 'rgba(60,40,28,.32)'; g.lineWidth = 3; for (let x = 0; x < w; x += 70) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+      g.strokeStyle = 'rgba(60,40,28,.12)'; g.lineWidth = 2; for (let x = 0; x < w; x += 70) for (let y = 40; y < h; y += 90) { g.beginPath(); g.moveTo(x + 18, y); g.lineTo(x + 52, y + 4); g.stroke(); } }
+    if (form === 2) { g.fillStyle = 'rgba(255,255,255,.16)'; for (let x = 0; x < w; x += 80) g.fillRect(x, 0, 36, h);
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, h - 190, w, 104); g.strokeStyle = 'rgba(120,80,64,.3)'; g.lineWidth = 3; g.strokeRect(0, h - 190, w, 104); for (let x = 20; x < w; x += 150) g.strokeRect(x, h - 178, 110, 80); }
+    if (form === 3) {                       // inside of a tent: canvas stripes fanning out from the peak, like outside
+      const ay = -260;
+      for (let px = 0; px < w; px += 300) for (let i = -3; i < 3; i++) { const x0 = px + 150 + i * 50, x1 = x0 + 50, f = k => px + 150 + (k - px - 150) * (h - ay) / (0 - ay);
+        g.fillStyle = (i + 3) % 2 ? 'rgba(255,255,255,.38)' : 'rgba(0,0,0,.05)'; g.beginPath(); g.moveTo(px + 150, ay); g.lineTo(px + 150 + (x0 - px - 150) * (h - ay) / (0 - ay) * .5, h); g.lineTo(px + 150 + (x1 - px - 150) * (h - ay) / (0 - ay) * .5, h); g.closePath(); g.fill(); }
+      g.strokeStyle = 'rgba(90,55,25,.3)'; g.lineWidth = 3; for (let px = 0; px < w; px += 300) for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(px + 150, ay); g.lineTo(px + 150 + i * 50 * (h - ay) / (0 - ay) * .5, h); g.stroke(); }
+    }
+    if (form === 1 || form === 2) {        // windows with a view that fits the house: forest for the cabin, city skyline for the town house
+      for (let x = 100; x < w; x += 400) {
+        const wy = cy + 40, ww = 110, wh = 120;
+        g.save(); g.beginPath(); g.rect(x, wy, ww, wh); g.clip();
+        g.fillStyle = gradient(g, wy + wh, [[0, '#7fb0e0'], [1, '#d6e9f7']]); g.fillRect(x, wy, ww, wh);
+        if (form === 1) { g.fillStyle = '#2f6b45'; for (let i = 0; i < 4; i++) { const tx = x + 12 + i * 28, ty = wy + wh; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + 14, ty - 70 - (i % 2) * 18); g.lineTo(tx + 28, ty); g.fill(); } g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x, wy + wh - 10, ww, 10); }
+        else { g.fillStyle = '#8a8fa8'; [[8, 70], [38, 90], [66, 60], [88, 80]].forEach(([bx, bh]) => { g.fillRect(x + bx, wy + wh - bh, 24, bh); g.fillStyle = '#ffe9a0'; for (let r = 0; r < bh - 16; r += 16) g.fillRect(x + bx + 6, wy + wh - bh + 8 + r, 5, 7), g.fillRect(x + bx + 15, wy + wh - bh + 8 + r, 5, 7); g.fillStyle = '#8a8fa8'; }); }
+        g.restore();
+        g.strokeStyle = form === 1 ? '#5a3a20' : '#fffaf0'; g.lineWidth = 8; g.strokeRect(x, wy, ww, wh); g.lineWidth = 4; g.beginPath(); g.moveTo(x + ww / 2, wy); g.lineTo(x + ww / 2, wy + wh); g.moveTo(x, wy + wh / 2); g.lineTo(x + ww, wy + wh / 2); g.stroke();
+        g.fillStyle = form === 1 ? '#5a3a20' : '#fffaf0'; g.fillRect(x - 8, wy + wh, ww + 16, 8);
+        if (form === 2) { g.fillStyle = 'rgba(190,70,80,.85)'; g.beginPath(); g.moveTo(x - 10, wy - 6); g.lineTo(x + 28, wy - 6); g.quadraticCurveTo(x + 14, wy + 50, x + 24, wy + wh); g.lineTo(x - 10, wy + wh); g.fill(); g.beginPath(); g.moveTo(x + ww + 10, wy - 6); g.lineTo(x + ww - 28, wy - 6); g.quadraticCurveTo(x + ww - 14, wy + 50, x + ww - 24, wy + wh); g.lineTo(x + ww + 10, wy + wh); g.fill(); }
+      }
+    }
+    // ceiling: darker band with a wavy lower edge (beams for the cabin, moulding for the house, scallops for the tent)
+    g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, cy); for (let x = w; x >= 0; x -= 10) g.lineTo(x, form === 3 ? cy - 10 + 10 * Math.abs(Math.sin(x / 60)) : cy - 4); g.closePath(); g.clip();
+    g.fillStyle = gradient(g, cy, [[0, G.paint.mix(c, '#000000', .45)], [1, G.paint.mix(c, '#000000', .22)]]); g.fillRect(0, 0, w, cy + 4);
+    if (form === 1) { g.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 0; x < w; x += 180) g.fillRect(x, 0, 18, cy); }
+    g.restore();
+    g.strokeStyle = 'rgba(40,25,18,.45)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, cy - 4); g.lineTo(w, cy - 4); g.stroke();
+    if (form === 3) { g.fillStyle = '#7a5230'; g.fillRect(0, 10, w, 12); g.strokeStyle = '#4a3220'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 22); g.lineTo(w, 22); g.stroke();   // ridge pole
+      const cols = ['#d8514a', '#f2d06b', '#5aa469', '#5b8fd1']; for (let x = 20, i = 0; x < w; x += 60, i++) { g.fillStyle = cols[i % 4]; g.beginPath(); g.moveTo(x, 24); g.lineTo(x + 40, 24); g.lineTo(x + 20, 62); g.closePath(); g.fill(); } }
+  };
+  G.art.inside.houseFloor = function (g, w, h, form) {
+    const f = G.paint.floor();
+    g.fillStyle = gradient(g, h, [[0, f[0]], [1, f[1]]]); g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(40,25,18,.28)'; g.fillRect(0, 0, w, 6);
+    g.strokeStyle = 'rgba(50,32,22,.35)'; g.lineWidth = 2;
+    if (form === 3) { g.fillStyle = 'rgba(30,60,40,.38)'; g.fillRect(0, 0, w, h); g.setLineDash([10, 8]); g.strokeStyle = 'rgba(255,240,200,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 40); g.lineTo(w, 40); g.stroke(); g.setLineDash([]); return; }
+    g.beginPath(); g.moveTo(0, 62); g.lineTo(w, 62); g.stroke();
+    for (let x = 0; x < w; x += form === 1 ? 150 : 100) { g.beginPath(); g.moveTo(x, 6); g.lineTo(x - 26, h); g.stroke(); }
   };
   // door arch: bright snowy daylight seen through the opening
   G.art.inside.doorTexture = function (daylight) {

@@ -55,5 +55,6 @@ G.CONFIG = {
   CITY_BACK_X: 560,          // the "Eiswelt" signpost in the town (way back)
   SIGN_X: 720,               // the "Oberwelt" signpost on the sea floor (way back to the ice world)          // length of the underwater world
   HOLE_REACH: 260,           // how close the penguin must be to the hole to use it
+  PEER_SERVER: null,         // two players: null = the free public PeerJS service; or { host, port, path, secure } of another one
   WELCOME_SPEED: 90,         // gentle scroll on the welcome screen (loops)
 };

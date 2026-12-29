@@ -19,8 +19,8 @@ window.G = window.G || {};
       soft(g, [q => q.arc(99, 66, 14, 0, TAU)], '#fffaf0', 2.2); g.strokeStyle = '#5a4636'; g.lineWidth = 2; g.beginPath(); g.moveTo(99, 66); g.lineTo(99, 56); g.moveTo(99, 66); g.lineTo(106, 69); g.stroke();
       soft(g, [q => q.roundRect(40, 100, 36, 44, [18, 18, 3, 3]), q => q.roundRect(122, 100, 36, 44, [18, 18, 3, 3])], '#f3d79a', 2.2);
       soft(g, [q => q.roundRect(84, 120, 30, 56, [14, 14, 0, 0])], P.wood, 2.2);
-      shaded(g, q => q.roundRect(34, 148, 130, 22, 5), P.wood, P.woodLit, P.woodShade, 34, 164);
-      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '17px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px'; g.fillText('BAHNHOF', 99, 160);
+      shaded(g, q => q.roundRect(77, 100, 44, 16, 4), P.wood, P.woodLit, P.woodShade, 77, 121);
+      g.fillStyle = P.cream; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '12px "Bebas Neue", Impact, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '.5px'; g.fillText('BAHNHOF', 99, 109);
       // the train: engine and a wagon, soft blue with a red stripe
       const body = (x, w) => { shaded(g, q => q.roundRect(x, 130, w, 66, 10), '#c4554c', '#dd7a6c', '#8f3a34', x, x + w); fillPath(g, q => q.rect(x + 2, 176, w - 4, 8), '#d9b24a'); fillPath(g, q => q.rect(x + 2, 140, w - 4, 3), '#d9b24a'); };
       body(262, 100); body(366, 70);

@@ -96,7 +96,7 @@ window.G = window.G || {};
   // ---------- hall ----------
   const H = { x: 0, len: C.HALL_LENGTH, cam: 0, props: [], spots: [], film: 0, cv: null, tex: null, screen: null, n: 0 };
   G.scenes.register({
-    id: 'saal', theme: G.themes.cinema, hud: true,
+    id: 'saal', theme: G.themes.cinema, hud: true, sub: () => H.film,      // two halls: players only meet in the same one
     hint: 'Pfeiltasten oder A / D zum Laufen, E an der Tür',
     enter(ctx, opts) {
       const { world } = ctx; H.film = opts.film || 0; H.n = 0;

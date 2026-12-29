@@ -13,11 +13,15 @@
 <body>
 <div id="stage"></div>
 <canvas id="snow" aria-hidden="true"></canvas>
+<div id="mateTag" hidden></div>
 
 <!-- Welcome screen overlay -->
 <section id="welcome" class="screen">
   <h1 class="title"><span>Pingu</span><span>Life</span></h1>
+  <div class="startRow">
   <button id="startBtn" class="big-btn" type="button">Los geht's!</button>
+  <button id="startDuo" type="button">Zu zweit spielen</button>
+  </div>
   <p class="hint">Tippen, klicken oder Enter drücken</p>
 </section>
 
@@ -51,6 +55,7 @@
   </div>
   <button id="settingsBtn" class="chip" type="button" aria-label="Einstellungen öffnen">Einstellungen</button>
   <button id="bagBtn" class="chip" type="button" aria-label="Rucksack öffnen (Taste I)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="14" rx="5"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/><rect x="8" y="14" width="8" height="5" rx="2" fill="none"/></svg> Rucksack</button>
+  <button id="duoBtn" class="chip" type="button" aria-label="Zu zweit spielen (Taste G)"><svg viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="10" cy="11" rx="7" ry="8"/><ellipse cx="10.8" cy="12.5" rx="4" ry="5.5" class="in"/><ellipse cx="21" cy="11" rx="7" ry="8"/><ellipse cx="21.8" cy="12.5" rx="4" ry="5.5" class="in"/></svg> <span id="duoText">Zu zweit</span></button>
   <div class="pad left">
     <button class="ctl" data-act="left" type="button" aria-label="Nach links laufen">
       <svg viewBox="0 0 40 40"><path d="M26 8 L12 20 L26 32 Z"/></svg>
@@ -75,6 +80,7 @@
     <p id="igluHave"></p>
     <h3>Möbel bauen</h3>
     <div id="igluBuild" class="grid"></div>
+    <button type="button" id="igluArrange" class="chip">Möbel umstellen</button>
     <h3>Farben</h3>
     <div id="igluPaint"></div>
     <button type="button" id="igluClose" class="close">Fertig</button>
@@ -178,10 +184,40 @@
     <label class="vol">Lautstärke <input id="volSlider" type="range" min="0" max="100" step="5" value="100" aria-label="Lautstärke"></label>
     <button id="resetBtn" class="chip" type="button" aria-label="Neustart">Neustart</button>
     <button id="pauseBtn" class="chip" type="button" aria-label="Spiel anhalten">Pause</button>
+    <button id="xmasBtn" class="chip" type="button" aria-pressed="false">🎄 <span>Weihnachten aus</span></button>
     <div class="row"><button type="button" id="settingsClose" class="close">Fertig</button></div>
   </div>
 </div>
 
+<div id="duo" class="modal" hidden role="dialog" aria-label="Zu zweit spielen" tabindex="-1">
+  <div class="panel">
+    <h2>Zu zweit</h2>
+    <p id="duoError" role="alert" hidden></p>
+    <div data-view="menu">
+      <p>Jeder spielt auf seinem Gerät. Einer öffnet das Spiel, der andere tippt den Code ein.</p>
+      <button type="button" id="duoOpen">Spiel öffnen</button>
+      <div class="joinRow">
+        <input id="duoCode" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Spiel-Code">
+        <button type="button" id="duoJoin">Mitspielen</button>
+      </div>
+    </div>
+    <div data-view="busy" hidden>
+      <p>Verbinde …</p>
+      <button type="button" id="duoCancel">Abbrechen</button>
+    </div>
+    <div data-view="wait" hidden>
+      <p>Sag diesen Code weiter:</p>
+      <p id="duoShow"></p>
+      <p>Du kannst schon losspielen. Der Code steht links am Rand.</p>
+      <button type="button" id="duoStop">Spiel schließen</button>
+    </div>
+    <div data-view="on" hidden>
+      <p>Ihr seid verbunden.</p>
+      <button type="button" id="duoLeave">Verbindung trennen</button>
+    </div>
+    <button type="button" id="duoClose" class="close">Losspielen</button>
+  </div>
+</div>
 <div id="pause" class="modal" hidden role="dialog" aria-label="Pause" tabindex="-1">
   <div class="panel">
     <h2>Pause</h2>
@@ -255,6 +291,10 @@
 <script src="js/choose-ui.js"></script>
 <script src="js/reset-ui.js"></script>
 <script src="js/settings-ui.js"></script>
+<script src="js/net.js"></script>
+<script src="js/mate.js"></script>
+<script src="js/duo-ui.js"></script>
+<script src="js/xmas.js"></script>
 <script src="js/bag-ui.js"></script>
 <script src="js/chest-ui.js"></script>
 <script src="js/music.js"></script>

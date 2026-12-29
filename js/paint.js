@@ -11,7 +11,8 @@ window.G = window.G || {};
     rug: ['Teppich', ['Rot', '#c9776b']], wood: ['Möbelholz', ['Holz', P.wood]], fabric: ['Stoff', ['Rot', P.houseRed]],
   };
   const list = part => [PARTS[part][1]].concat(COMMON);
-  const get = part => { const l = list(part), i = G.state.colors[part] | 0; return (l[i] || l[0])[1]; };
+  const FORM_DEFAULT = { wall: [null, '#b98f68', '#e6b9aa', '#e8b66d'], floor: [null, '#a9835e', '#c9a27a', '#d9c28f'] };     // inside colours that go with the house shape (when no colour was picked)
+  const get = part => { const l = list(part), i = G.state.colors[part] | 0, f = G.state.colors.form | 0; if (!i && f && FORM_DEFAULT[part]) return FORM_DEFAULT[part][f]; return (l[i] || l[0])[1]; };
   const isOrig = part => !(G.state.colors[part] | 0) || !list(part)[G.state.colors[part]];
   G.paint = {
     PARTS, list, get, mix, isOrig,

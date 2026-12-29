@@ -14,7 +14,7 @@ window.G = window.G || {};
     camera.position.z = 10;
     const root = new THREE.Group(); scene.add(root);
     const heroSlot = new THREE.Group(); root.add(heroSlot);
-    let camY = 0; const FOLLOW = { clouds: .98, mountains: .93, hills: .85, trees: .7 };   // vertical camera: far layers follow it almost fully, ground and front stay in the world
+    let camX = 0, camY = 0; const FOLLOW = { clouds: .98, mountains: .93, hills: .85, trees: .7 };   // vertical camera: far layers follow it almost fully, ground and front stay in the world
     let theme = null, sky = null, sun = null, layers = [], order = 0, viewW = 1200, viewH = 600;
 
     const material = tex => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
@@ -63,7 +63,8 @@ window.G = window.G || {};
     // The camera sits at world x = camX (screen centre). Each layer scrolls at its own fraction of it,
     // so when the camera stops at the edges of the world, every layer stops with it.
     function setCamY(y) { if (Math.abs(y - camY) < 0.01) return; camY = y; camera.bottom = camY; camera.top = viewH + camY; camera.updateProjectionMatrix(); layout(); }
-    function setCamera(camX, dt) {
+    function setCamera(x, dt) {
+      camX = x;
       layers.forEach(l => {
         l.driftPos += (l.drift || 0) * dt;
         l.tex.offset.x = (((camX * l.speed + l.driftPos) / TILE) % 1 + 1) % 1;
@@ -76,7 +77,7 @@ window.G = window.G || {};
 
     return {
       renderer, scene, camera, heroSlot, loadTheme, setCamera, addProp, removeProp, render, setCamY,
-      get theme() { return theme; }, get viewW() { return viewW; }, get viewH() { return viewH; }, groundY: GROUND_TOP,
+      get theme() { return theme; }, get viewW() { return viewW; }, get viewH() { return viewH; }, get camX() { return camX; }, get camY() { return camY; }, groundY: GROUND_TOP,
     };
   }
   G.World = World;

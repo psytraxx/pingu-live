@@ -52,6 +52,7 @@ window.G = window.G || {};
   s.eat = () => { if (s.hearts >= 5) return false; s.hearts++; save(); s.listeners.forEach(f => f('hearts', 1)); return true; };
   // new game: everything back to the start (including the saved game)
   s.reset = () => {
+    try { localStorage.removeItem('pingu-layout'); } catch (e) {}
     s.fish = s.coins = s.wood = s.shells = s.trash = 0; s.hearts = 5; s.heartT = 0; s.gender = 'boy'; s.name = ''; s.off = {}; s.chicks = 0; s.chickList = []; s.eggFeed = 0; s.chicksStay = false;
     Object.keys(s.furniture).forEach(k => { s.furniture[k] = 0; }); Object.keys(s.colors).forEach(k => { s.colors[k] = 0; }); Object.keys(s.items).forEach(k => { s.items[k] = 0; });
     try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }

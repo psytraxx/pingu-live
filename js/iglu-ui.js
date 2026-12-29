@@ -33,6 +33,7 @@ window.G = window.G || {};
   function hide() { open = false; G.ui.modal = false; $('iglu').hidden = true; G.input.useQueued = false; G.input.jumpQueued = false; }
 
   $('igluClose').addEventListener('click', hide);
+  $('igluArrange').addEventListener('click', () => { if (fresh()) return; hide(); if (G.iglooArrange) G.iglooArrange(); });
   addEventListener('keydown', e => {
     if (!open) return;
     const k = KINDS[+(e.code.match(/^Digit([1-9])$/) || [])[1] - 1];

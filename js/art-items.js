@@ -69,7 +69,8 @@ window.G = window.G || {};
       g.fillStyle = '#e8b66d'; g.beginPath(); g.arc(16, 16, 2.6, 0, TAU); g.fill();
     }); },
     egg() { return makeTexture(40, 50, g => { shaded(g, q => q.ellipse(20, 28, 15, 20, 0, 0, TAU), '#f1e8d3', '#fffaf0', '#cdbf9f', 5, 35); g.fillStyle = '#5fb3b0'; [[14, 22, 3], [26, 30, 3.4], [17, 38, 2.6], [24, 18, 2.4], [20, 29, 2]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }); }); },
-    home() { return makeTexture(72, 54, g => {                     // a mini igloo: ice-block dome with a little arched entrance
+    home() { const c = G.state.colors; if ((c.form | 0) || (c.outer | 0) || (c.door | 0)) return makeTexture(72, 54, g => { g.drawImage(G.houseImage(), 0, 10, 72, 42); });     // a custom house: the same look as the player's own
+      return makeTexture(72, 54, g => {                     // a mini igloo: ice-block dome with a little arched entrance
       shaded(g, q => { q.moveTo(4, 50); q.bezierCurveTo(4, 8, 68, 8, 68, 50); q.closePath(); }, '#e6f0f4', '#fbfdff', '#a9c1cf', 4, 68);
       g.strokeStyle = '#9db6c5'; g.lineWidth = 1.6; g.beginPath();
       [[16, 30, 56, 30], [10, 40, 62, 40], [30, 16, 30, 30], [46, 16, 46, 30], [22, 30, 22, 40], [38, 30, 38, 40], [52, 30, 52, 40]].forEach(([a, b, c, d]) => { g.moveTo(a, b); g.lineTo(c, d); }); g.stroke();

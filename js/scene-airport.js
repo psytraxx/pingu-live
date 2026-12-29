@@ -145,7 +145,7 @@ window.G = window.G || {};
   // ---------- the flight: seats and round windows with clouds rushing by; lands after a few seconds (E, jump or a tap skips it) ----------
   const F = { len: 1100, t: 0, to: 'beach', done: false, shown: -1 };
   G.scenes.register({
-    id: 'flight', theme: G.themes.cabin, hud: true,
+    id: 'flight', theme: G.themes.cabin, hud: true, sub: () => F.to === 'terminal' ? 1 : 0,      // two directions: players only meet in the same plane
     hint: 'Anschnallen! E, Leertaste oder Tippen: Flug überspringen',
     enter(ctx, opts) {
       const { world } = ctx;

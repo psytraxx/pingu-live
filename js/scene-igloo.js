@@ -2,26 +2,40 @@
 window.G = window.G || {};
 (function (G) {
   const C = G.CONFIG;
-  let heroX = 0, lastCam = 0, chest = null, balls = [], props = [], spots = [], len = C.INSIDE_LENGTH, sig = '';
+  let heroX = 0, lastCam = 0, rug = null, chest = null, balls = [], props = [], spots = [], len = C.INSIDE_LENGTH, sig = '';
   const mesh = (world, w, h, tex, front) => world.addProp(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })), front);
   const goOut = ctx => { G.scenes.prompt(''); ctx.transition('ice', { spawn: 'igloo' }); };
   const FK = ['bed', 'table', 'chair', 'sofa', 'shelf', 'lamp', 'plant', 'wardrobe', 'fireplace'];
   const signature = () => FK.map(k => G.state.furniture[k]).concat([G.state.colors.wood, G.state.colors.fabric]).concat(['boat'].map(k => Math.min(8, G.state.items[k])).concat([Math.min(3, G.state.items.teddy)])).join(',');
 
+  const LKEY = 'pingu-layout';
+  const layout = () => { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } };
+  const saveLayout = o => { const l = layout(); l[o.key] = Math.round(o.x); localStorage.setItem(LKEY, JSON.stringify(l)); };
   // place all built furniture in a row in the room (beds, tables, chairs); the world gets longer if there is a lot
   function furnish(world) {
     props.filter(p => p.furn).forEach(p => world.removeProp(p.m)); props = props.filter(p => !p.furn);
     if (chest) { world.removeProp(chest.m); props = props.filter(p => p !== chest); }
     chest = { x: C.INSIDE_ROOM_X + 4, y: 28, m: mesh(world, 90, 80, G.art.inside.chestTexture(G.state.items.teddy)) }; props.push(chest);
     if (spots.length > 2) spots[2].mesh = chest.m; else if (spots.length) spots.push({ cx: chest.x, halfW: 50, yMax: 90, reach: 120, noPulse: true, text: 'Kiste öffnen (E)', farText: 'Geh näher an die Kiste', go: () => G.chest.open(), mesh: chest.m });
+    // layout: every piece gets a default place (nothing overlaps); the player can rearrange them ("Umstellen") and the places are saved
     let x = C.INSIDE_ROOM_X + 60;
-    FK.forEach(k => {
-      for (let i = 0; i < G.state.furniture[k]; i++) {
-        const [w, h] = G.art.furnSize(k);
-        props.push({ furn: true, x: x + w / 2, y: h / 2 - 12, m: mesh(world, w, h, G.art.furnitureTexture(k)) });
-        x += w + 16;
-      }
-    });
+    const cnt = k => G.state.furniture[k], sizes = k => G.art.furnSize(k), startX = x, list = [];
+    const piece = (k, i, kind, px, py) => { const [w, h] = sizes(k); const o = { key: k + '#' + i, k, w, h, kind, x: px, y: py }; list.push(o); return o; };
+    for (let i = 0; i < cnt('shelf'); i++) { const [w, h] = sizes('shelf'); piece('shelf', i, 'wall', startX + 200 + (i % 4) * (w + 50) + (i >= 4 ? 40 : 0), 175 + (i >= 4 ? 90 : 0) + h / 2); }
+    ['wardrobe', 'fireplace', 'bed', 'sofa'].forEach(k => { for (let i = 0; i < cnt(k); i++) { const [w, h] = sizes(k); piece(k, i, 'floor', x + w / 2, h / 2 - 12); x += w + 24; } });
+    let chairs = cnt('chair'), ci = 0;
+    const seat = () => { const [w, h] = sizes('chair'); piece('chair', ci++, 'floor', x + w / 2, h / 2 - 16); x += w + 14; chairs--; };
+    for (let i = 0; i < cnt('table'); i++) { const [w, h] = sizes('table'); if (chairs > 0) seat(); piece('table', i, 'floor', x + w / 2, h / 2 - 12); x += w + 14; if (chairs > 0) seat(); x += 10; }
+    while (chairs > 0) seat();
+    const lay = layout();
+    list.forEach(o => { if (lay[o.key] != null) o.x = lay[o.key]; });
+    // free surfaces from the pieces as they stand now
+    const topsOf = () => list.filter(o => o.k === 'wardrobe' || o.k === 'fireplace' || o.k === 'table' || o.k === 'shelf').map(o => ({ o, x: o.x, halfW: o.w / 2 - 6, y: o.k === 'shelf' ? o.y + o.h * .25 : o.k === 'table' ? o.h - 12 - 8 : o.h - 12 - 2 }));
+    const tops = topsOf(), small = [];
+    ['lamp', 'plant'].forEach(k => { for (let i = 0; i < cnt(k); i++) { const [w, h] = sizes(k), key = k + '#' + i; let px, t; if (lay[key] != null) { px = lay[key]; t = tops.find(q => Math.abs(q.x - px) < q.halfW); } else { t = tops.find(q => !q.used); if (t) px = t.x; else { px = x + w / 2; x += w + 12; } }
+      if (t) { t.used = true; px = t.x + Math.max(-t.halfW + w / 2, Math.min(t.halfW - w / 2, px - t.x)); small.push({ key, k, w, h, kind: 'small', x: px, y: t.y + h / 2 - 4, onTop: true }); } else small.push({ key, k, w, h, kind: 'small', x: px, y: h / 2 - 12 }); } });
+    list.push(...small);
+    list.forEach(o => { o.m = mesh(world, o.w, o.h, G.art.furnitureTexture(o.k)); props.push(Object.assign(o, { furn: true })); x = Math.max(x, o.x + o.w / 2 + 24); });
     ['boat'].forEach(k => {                  // toys (teddies live in the chest, balls roll around) from the shop: small, on the rug
       for (let i = 0; i < Math.min(G.state.items[k], 8); i++) {
         const [w, h] = G.art.itemSize[k];
@@ -29,6 +43,8 @@ window.G = window.G || {};
         x += w + 10;
       }
     });
+    if (rug) { world.removeProp(rug.m); props = props.filter(p => p !== rug); }
+    const rw = Math.max(520, x - C.INSIDE_ROOM_X + 40); rug = { x: C.INSIDE_ROOM_X + rw / 2 - 10, y: -4, m: mesh(world, rw, 40, G.art.inside.rugTexture()) }; rug.m.renderOrder -= 0.2; props.unshift(rug);
     len = Math.max(C.INSIDE_LENGTH, x + 120); sig = signature();
   }
 
@@ -54,29 +70,52 @@ window.G = window.G || {};
   }
   let heroJumping = false;
 
+  // ---- Umstellen: select a piece (tap / jump key), move it (tap a new place / arrow keys), done with the button or E
+  let arrange = false, sel = null, dirty = 0, doneBtn = null;
+  const selPiece = () => props.find(p => p.furn && p.key === sel);
+  function arrangeOn(world) {
+    arrange = true; sel = null; dirty = 0;
+    const f = props.find(p => p.furn); if (f) sel = f.key;
+    if (!doneBtn) { doneBtn = document.createElement('button'); doneBtn.className = 'chip'; doneBtn.id = 'arrangeDone'; doneBtn.type = 'button'; doneBtn.textContent = 'Fertig mit Umstellen'; doneBtn.style.cssText = 'position:fixed;top:auto;right:auto;height:auto;left:50%;bottom:84px;transform:translateX(-50%);z-index:9;padding:12px 22px'; doneBtn.addEventListener('click', () => arrangeOff(world)); document.body.appendChild(doneBtn); }
+    doneBtn.hidden = false; G.scenes.toast('Umstellen: Möbel antippen, dann auf den neuen Platz tippen'); G.ui.modal = false;
+  }
+  function arrangeOff() { arrange = false; sel = null; if (doneBtn) doneBtn.hidden = true; G.input.useQueued = false; props.forEach(p => p.m && p.m.scale.set(1, 1, 1)); }
+  G.iglooArrange = () => { if (G.scenes.current && G.scenes.current.id === 'igloo' && G.iglooWorld) arrangeOn(G.iglooWorld); };
+  const movePiece = (o, nx, world) => { o.x = Math.max(60, Math.min(len - 60, nx)); };
+  function settle(world) { const o = selPiece(); if (!o) return; saveLayout(o); const k = o.key; furnish(world); sel = k; dirty = 0; }
+
+  function setup(world) {
+    const A = G.art.inside;
+    props = [];
+    rug = null;
+    props.push({ x: C.INSIDE_ROOM_X + 170, y: 255, m: mesh(world, 80, 150, A.lanternTexture()) });
+    props.push({ x: C.INSIDE_DOOR_X, y: 107, m: mesh(world, 190, 230, A.doorTexture(true)) });
+    props.push({ x: C.INSIDE_BENCH_X, y: 47, m: mesh(world, 170, 110, A.benchTexture()) });
+    const door = props[1].m, bench = props[2].m;
+    spots = [
+      { sickOk: true, cx: C.INSIDE_DOOR_X, halfW: 95, yMax: 230, reach: 140, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: goOut, mesh: door },
+      { cx: C.INSIDE_BENCH_X, halfW: 90, yMax: 120, reach: 130, noPulse: true, text: () => G.state.wood >= 3 ? 'Möbel bauen (E)' : 'Werkbank (E)', farText: 'Geh näher an die Werkbank', go: () => G.state.sick ? G.scenes.toast('Du bist krank: erst zum Arzt') : G.iglu.open(), mesh: bench },
+    ];
+    chest = null; balls = []; furnish(world); syncBalls(world);
+  }
   G.scenes.register({
     id: 'igloo', theme: G.themes.inside, hud: true,
     hint: 'Pfeiltasten oder A / D zum Laufen, E an Tür und Werkbank',
     enter(ctx) {
       const { world } = ctx, A = G.art.inside;
-      props = [];
-      const rugW = 520;
-      props.push({ x: C.INSIDE_ROOM_X + 170, y: -4, m: mesh(world, rugW, 40, A.rugTexture()) });
-      props.push({ x: C.INSIDE_ROOM_X + 170, y: 255, m: mesh(world, 80, 150, A.lanternTexture()) });
-      props.push({ x: C.INSIDE_DOOR_X, y: 107, m: mesh(world, 190, 230, A.doorTexture(true)) });
-      props.push({ x: C.INSIDE_BENCH_X, y: 47, m: mesh(world, 170, 110, A.benchTexture()) });
-      const door = props[2].m, bench = props[3].m;
-      spots = [
-        { sickOk: true, cx: C.INSIDE_DOOR_X, halfW: 95, yMax: 230, reach: 140, text: 'Nach draußen (E)', farText: 'Geh näher an die Tür', go: goOut, mesh: door },
-        { cx: C.INSIDE_BENCH_X, halfW: 90, yMax: 120, reach: 130, noPulse: true, text: () => G.state.wood >= 3 ? 'Möbel bauen (E)' : 'Werkbank (E)', farText: 'Geh näher an die Werkbank', go: () => G.state.sick ? G.scenes.toast('Du bist krank: erst zum Arzt') : G.iglu.open(), mesh: bench },
-      ];
-      chest = null; balls = []; furnish(world); syncBalls(world);
-      G.iglooRefresh = () => { world.loadTheme(G.themes.inside); const m = props[0].m; m.material.map && m.material.map.dispose(); m.material.map = A.rugTexture(); m.material.needsUpdate = true; sig = ''; };
+      G.themes.inside._tex = null; world.loadTheme(G.themes.inside); setup(world); G.iglooWorld = world; arrange = false;
+      G.iglooRefresh = () => { G.themes.inside._tex = null; world.loadTheme(G.themes.inside); setup(world); };
       heroX = C.INSIDE_DOOR_X + 40;   // just inside the door, away from the workbench (no panel opens by itself)
       G.igloDebug = { setX(x) { heroX = x; }, balls: () => balls };
     },
-    exit({ world }) { G.iglooRefresh = null; G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); balls.forEach(b => world.removeProp(b.m)); props = []; balls = []; spots = []; chest = null; },
+    exit({ world }) { arrangeOff(); G.iglooRefresh = null; G.scenes.prompt(''); props.forEach(p => world.removeProp(p.m)); balls.forEach(b => world.removeProp(b.m)); props = []; balls = []; spots = []; chest = null; },
     pointer(sx, sy, ctx) {
+      if (arrange) {
+        const gy = ctx.world.groundY, at = props.filter(p => p.furn && Math.abs(sx - (p.x - lastCam)) < p.w / 2 && Math.abs(sy - (gy + p.y)) < p.h / 2).pop();
+        if (at) { if (dirty) settle(ctx.world); sel = at.key; return true; }
+        const o = selPiece(); if (o) { movePiece(o, sx + lastCam, ctx.world); settle(ctx.world); }
+        return true;
+      }
       const hit = balls.find(b => Math.hypot(sx - (b.x - lastCam), sy - (ctx.world.groundY + b.y + BALL_R)) < 40);
       if (hit) { kick(hit, hit.x >= heroX ? 1 : -1, 1.1); return true; }       // tap the ball: it flies away from the penguin
       const spot = G.hotspots.tapped(spots, sx, sy, lastCam, ctx.world.groundY);
@@ -89,7 +128,12 @@ window.G = window.G || {};
       const { world, hero } = ctx, SC = C.HERO_SCALE;
       if (signature() !== sig) furnish(world);                 // something was just built
       if (balls.length !== Math.min(3, G.state.items.ball)) syncBalls(world);
-      const jump = G.input.consumeJump(), input = (G.input.right ? 1 : 0) - (G.input.left ? 1 : 0);
+      let jump = G.input.consumeJump(), input = (G.input.right ? 1 : 0) - (G.input.left ? 1 : 0);
+      if (arrange) {
+        const o = selPiece(); if (jump) { if (dirty) settle(world); const fl = props.filter(p => p.furn), i = fl.findIndex(p => p.key === sel); if (fl.length) sel = fl[(i + 1) % fl.length].key; }
+        if (input && o) { movePiece(o, o.x + input * 260 * dt, world); dirty = 1; } else if (dirty && o) settle(world);
+        if (G.input.consumeUse()) arrangeOff(); jump = false; input = 0;
+      }
       const nx = Math.min(len - C.HERO_MARGIN, Math.max(C.HERO_MARGIN, heroX + input * C.WALK_SPEED * dt));
       const move = nx !== heroX ? input : input * 0.04; heroX = nx;
       heroJumping = hero.state.y > 8; stepBalls(dt, world);
@@ -97,11 +141,11 @@ window.G = window.G || {};
       hero.setX(hero.x + (sx - hero.x) * Math.min(1, dt * 14));
       hero.update(dt, move, jump, 0);
       world.setCamera(camX, dt); lastCam = camX;
-      props.forEach(p => p.m.position.set(p.x - camX, world.groundY + p.y, 0));
+      props.forEach(p => { p.m.position.set(p.x - camX, world.groundY + p.y, 0); if (p.furn) p.m.scale.setScalar(arrange && p.key === sel ? 1 + .05 * Math.sin(performance.now() / 120) : 1); });
       balls.forEach(b => { b.m.position.set(b.x - camX, world.groundY + b.y + BALL_R - 4, 0); b.m.rotation.z = b.rot; });
-      const act = G.hotspots.active(spots, heroX);
-      G.scenes.prompt(act ? G.scenes.label(act) : '');
-      if (G.input.consumeUse()) { const nb = balls.find(b => Math.abs(b.x - heroX) < 90); if (act) act.go(ctx); else if (nb) kick(nb, nb.x >= heroX ? 1 : -1, 1.1); }     // E: kick a ball next to you
+      const act = arrange ? null : G.hotspots.active(spots, heroX);
+      G.scenes.prompt(arrange ? 'Umstellen: ←/→ bewegen, Leertaste nächstes Möbel, E fertig' : act ? G.scenes.label(act) : '');
+      if (!arrange && G.input.consumeUse()) { const nb = balls.find(b => Math.abs(b.x - heroX) < 90); if (act) act.go(ctx); else if (nb) kick(nb, nb.x >= heroX ? 1 : -1, 1.1); }     // E: kick a ball next to you
     },
   });
 })(window.G);

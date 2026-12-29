@@ -210,3 +210,11 @@ Jede Landwelt (Eiswelt, Stadt, Wald) hat einen Bahnhof (Bahnsteig, Backstein-Hä
 
 ## Personalisieren
 Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und Stoff sind frei färbbar (Farbknöpfe im Iglu-Fenster, Paletten in js/paint.js, Index 0 = Originalfarbe). Neue Möbel: Sofa, Regal, Lampe, Pflanze, Schrank, Kamin. Pastellfarben bleiben der Standard.
+
+## Zu zweit (Multiplayer ohne eigenen Server)
+- Zwei Geräte: eines öffnet ein Spiel (5-stelliger Code ohne I, O, 0, 1), das andere tippt ihn ein. Knopf „Zu zweit spielen" auf dem Startbildschirm, Chip „Zu zweit" links (Taste G). Allein spielen geht wie bisher; ohne diesen Knopf wird nichts geladen oder kontaktiert.
+- Technik: `js/net.js` (WebRTC mit `vendor/peerjs.min.js` 1.5.5; kostenloser fremder Vermittlungsdienst PeerJS, umstellbar mit `CONFIG.PEER_SERVER`), `js/mate.js` (zweiter Pinguin, Namensschild, Chip), `js/duo-ui.js` (Fenster).
+- Bisher gemeinsam: nur erkunden. Jeder hat seinen eigenen Spielstand. Gesendet werden Name, Junge/Mädchen, Kleidung, krank, Popcorn, Ort und Bewegung. Küken, Iglu-Einrichtung, Tiere, Fische usw. sieht jeder nur bei sich.
+- Neue Szenen: `world.setCamera` wie gewohnt benutzen und den Ort in `PLACES` (`mate.js`) eintragen. Teilt sich eine Szene in getrennte Räume, gibt `sub()` die Nummer zurück.
+- Neue gemeinsame Aktionen: `G.net.send({ k: '…' })` und `G.net.on('data', …)`; empfangene Werte immer prüfen und nur als Text anzeigen.
+- In der Claude-Vorschau ist WebRTC gesperrt: Zu zweit geht nur auf einer echten Webseite (z. B. Cloudflare Pages).
