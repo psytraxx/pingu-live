@@ -228,5 +228,8 @@ Iglu außen (Wand, Türlicht) und innen (Wand, Boden, Teppich), Möbelholz und S
 - **Nichts schwebt:** jedes Ding steht mit der Unterkante auf dem Boden, auf einem Möbel oder hängt sichtbar an etwas (Kabel, Haken, Pfosten). Berge und Eisberge unten mit `G.art.fadeFoot` in den Schnee auslaufen lassen.
 - **Nichts verdeckt etwas:** Laternen, Bäume, Steine und Tiere nie vor oder hinter Häuser, Bahnhof, Stände, Teich oder Schilder stellen. Verkäufer stehen hinter der Theke, das Gesicht ist frei.
 - **Innenräume:** die Wand bewegt sich genau mit den Möbeln (speed 1). Regale hängen nie vor einem Fenster, Stehlampen stehen auf dem Boden.
-- **Küken** laufen mit Abstand hintereinander.
+- **Küken** verdecken sich nie: an Land gehen sie in einer Reihe mit festem Abstand, im Meer halten sie in alle Richtungen Abstand (`followers.js`).
 - **Handy hochkant:** Knöpfe und Hinweise haben einen eigenen Streifen unter dem Bild (`G.stageH()` statt `innerHeight` für die Bildhöhe benutzen).
+
+## Chat (nur Zu zweit)
+- Knopf „Chat“ unter „Zu zweit“, nur wenn verbunden (Taste T, Esc schliesst). Höchstens 80 Zeichen, jede Nachricht mit dem Namen davor, nichts wird gespeichert. Neue Nachrichten erscheinen 6 s unter dem Knopf (`js/chat-ui.js`, Nachricht `{k:"chat", t}`).

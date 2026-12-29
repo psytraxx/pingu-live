@@ -56,6 +56,8 @@
   <button id="settingsBtn" class="chip" type="button" aria-label="Einstellungen öffnen">Einstellungen</button>
   <button id="bagBtn" class="chip" type="button" aria-label="Rucksack öffnen (Taste I)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="14" rx="5"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/><rect x="8" y="14" width="8" height="5" rx="2" fill="none"/></svg> Rucksack</button>
   <button id="duoBtn" class="chip duo-btn" type="button" aria-label="Zu zweit spielen (Taste G)"><span id="duoText">Zu zweit</span></button>
+  <button id="chatBtn" class="chip duo-btn" type="button" aria-label="Chat öffnen (Taste T)" hidden><span id="chatText">Chat</span></button>
+  <div id="chatPeek" role="status" hidden></div>
   <div class="pad left">
     <button class="ctl" data-act="left" type="button" aria-label="Nach links laufen">
       <svg viewBox="0 0 40 40"><path d="M26 8 L12 20 L26 32 Z"/></svg>
@@ -225,6 +227,19 @@
     <button type="button" id="duoClose" class="close">Losspielen</button>
   </div>
 </div>
+<div id="chat" class="modal" hidden role="dialog" aria-label="Chat">
+  <div class="panel">
+    <h2>Chat</h2>
+    <p id="chatEmpty">Schreib die erste Nachricht.</p>
+    <div id="chatList" aria-live="polite"></div>
+    <p id="chatGone" hidden>Die Verbindung ist gerade weg.</p>
+    <form id="chatForm" autocomplete="off">
+      <input id="chatInput" type="text" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Nachricht" aria-label="Nachricht">
+      <button type="submit" id="chatSend">Senden</button>
+    </form>
+    <button type="button" id="chatClose" class="close">Weiterspielen</button>
+  </div>
+</div>
 <div id="pause" class="modal" hidden role="dialog" aria-label="Pause" tabindex="-1">
   <div class="panel">
     <h2>Pause</h2>
@@ -302,6 +317,7 @@
 <script src="js/net.js"></script>
 <script src="js/mate.js"></script>
 <script src="js/duo-ui.js"></script>
+<script src="js/chat-ui.js"></script>
 <script src="js/xmas.js"></script>
 <script src="js/bag-ui.js"></script>
 <script src="js/chest-ui.js"></script>

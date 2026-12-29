@@ -33,7 +33,7 @@ window.G = window.G || {};
     function takeLook(d) {
       const first = !look;
       look = { name: String(d.n || '').trim().slice(0, 12) || 'Pinguin', gender: d.g === 'girl' ? 'girl' : 'boy', wear: CLOTHES.filter(k => Array.isArray(d.w) && d.w.includes(k)), sick: !!d.s, pop: !!d.p };
-      tag.textContent = look.name; if (h) dress();
+      G.mateName = look.name; tag.textContent = look.name; if (h) dress();
       if (first) { G.scenes.toast(look.name + ' ist da!'); G.duo && G.duo.arrived(); }
     }
     function takePose(d, now) {

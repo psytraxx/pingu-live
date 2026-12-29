@@ -310,3 +310,21 @@ body.xmas #welcome { padding-top: max(64px, 7vh); }
 body.padStrip { background: #1b2a33; }
 body.padStrip #stage { border: 0; background: #1b2a33; }
 body.padStrip #prompt { bottom: 122px; }
+/* chat between the two players */
+#chatBtn { position: absolute; top: max(166px, calc(env(safe-area-inset-top) + 154px)); left: 12px; min-height: 44px; font-size: 21px; }
+#chatBtn[hidden], #chatPeek[hidden], #chat [hidden] { display: none; }
+#chatBtn.duo-btn.new { background: #e8b66d; color: #1f2a2e; }
+#chatPeek { position: absolute; left: 12px; top: max(220px, calc(env(safe-area-inset-top) + 208px)); max-width: min(360px, 70vw); padding: 8px 14px; border-radius: 16px; background: rgba(24,36,42,.86); border: 2px solid #e8b66d; color: #f1e8d3; cursor: pointer; pointer-events: auto; overflow-wrap: anywhere; }
+#chatPeek p { margin: 0; font: 800 17px/1.25 "Baloo 2", sans-serif; }
+#chat { align-items: flex-start; }        /* at the top, so that the on-screen keyboard does not cover it */
+#chat .panel { display: flex; flex-direction: column; width: min(480px, 100%); }
+#chatList { flex: 1 1 auto; min-height: 0; max-height: 34vh; overflow-y: auto; text-align: left; touch-action: pan-y; overflow-wrap: anywhere; }
+#chatList p { margin: 4px 0; padding: 6px 12px; border-radius: 12px; background: rgba(241,232,211,.1); }
+#chatList p.own { background: rgba(232,182,109,.25); }
+#chatList b, #chatPeek b { color: #e8b66d; }
+#chatForm { display: flex; gap: 8px; margin-top: 8px; }
+#chatInput { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 12px; border-radius: 12px; border: 2px solid rgba(241,232,211,.5); background: rgba(24,36,42,.6); color: #f1e8d3; font: 800 18px "Baloo 2", sans-serif; outline: none; user-select: text; -webkit-user-select: text; }
+#chatInput:focus { border-color: #e8b66d; }
+#chat .panel #chatForm button { flex: 0 0 auto; padding: 0 18px; min-height: 48px; }
+#chat .panel .close { margin-top: 8px; min-height: 44px; }
+@media (max-height: 460px) { #chat .panel { padding: 8px 14px 10px; } #chat .panel h2 { font-size: 26px; margin-bottom: 2px; } #chat .panel p { margin-top: 2px; font-size: 15px; } #chatList { max-height: 30vh; } #hud #chatBtn { top: 166px; } }

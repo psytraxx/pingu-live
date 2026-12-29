@@ -105,7 +105,7 @@ window.G = window.G || {};
 
     // speed: -1..1 walking input, wantJump: boolean
     function update(dt, move, wantJump, ground = 0) {
-      st.t += dt;
+      st.t += dt; st.ground = ground;
       if (move !== 0) st.face += (Math.sign(move) - st.face) * Math.min(1, dt * 18);
       rig.scale.x = st.face >= 0 ? 1 : -1; // flip, no squish: sprites snap
       // jump buffer (a press just before landing still counts) + coyote time (a press just after leaving an edge still counts)
